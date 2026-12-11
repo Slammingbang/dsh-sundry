@@ -18,6 +18,12 @@ On DSH 0.2.2-rc.5 the right sidebar's built-in terminal registers its tab type w
 
 Requires DSH 0.2.2 or later; refresh the page after installing.
 
+**npm package name** (published to npm, no Git needed)
+
+```
+dsh-sundry
+```
+
 **With Git installed**
 
 ```
