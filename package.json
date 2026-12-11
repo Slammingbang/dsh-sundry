@@ -1,25 +1,56 @@
 {
   "name": "dsh-sundry",
-  "version": "0.1.0",
-  "private": true,
+  "version": "1.0.0",
+  "icon": "./icon.svg",
   "type": "module",
-  "description": "Personal client-side plugin collection for DeepSeek Harness.",
+  "description": "Personal client-side plugin collection for DeepSeek Harness: small independent tweaks in one bundle. Ships the built-in terminal tab keepalive.",
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "harness-plugin",
+    "harness-bundle",
+    "terminal",
+    "keepalive",
+    "sidebar",
+    "performance"
+  ],
+  "license": "MIT",
+  "author": "Slammingbang",
+  "homepage": "https://github.com/Slammingbang/dsh-sundry#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Slammingbang/dsh-sundry.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Slammingbang/dsh-sundry/issues"
+  },
   "exports": {
     ".": "./index.js",
-    "./client": "./client.js"
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
   },
   "files": [
     "index.js",
     "client.js",
-    "cordis.patch.yml"
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "assets/*.png",
+    "README.md",
+    "README.en.md",
+    "CHANGELOG.md",
+    "LICENSE"
   ],
   "dsh": {
     "bundle": { "patch": "./cordis.patch.yml" },
     "client": {
       "platform": "web",
       "immediately": true,
-      "inject": ["dsh-better-sidebar"]
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-sidebar-right",
+        "@deepseek-ai/dsh-client-ui-sidebar-terminal"
+      ]
     }
   }
 }
-

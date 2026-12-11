@@ -21,11 +21,56 @@ window.__ModuleLoader__.load({
       },
     }
 
+    /**
+     * Put `keepMounted` on the built-in terminal tab.
+     *
+     * The sidebar unmounts a tab body unless its type sets `keepMounted`, so
+     * switching tabs or sessions tears down xterm, remounts it and replays the
+     * whole screen snapshot (about 1.4 s of freeze on DSH 0.2.2-rc.5). The
+     * built-in terminal type registers without the flag; this feature sets it
+     * as soon as the type appears and keeps it set across re-registrations.
+     */
+    const terminalKeepalive = {
+      id: 'terminal-keepalive',
+      install(ctx) {
+        const KIND = 'terminal'
+        const log = (message) => console.info(`[dsh-sundry] terminal keepalive: ${message}`)
+        let patched = false
+        const fix = () => {
+          try {
+            const registry = ctx.sidebarRightTabs
+            const definition = registry === undefined ? undefined : registry.get(KIND)
+            if (definition === undefined) return
+            if (definition.keepMounted === true) {
+              if (!patched) {
+                patched = true
+                log('built-in terminal tab already keepMounted')
+              }
+              return
+            }
+            definition.keepMounted = true
+            patched = true
+            log('built-in terminal tab keepMounted -> true')
+          } catch (error) {
+            console.error('[dsh-sundry] terminal keepalive failed:', error)
+          }
+        }
+        // The built-in terminal type may register after this plugin applies:
+        // try once now, then follow the registry until the type shows up.
+        fix()
+        const registry = ctx.sidebarRightTabs
+        const subscribe = registry === undefined ? undefined : registry.subscribe
+        if (typeof subscribe !== 'function') return () => {}
+        const off = subscribe.call(registry, fix)
+        return () => off()
+      },
+    }
+
     /** Everything this plugin adds. New features go here, nowhere else. */
-    const features = []
+    const features = [terminalKeepalive]
 
     return {
-      inject: ['locale'],
+      inject: ['locale', 'sidebarRightTabs'],
       apply(ctx) {
         let t = (key) => dictionaries.zh[key] ?? dictionaries.en[key] ?? key
         ctx.effect(() => ctx.locale.register(NS, dictionaries), 'dsh-sundry: locale')
