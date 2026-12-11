@@ -1,8 +1,8 @@
-# Personal plugins · dsh-sundry
+# Sundry plugins · dsh-sundry
 
 English ｜ [简体中文](README.md)
 
-> Personal tweaks collected in one DSH bundle; ships the built-in terminal tab keepalive.
+> Small everyday DSH tweaks collected in one bundle; ships the built-in terminal tab keepalive.
 
 ## Why another one
 

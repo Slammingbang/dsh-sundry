@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Personal plugins",
-    "description": "Personal tweaks collected in one bundle. Current feature: the built-in terminal tab stays mounted, so switching sessions or sidebar tabs no longer tears down xterm and replays the whole screen; each opened terminal tab stays in memory."
+    "title": "Sundry plugins",
+    "description": "Small everyday DSH fixes collected in one bundle. Current feature: the built-in terminal tab stays mounted, so switching sessions or sidebar tabs no longer tears down xterm and replays the whole screen; each opened terminal tab stays in memory."
   }
 }

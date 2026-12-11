@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "icon": "./icon.svg",
   "type": "module",
-  "description": "Personal client-side plugin collection for DeepSeek Harness: small independent tweaks in one bundle. Ships the built-in terminal tab keepalive.",
+  "description": "Small everyday DeepSeek Harness fixes collected in one bundle. Ships the built-in terminal tab keepalive.",
   "keywords": [
     "dsh",
     "deepseek-harness",

@@ -1,8 +1,8 @@
-# 个人插件 · dsh-sundry
+# 小插件合集 · dsh-sundry
 
 [English](README.en.md) ｜ 简体中文
 
-> 把个人常用的小改动收进一个 DSH bundle，目前提供内置终端保活。
+> 把日常零碎的小改动收进一个 DSH bundle，目前提供内置终端保活。
 
 ## 为什么还要一个
 
