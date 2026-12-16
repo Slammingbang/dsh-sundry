@@ -20,10 +20,11 @@ window.__ModuleLoader__.load({
     const NS = 'dshPersonal'
 
     /** Keep in step with package.json when releasing. */
-    const VERSION = '1.3.4'
+    const VERSION = '1.3.8'
     const KEEPALIVE_STORAGE_KEY = 'dsh-sundry:terminal-keepalive'
     const QUICK_ACTIONS_STORAGE_KEY = 'dsh-sundry:desktop-quick-actions'
     const ADD_TO_CHAT_STORAGE_KEY = 'dsh-sundry:add-to-chat-menu'
+    const BETTER_ADD_TO_CHAT_STORAGE_KEY = 'dsh-sundry:better-sidebar-add-to-chat'
 
     const dictionaries = {
       zh: {
@@ -57,9 +58,15 @@ window.__ModuleLoader__.load({
         addToChat: '添加到对话',
         addToChatFailed: '无法把该文件加入对话',
         addToChatName: '右键添加到对话',
-        addToChatNote: '在右侧栏「文件标签页」的右键菜单里加一条「添加到对话」：把该文件作为 @引用插入它所属会话的输入框，不发送。只对文件类标签出现，草稿不可编辑时置灰。',
+        addToChatNote: '在 DSH 原生右侧栏「文件标签页」右键菜单里加一条「添加到对话」：把该文件作为 @引用插入它所属会话的输入框，不发送。草稿不可编辑时置灰。',
         addToChatToggleOn: '点击关闭右键添加到对话',
         addToChatToggleOff: '点击开启右键添加到对话',
+        addToChatRef: '添加到对话（@引用）',
+        addToChatNoSession: '没有可用的会话',
+        betterAddToChatName: 'better-sidebar 添加到对话（@引用）',
+        betterAddToChatNote: '仅当装了 dsh-better-sidebar 才有用：在它的文件树右键菜单里加一条「添加到对话（@引用）」，插入真正的 @文件 引用。没装则本项不显示条目。',
+        betterAddToChatToggleOn: '点击关闭 better-sidebar 添加到对话',
+        betterAddToChatToggleOff: '点击开启 better-sidebar 添加到对话',
         close: '关闭',
         footer: '需要 DSH 0.3.0 及以上。',
       },
@@ -94,9 +101,15 @@ window.__ModuleLoader__.load({
         addToChat: 'Add to chat',
         addToChatFailed: 'Could not add this file to the chat',
         addToChatName: 'Add to chat on tab menu',
-        addToChatNote: 'Adds an "Add to chat" row to the right sidebar file tab context menu: inserts the file as an @ reference into its Session draft without sending. File tabs only; greyed out while the draft cannot take references.',
+        addToChatNote: 'Adds an "Add to chat" row to the DSH native right sidebar file tab menu: inserts the file as an @ reference into its Session draft without sending. Greyed out while the draft cannot take references.',
         addToChatToggleOn: 'Click to turn off the tab-menu add to chat',
         addToChatToggleOff: 'Click to turn on the tab-menu add to chat',
+        addToChatRef: 'Add to chat (@ reference)',
+        addToChatNoSession: 'No session available',
+        betterAddToChatName: 'better-sidebar add to chat (@ reference)',
+        betterAddToChatNote: 'Only useful with dsh-better-sidebar installed: adds an "Add to chat (@ reference)" row to its file tree menu that inserts a real @file reference. Without that plugin, nothing is contributed.',
+        betterAddToChatToggleOn: 'Click to turn off the better-sidebar add to chat',
+        betterAddToChatToggleOff: 'Click to turn on the better-sidebar add to chat',
         close: 'Close',
         footer: 'Requires DSH 0.3.0 or later.',
       },
@@ -196,6 +209,36 @@ window.__ModuleLoader__.load({
       }
       addToChatRuntime?.apply()
       for (const listener of addToChatListeners) listener()
+    }
+
+    /** Read the stored better-sidebar add-to-chat switch state; defaults to on. */
+    function readBetterSidebarAddEnabled() {
+      try {
+        const stored = globalThis.localStorage?.getItem(BETTER_ADD_TO_CHAT_STORAGE_KEY)
+        if (stored === '1') return true
+        if (stored === '0') return false
+      } catch (error) {
+        // Storage unavailable: fall through to the default.
+      }
+      return true
+    }
+
+    let betterSidebarAddEnabled = readBetterSidebarAddEnabled()
+    const betterSidebarAddListeners = new Set()
+
+    function subscribeBetterSidebarAdd(listener) {
+      betterSidebarAddListeners.add(listener)
+      return () => betterSidebarAddListeners.delete(listener)
+    }
+
+    function setBetterSidebarAddEnabled(next) {
+      betterSidebarAddEnabled = next === true
+      try {
+        globalThis.localStorage?.setItem(BETTER_ADD_TO_CHAT_STORAGE_KEY, betterSidebarAddEnabled ? '1' : '0')
+      } catch (error) {
+        // Keep the in-memory choice even when storage is unavailable.
+      }
+      for (const listener of betterSidebarAddListeners) listener()
     }
 
     /**
@@ -829,6 +872,17 @@ window.__ModuleLoader__.load({
       return slash < 0 ? normalized : normalized.slice(slash + 1)
     }
 
+    /** The `@` glyph used as the icon of every add-to-chat entry. */
+    function AtGlyph(props) {
+      const size = (props && Number(props.size)) || 14
+      return h('span', {
+        style: {
+          display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+          width: size, height: size, fontSize: size, fontWeight: 400, lineHeight: 1,
+        },
+      }, '@')
+    }
+
     /**
      * Add a 添加到对话 row to the native context menu of every open file tab,
      * mirroring the built-in file-menu reference insertion: it inserts an
@@ -836,6 +890,13 @@ window.__ModuleLoader__.load({
      */
     function registerAddToChatMenu(ctx, translate) {
       const disposers = []
+      try {
+        disposers.push(ctx.slots.inject('contextMenu.icon', () => ctx.slots.register({
+          name: 'contextMenu.icon', key: 'dsh-sundry.addToChat',
+        }, AtGlyph)))
+      } catch (error) {
+        console.error('[dsh-sundry] add-to-chat icon failed:', error)
+      }
       try {
         disposers.push(ctx.contextMenus.register({
           id: 'dsh-sundry.addToChat', target: 'tab', order: 300,
@@ -854,6 +915,7 @@ window.__ModuleLoader__.load({
             return [{
               id: 'addToChat',
               label: translate('addToChat'),
+              icon: { key: 'dsh-sundry.addToChat' },
               separatorBefore: true,
               disabled: mention === undefined || input === undefined || !editable(),
               failureLabel: translate('addToChatFailed'),
@@ -876,6 +938,48 @@ window.__ModuleLoader__.load({
           try { if (typeof dispose === 'function') dispose() } catch (error) { /* keep disposing */ }
         }
       }
+    }
+
+    /** Insert an `@file` reference for an absolute path into one Session's draft. */
+    function insertFileReference(ctx, sessionId, rawPath) {
+      const path = String(rawPath).replace(/\\/g, '/')
+      const mention = formatFileMention(path)
+      if (mention === undefined) throw new Error('path cannot be written as an @ reference')
+      const binding = ctx.sessions.binding(sessionId)
+      if (binding === undefined) throw new Error('session is not open')
+      const input = ctx.conversation.input.for(binding.ctx)
+      if (!input.canInsertReferences()) throw new Error('the draft cannot take references right now')
+      if (!input.addReferences([{
+        source: 'reference', ref: mention, label: fileBaseName(path),
+        appearance: 'file', clipboardText: mention,
+      }])) throw new Error('the editor refused the reference')
+      input.focus()
+    }
+
+    /**
+     * Contribute an `@`-reference "添加到对话" row to dsh-better-sidebar's file
+     * tree through its public `registerFileAction`. The plugin's own row appends
+     * a plain path; this one mints a real `@file` reference chip.
+     */
+    function registerBetterSidebarAction(ctx, translate) {
+      const service = ctx.betterSidebar
+      if (service === undefined || typeof service.registerFileAction !== 'function') return () => {}
+      return service.registerFileAction({
+        id: 'dsh-sundry:add-to-chat-reference',
+        label: () => translate('addToChatRef'),
+        icon: (size) => h(AtGlyph, { size }),
+        order: 30,
+        dirs: false,
+        when: () => betterSidebarAddEnabled,
+        run: ({ path, sessionId, fail }) => {
+          try {
+            if (sessionId === undefined) throw new Error(translate('addToChatNoSession'))
+            insertFileReference(ctx, sessionId, path)
+          } catch (error) {
+            fail(error instanceof Error ? error.message : String(error))
+          }
+        },
+      })
     }
 
     /** Runtime that installs or removes the tab-menu contribution as the switch flips. */
@@ -922,6 +1026,50 @@ window.__ModuleLoader__.load({
       },
     }
 
+    /**
+     * The better-sidebar-only row. Kept as its own feature because it can only
+     * register when dsh-better-sidebar is installed: the service may load after
+     * this plugin, so the install waits for `betterSidebar`.
+     */
+    const betterSidebarAddToChat = {
+      id: 'better-sidebar-add-to-chat',
+      titleKey: 'betterAddToChatName',
+      noteKey: 'betterAddToChatNote',
+      toggleTitleKeys: ['betterAddToChatToggleOn', 'betterAddToChatToggleOff'],
+      enabled: () => betterSidebarAddEnabled,
+      subscribe: subscribeBetterSidebarAdd,
+      setEnabled: setBetterSidebarAddEnabled,
+      install(ctx, translate) {
+        let offAction = null
+        let disposed = false
+        let stopWait
+        try {
+          stopWait = ctx.inject(['betterSidebar'], (betterCtx) => {
+            if (disposed) return
+            try {
+              offAction = registerBetterSidebarAction(betterCtx, translate)
+            } catch (error) {
+              console.error('[dsh-sundry] better-sidebar add-to-chat failed:', error)
+            }
+          })
+        } catch (error) {
+          console.error('[dsh-sundry] better-sidebar inject failed:', error)
+        }
+        return () => {
+          disposed = true
+          const release = (handle) => {
+            try {
+              if (typeof handle === 'function') handle()
+              else if (handle && typeof handle.dispose === 'function') handle.dispose()
+            } catch (error) { /* keep disposing */ }
+          }
+          release(stopWait)
+          release(offAction)
+          offAction = null
+        }
+      },
+    }
+
     const desktopQuickActions = {
       id: 'desktop-quick-actions',
       titleKey: 'quickActionsName',
@@ -950,7 +1098,7 @@ window.__ModuleLoader__.load({
     }
 
     /** Everything this plugin adds. New features go here, nowhere else. */
-    const features = [terminalKeepalive, desktopQuickActions, addToChatMenu]
+    const features = [terminalKeepalive, desktopQuickActions, addToChatMenu, betterSidebarAddToChat]
 
     const S = {
       root: {
@@ -1038,12 +1186,15 @@ window.__ModuleLoader__.load({
       const [keepalive, setKeepalive] = React.useState(() => keepaliveEnabled)
       const [quickActions, setQuickActions] = React.useState(() => quickActionsEnabled)
       const [addToChat, setAddToChat] = React.useState(() => addToChatEnabled)
+      const [betterAdd, setBetterAdd] = React.useState(() => betterSidebarAddEnabled)
       React.useEffect(() => subscribeKeepalive(() => setKeepalive(keepaliveEnabled)), [])
       React.useEffect(() => subscribeQuickActions(() => setQuickActions(quickActionsEnabled)), [])
       React.useEffect(() => subscribeAddToChat(() => setAddToChat(addToChatEnabled)), [])
+      React.useEffect(() => subscribeBetterSidebarAdd(() => setBetterAdd(betterSidebarAddEnabled)), [])
       const switchOf = (feature) => {
         if (feature.id === 'desktop-quick-actions') return [quickActions, setQuickActionsEnabled]
         if (feature.id === 'add-to-chat') return [addToChat, setAddToChatEnabled]
+        if (feature.id === 'better-sidebar-add-to-chat') return [betterAdd, setBetterSidebarAddEnabled]
         return [keepalive, setKeepaliveEnabled]
       }
       const isEnabled = (feature) => Boolean(switchOf(feature)[0])
