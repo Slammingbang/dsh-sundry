@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.0 — 2026-12-16
+
+- 工程重构：客户端代码拆分为 `src/client/**` 多模块（locales / file-reference / desktop-menu / add-to-chat-menu / better-sidebar-action / settings / plugin），用 esbuild 打包成单个 `client.js`（`npm run build`，`prepack` 自动构建）。产物与加载方式不变（仍是 `window.__ModuleLoader__.load` 单入口）。纯结构变更，功能不变。
+
 ## 1.3.8 — 2026-12-16
 
 - 拆分：把「better-sidebar 添加到对话（@引用）」拆成独立功能，设置 → 小插件合集里单独一行开关。因为它依赖 `dsh-better-sidebar`：未安装时该功能不注册任何条目；安装后由 `ctx.inject(['betterSidebar'])` 等它加载再挂上。原来的「右键添加到对话」只负责 DSH 原生标签页右键。
