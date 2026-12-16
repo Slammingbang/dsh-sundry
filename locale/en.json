@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Sundry plugins",
-    "description": "Small everyday DSH fixes collected in one bundle. Current feature: the built-in terminal tab stays mounted, so switching sessions or sidebar tabs no longer tears down xterm and replays the whole screen; each opened terminal tab stays in memory."
+    "description": "A framework for small everyday DSH tweaks. Current features: an experimental built-in terminal keepalive, and a Tools menu appended to the Windows desktop title bar with Reload DSH and Restart DSH."
   }
 }

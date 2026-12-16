@@ -1,9 +1,9 @@
 {
   "name": "dsh-sundry",
-  "version": "1.0.0",
+  "version": "1.3.4",
   "icon": "./icon.svg",
   "type": "module",
-  "description": "Small everyday DeepSeek Harness fixes collected in one bundle. Ships the built-in terminal tab keepalive.",
+  "description": "Small everyday DeepSeek Harness tweaks in one bundle. Ships an experimental terminal keepalive and desktop titlebar Reload/Restart quick actions.",
   "keywords": [
     "dsh",
     "deepseek-harness",
@@ -12,6 +12,9 @@
     "terminal",
     "keepalive",
     "sidebar",
+    "desktop",
+    "titlebar",
+    "restart",
     "performance"
   ],
   "license": "MIT",
@@ -33,6 +36,7 @@
   "files": [
     "index.js",
     "client.js",
+    "restart.js",
     "cordis.patch.yml",
     "locale/*.json",
     "icon.svg",
