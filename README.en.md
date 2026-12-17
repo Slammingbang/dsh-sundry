@@ -2,7 +2,7 @@
 
 English ｜ [简体中文](README.md)
 
-> Small everyday DSH tweaks; currently ships an experimental built-in terminal keepalive and a Tools menu (Reload DSH / Restart DSH) in the Windows desktop title bar.
+> Small everyday DSH tweaks in one bundle: an experimental built-in terminal keepalive, a Tools menu in the Windows desktop title bar, "Add to chat (@ reference)" file context actions (native file tabs + dsh-better-sidebar), and plugin updates in Settings (npm / GitHub first, dshmarket fallback).
 
 ## Features
 
@@ -18,14 +18,37 @@ Appends a Tools menu after the native 应用 and 编辑 buttons in the Windows d
 
 - **Reload DSH**: reloads only the current page (`location.reload()`); the Host and app keep running.
 - **Restart DSH**: ends and reopens the entire DeepSeek Harness app. Running tasks are interrupted; a confirmation prompt appears first.
+- **What's new**: opens the GitHub release notes for the running DSH version in a new browser tab (`dsh-v<version>`, version read from `window.__DSH_BOOT__.release.version`; falls back to the releases list when unknown).
 
 Restart goes through this plugin's Host route: `GET /api/dsh-sundry/desktop?action=status` returns a token generated for this Host boot, and `POST ...?action=restart` must carry it in `x-dsh-sundry-restart-key`. The Host starts a detached helper, waits for the old Electron main process to exit, then launches the same executable. The helper runs in the app's bundled Electron Node mode and needs no system Node. Non-desktop hosts such as plain `dsh web` refuse to restart. The approach follows the desktop-menu implementation of [dsh-codex-ui](https://github.com/MichengAI/dsh-codex-ui).
 
 Enabled by default; turn it off in Settings → Sundry plugins to remove the Tools button.
 
+### Add to chat (@ reference) in context menus
+
+Both entry points insert the file as a real `@file` reference into the draft of the Session that owns the file: existing text is kept, nothing is sent, and focus returns to the composer. They appear for files only and are disabled while the draft cannot take references.
+
+- **Native file tab**: the right-sidebar file tab context menu has an "Add to chat" row at the bottom (default on, own switch).
+- **dsh-better-sidebar**: contributes an "Add to chat (@ reference)" row to its file tree menu through its public `registerFileAction` API, with its own switch; it is registered only when dsh-better-sidebar is installed. better-sidebar's own plain-text "Add to chat" stays untouched.
+
+### Plugin updates
+
+In Settings → Sundry plugins → **Updates** tab:
+
+- **Automatic check**: opening the Sundry plugins settings page starts the update check (even while the Features tab is showing; results are kept when switching tabs).
+- **Source priority**: checks and updates through **npm / GitHub** first, using DSH's own `PluginManager.updateBundle` (npm packages from the configured registry; GitHub-installed updatable packages via a new pinned commit). `dshmarket`'s public update API v1 is used only when both npm and GitHub are unreachable (or the Host route is unavailable); the panel shows the current source or that it fell back to dshmarket.
+- **Every installed plugin is listed**: icon, title, description, `package · vcurrent`; updatable rows show `→ vnew`, up-to-date rows say "up to date", official/built-in/local (link/file) plugins show why they cannot be auto-updated, failed checks show the error, and disabled plugins are marked.
+- **Updating**: "Update all" sits beside "Check for updates" in the top-right corner. Updating stays disabled until the check finishes; afterwards "Update all (N)" or per-row "Update / Retry" are available. Progress is shown, and each row ends as updated or with a readable failure reason.
+- **Restart / refresh notice**: after updating, the panel says whether a page refresh or a DSH restart is needed; refresh offers a button, restart points to Tools → Restart DSH at the top or reopening the app.
+- Official/built-in plugins are not offered as updates, so `not-removable` style errors do not appear.
+
+### Header links
+
+The settings header has two outline pill buttons (same style as dsh-lazy-mount): **GitHub** opens this repository and **Feedback** opens its issues. DSH release notes live in the desktop Tools menu.
+
 ## Install
 
-Requires DSH 0.3.0 or later; refresh the page after installing.
+Requires DSH 0.3.0 or later. Refresh the page after installing; restart DSH if the Host half changed.
 
 **npm package name** (no Git needed)
 
@@ -47,36 +70,58 @@ D:\项目\dsh工具\dsh-sundry
 
 ## Overview in Settings
 
-Open Settings → Sundry plugins to see the collection overview: version and the feature list (built-in terminal keepalive and desktop quick actions). Each feature has its own row with a switch to turn it on or off.
+Open Settings → Sundry plugins: the header shows the name, version and GitHub / Feedback links; below it are two tabs:
+
+- **`Features (4)`**: Built-in terminal keepalive, Desktop quick actions, Add to chat on native tabs, and better-sidebar Add to chat (@ reference); each has its own switch (state in localStorage).
+- **`Updates`**: the plugin update list and controls described above.
 
 ## How it works
 
-The built-in terminal tab type registers without `keepMounted`. The sidebar keeps a tab body only while `keepMounted === true`; otherwise switching away unmounts xterm, and switching back runs `reset + full-screen write(snapshot)`, about 1.4 s of freeze on 0.2.x. This feature sets the field to `true` at client startup and follows the registry to cover registration order.
-
-Desktop quick actions need no official extension point: Electron's preload renders 应用 and 编辑 inside the open shadow root of `[data-windows-menu]`, and the client watches that host, appending a Tools button to the end of its menubar. The two official buttons and their native menus stay untouched.
+- **Terminal keepalive**: the built-in terminal tab type registers without `keepMounted`; the sidebar keeps a body only while `keepMounted === true`. The client sets the field to `true` and follows the registry to cover registration order.
+- **Desktop quick actions**: watches the open shadow root of `[data-windows-menu]` and appends a Tools button at the end of its menubar; the official buttons and native menus stay untouched.
+- **Add to chat**: native tabs use the public `contextMenus.register({ target: 'tab' })` and insert through `ctx.conversation.input.for(binding.ctx).addReferences()`; better-sidebar uses its public `ctx.betterSidebar.registerFileAction()` and the same `addReferences`.
+- **Plugin updates**: the Host half adds `GET /api/dsh-sundry/market-updates?action=check&lang=…` (read-only check), `POST ?action=update` (start one update, returns an operation id immediately) and `GET ?action=operation&id=…` (poll). All are same-origin authenticated Host routes. The check reads `PluginManager.listBundles()` for installed plugins, asks the configured npm registry (and fallbacks) for `dist-tags.latest` for npm packages, and reads the latest commit plus `package.json` for GitHub packages. Updates call `PluginManager.updateBundle()`; results are `applied` (page refresh needed) or `restart-required` (DSH restart needed). The client falls back to the dshmarket API v1 only when this direct path is unavailable.
 
 ## File layout
 
 ```
 dsh-sundry/
-  client.js          Client half: feature list; currently terminal-keepalive and desktop-quick-actions
-  index.js           Host half: registers /api/dsh-sundry/desktop
-  restart.js         Desktop restart detection, token check, detached helper
-  cordis.patch.yml   Bundle patch
+  client.js                  Build output (generated by scripts/build-client.mjs; do not edit)
+  index.js                   Host half: desktop restart route + plugin update route
+  restart.js                 Desktop restart detection, token check, detached helper
+  market-host.js             Host half: npm/GitHub checks, PluginManager updates
+  src/client/
+    plugin.js                State, feature objects, inject/apply entry
+    locales.js               zh/en copy and version
+    settings.js              Settings tabs, feature switches, header links
+    market-updater.js        Update list and controls UI
+    market-logic.js          Update logic: direct/fallback, API calls, pure helpers
+    desktop-menu.js          Windows title-bar Tools menu
+    file-reference.js        @-reference helpers
+    add-to-chat-menu.js      Native file tab menu "Add to chat"
+    better-sidebar-action.js better-sidebar file menu "Add to chat (@ reference)"
+  scripts/build-client.mjs   esbuild bundle script
+  cordis.patch.yml           Bundle patch
   locale/zh.json
   locale/en.json
   icon.svg
-  assets/icon-180.png assets/icon-512.png
+  assets/*.png
+  README.md README.en.md CHANGELOG.md LICENSE
 ```
 
 ## Development
 
 ```bash
+pnpm install
+pnpm build          # same as npm run build; regenerates client.js
 node --check client.js
+node --check market-host.js
 npm pack --dry-run
 ```
 
-The browser console should log:
+- Edit `src/client/**`, then run `pnpm build`; do not edit `client.js` by hand.
+- Client-only changes appear after a page refresh; Host changes (`index.js` / `restart.js` / `market-host.js`) need a DSH restart.
+- The browser console should log:
 
 ```
 [dsh-sundry] terminal keepalive: built-in terminal tab keepMounted -> true

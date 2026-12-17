@@ -1,10 +1,27 @@
-// Windows desktop title-bar "工具" menu (Reload / Restart).
+// Windows desktop title-bar "工具" menu (Reload / Restart / DSH release notes).
 
     const DESKTOP_ROUTE = '/api/dsh-sundry/desktop'
     const RESTART_HEADER = 'x-dsh-sundry-restart-key'
     const QUICK_MENU_ID = 'dsh-sundry-desktop-menu'
     const QUICK_STYLE_ID = 'dsh-sundry-desktop-menu-style'
     const QUICK_TOAST_CLASS = 'dsh-sundry-restart-toast'
+    const DSH_RELEASES_URL = 'https://github.com/deepseek-ai/deepseek-harness/releases'
+
+    function dshBootVersion() {
+      try {
+        const version = globalThis.__DSH_BOOT__?.release?.version
+        return typeof version === 'string' ? version.trim() : ''
+      } catch (error) {
+        return ''
+      }
+    }
+
+    /** Release notes for the running DSH version (`dsh-vX.Y.Z` tag); releases list when unknown. */
+    function dshReleaseNotesUrl() {
+      const clean = dshBootVersion().replace(/^v/i, '')
+      if (clean === '') return DSH_RELEASES_URL
+      return `${DSH_RELEASES_URL}/tag/${encodeURIComponent('dsh-v' + clean)}`
+    }
 
     function endpointUrl(search = '') {
       try {
@@ -85,42 +102,45 @@
            * prefers-color-scheme follows Electron nativeTheme, the same source
            * that paints the native caption menus, so light/dark matches them.
            */
-          .dsh-sundry-desktop-menu-popover {
+          #dsh-sundry-desktop-menu-popover {
             --dsh-sundry-menu-surface: #f9f9f9;
             --dsh-sundry-menu-fg: #1a1a1a;
             --dsh-sundry-menu-hover: #e5e5e5;
-            box-sizing: border-box; position: fixed; z-index: 1100;
-            width: max-content; min-width: min(110px, 100vw - 24px);
-            max-width: min(360px, 100vw - 24px);
-            padding: 10px 0; display: flex; flex-direction: column; gap: 0;
-            border: 0; border-radius: 8px;
-            background: var(--dsh-sundry-menu-surface);
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
-            color: var(--dsh-sundry-menu-fg);
-            font-family: "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif;
-            font-size: 12px; line-height: 17px;
-            user-select: none;
+            box-sizing: border-box !important; position: fixed; z-index: 1100;
+            outline: none !important; outline-offset: 0 !important;
+            width: max-content !important; min-width: min(110px, 100vw - 24px) !important;
+            max-width: min(360px, 100vw - 24px) !important;
+            padding: 10px 0 !important; display: flex !important; flex-direction: column !important; gap: 0 !important;
+            border: 0 !important; border-radius: 8px !important;
+            background: var(--dsh-sundry-menu-surface) !important;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18) !important;
+            color: var(--dsh-sundry-menu-fg) !important;
+            font-family: "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif !important;
+            font-size: 12px !important; line-height: 17px !important;
+            letter-spacing: normal !important; text-shadow: none !important;
+            user-select: none !important; overflow: visible !important;
             -webkit-app-region: no-drag;
           }
           @media (prefers-color-scheme: dark) {
-            .dsh-sundry-desktop-menu-popover {
+            #dsh-sundry-desktop-menu-popover {
               --dsh-sundry-menu-surface: #1f1f1f;
               --dsh-sundry-menu-fg: #ffffff;
               --dsh-sundry-menu-hover: #363635;
-              box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+              box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4) !important;
             }
           }
-          .dsh-sundry-desktop-menu-popover button[role="menuitem"] {
-            display: flex; align-items: center; width: 100%;
-            min-height: 28px; padding: 4px 20px;
-            text-align: left; border: 0; border-radius: 0;
-            background: transparent; color: inherit;
-            font: inherit; font-size: 12px; line-height: 17px;
-            cursor: default; outline: none; white-space: nowrap;
+          #dsh-sundry-desktop-menu-popover button[role="menuitem"] {
+            display: flex !important; align-items: center !important; width: 100% !important;
+            min-height: 28px !important; height: auto !important; padding: 4px 20px !important; margin: 0 !important;
+            text-align: left !important; border: 0 !important; border-radius: 0 !important;
+            background: transparent !important; color: inherit !important;
+            font-family: inherit !important; font-size: 12px !important; font-weight: 400 !important; line-height: 17px !important;
+            letter-spacing: normal !important; text-shadow: none !important; box-shadow: none !important; transform: none !important;
+            cursor: default !important; outline: none !important; white-space: nowrap !important;
           }
-          .dsh-sundry-desktop-menu-popover button[role="menuitem"]:hover,
-          .dsh-sundry-desktop-menu-popover button[role="menuitem"]:focus-visible {
-            background: var(--dsh-sundry-menu-hover);
+          #dsh-sundry-desktop-menu-popover button[role="menuitem"]:hover,
+          #dsh-sundry-desktop-menu-popover button[role="menuitem"]:focus-visible {
+            background: var(--dsh-sundry-menu-hover) !important;
           }
           .dsh-sundry-restart-toast {
             position: fixed; z-index: 10001; right: 20px; bottom: 20px;
@@ -159,6 +179,9 @@
         document.removeEventListener('pointerdown', onPointerDown, true)
         window.removeEventListener('keydown', onKeyDown, true)
         if (restoreFocus && button.isConnected) button.focus()
+      }
+      const forceImportant = (element, props) => {
+        for (const [prop, value] of Object.entries(props)) element.style.setProperty(prop, value, 'important')
       }
 
       const closeToast = () => {
@@ -286,9 +309,26 @@
         }
       }
 
+      const openChangelog = () => {
+        try {
+          const url = dshReleaseNotesUrl()
+          const link = document.createElement('a')
+          link.href = url
+          link.target = '_blank'
+          link.rel = 'noreferrer'
+          link.style.display = 'none'
+          document.body.append(link)
+          link.click()
+          link.remove()
+        } catch (error) {
+          console.error('[dsh-sundry] open DSH release notes failed:', error)
+        }
+      }
+
       const getMenuItems = () => [
         { id: 'reload', label: translate('quickRefresh'), action: refresh },
         { id: 'restart', label: translate('quickRestart'), action: () => void restart() },
+        { id: 'changelog', label: translate('quickChangelog'), action: openChangelog },
       ]
 
       const openMenu = (button) => {
@@ -299,15 +339,50 @@
         closeMenu()
         ensureStyles()
         const popover = document.createElement('div')
+        popover.id = 'dsh-sundry-desktop-menu-popover'
         popover.className = 'dsh-sundry-desktop-menu-popover'
+        popover.dataset.plugin = 'dsh-sundry'
         popover.setAttribute('role', 'menu')
         popover.tabIndex = -1
+        // Theme plugins may try to restyle role=menu popovers asynchronously.
+        // Inline-important declarations keep the native flat look regardless.
+        let dark = false
+        try { dark = window.matchMedia('(prefers-color-scheme: dark)').matches } catch (error) { dark = false }
+        forceImportant(popover, {
+          width: 'max-content', 'min-width': 'min(110px, 100vw - 24px)', 'max-width': 'min(360px, 100vw - 24px)',
+          padding: '10px 0', margin: '0', display: 'flex', 'flex-direction': 'column', gap: '0',
+          'box-sizing': 'border-box', border: '0', 'border-radius': '8px', outline: 'none',
+          background: dark ? '#1f1f1f' : '#f9f9f9',
+          'box-shadow': dark ? '0 2px 8px rgba(0, 0, 0, 0.4)' : '0 2px 8px rgba(0, 0, 0, 0.18)',
+          color: dark ? '#ffffff' : '#1a1a1a',
+          'font-family': '"Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif',
+          'font-size': '12px', 'font-weight': '400', 'line-height': '17px', 'letter-spacing': 'normal',
+          'text-shadow': 'none', 'text-transform': 'none', 'overflow': 'visible', 'transform': 'none',
+        })
         const items = getMenuItems()
         for (const item of items) {
           const entry = document.createElement('button')
           entry.type = 'button'
           entry.setAttribute('role', 'menuitem')
           entry.textContent = item.label
+          forceImportant(entry, {
+            display: 'flex', 'align-items': 'center', width: '100%', height: 'auto', 'min-height': '28px',
+            padding: '4px 20px', margin: '0', 'text-align': 'left', border: '0', 'border-radius': '0',
+            color: 'inherit', 'font-family': 'inherit', 'font-size': '12px', 'font-weight': '400', 'line-height': '17px',
+            'letter-spacing': 'normal', 'text-shadow': 'none', 'box-shadow': 'none', transform: 'none',
+            cursor: 'default', outline: 'none', 'white-space': 'nowrap', 'box-sizing': 'border-box',
+            background: 'transparent',
+          })
+          // Skin plugins react to nodes appended on document.body (Claude Style's composer
+          // observer re-themes role=menu popovers). Mount the menu under <html> instead of
+          // <body> so that observer never sees it, and drive the hover/focus highlight inline.
+          const setHover = (on) => {
+            forceImportant(entry, { background: on ? (dark ? '#363635' : '#e5e5e5') : 'transparent' })
+          }
+          entry.addEventListener('pointerenter', () => setHover(true))
+          entry.addEventListener('pointerleave', () => setHover(false))
+          entry.addEventListener('focus', () => setHover(true))
+          entry.addEventListener('blur', () => setHover(false))
           entry.addEventListener('click', (event) => {
             event.preventDefault()
             event.stopPropagation()
@@ -316,7 +391,8 @@
           })
           popover.append(entry)
         }
-        document.body.append(popover)
+        const container = document.documentElement ?? document.body
+        container.append(popover)
         const rect = button.getBoundingClientRect()
         const box = popover.getBoundingClientRect()
         let left = Math.min(Math.max(8, rect.left), Math.max(8, window.innerWidth - box.width - 8))
@@ -345,7 +421,8 @@
           }
           if (event.key === 'ArrowDown' || event.key === 'ArrowUp' || event.key === 'Home' || event.key === 'End') {
             event.preventDefault()
-            const index = entries.indexOf(document.activeElement)
+            const focused = popover.querySelector('button[role="menuitem"]:focus')
+            const index = entries.indexOf(focused)
             if (event.key === 'Home') focusAt(0)
             else if (event.key === 'End') focusAt(entries.length - 1)
             else focusAt(index + (event.key === 'ArrowDown' ? 1 : -1))

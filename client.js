@@ -41,10 +41,14 @@ window.__ModuleLoader__.load({
 
       // src/client/locales.js
       var NS = "dshPersonal";
-      var VERSION = "1.4.0";
+      var VERSION = "1.5.10";
       var dictionaries = {
         zh: {
           pluginName: "\u5C0F\u63D2\u4EF6\u5408\u96C6",
+          githubTitle: "GitHub \u4ED3\u5E93",
+          feedbackLabel: "\u95EE\u9898\u53CD\u9988",
+          feedbackTitle: "\u62A5\u544A\u95EE\u9898\u3001\u63D0\u9700\u6C42",
+          quickChangelog: "\u66F4\u65B0\u5185\u5BB9",
           version: "\u7248\u672C",
           features: "\u529F\u80FD",
           emptyTitle: "\u6682\u65E0\u542F\u7528\u529F\u80FD",
@@ -83,11 +87,78 @@ window.__ModuleLoader__.load({
           betterAddToChatNote: "\u4EC5\u5F53\u88C5\u4E86 dsh-better-sidebar \u624D\u6709\u7528\uFF1A\u5728\u5B83\u7684\u6587\u4EF6\u6811\u53F3\u952E\u83DC\u5355\u91CC\u52A0\u4E00\u6761\u300C\u6DFB\u52A0\u5230\u5BF9\u8BDD\uFF08@\u5F15\u7528\uFF09\u300D\uFF0C\u63D2\u5165\u771F\u6B63\u7684 @\u6587\u4EF6 \u5F15\u7528\u3002\u6CA1\u88C5\u5219\u672C\u9879\u4E0D\u663E\u793A\u6761\u76EE\u3002",
           betterAddToChatToggleOn: "\u70B9\u51FB\u5173\u95ED better-sidebar \u6DFB\u52A0\u5230\u5BF9\u8BDD",
           betterAddToChatToggleOff: "\u70B9\u51FB\u5F00\u542F better-sidebar \u6DFB\u52A0\u5230\u5BF9\u8BDD",
+          marketTitle: "\u63D2\u4EF6\u66F4\u65B0",
+          tabUpdates: "\u63D2\u4EF6\u66F4\u65B0",
+          marketHint: "\u4F18\u5148\u4ECE npm / GitHub \u68C0\u67E5\u5E76\u66F4\u65B0\u5DF2\u5B89\u88C5\u7684\u63D2\u4EF6\uFF1B\u4E24\u8005\u90FD\u4E0D\u53EF\u7528\u65F6\u624D\u56DE\u9000\u5230 dshmarket \u5E02\u573A\u63A5\u53E3\u3002",
+          marketSourceDirect: "\u68C0\u67E5\u6E90\uFF1Anpm / GitHub",
+          marketSourceMarket: "npm / GitHub \u4E0D\u53EF\u8FBE\uFF0C\u5DF2\u56DE\u9000\u5230 dshmarket \u5E02\u573A\u63A5\u53E3",
+          marketCheckFailed: "\u4EE5\u4E0B\u63D2\u4EF6\u68C0\u67E5\u5931\u8D25\uFF1A",
+          marketCheckFailedLine: "{name}\uFF1A{message}",
+          marketCheck: "\u68C0\u67E5\u66F4\u65B0",
+          marketChecking: "\u6B63\u5728\u68C0\u67E5\u2026",
+          marketSummary: "\u5DF2\u5B89\u88C5\u63D2\u4EF6 {total} \u4E2A\uFF0C\u5176\u4E2D {updatable} \u4E2A\u6709\u66F4\u65B0",
+          marketAllLatest: "\u5DF2\u5B89\u88C5\u63D2\u4EF6 {total} \u4E2A\uFF0C\u5168\u90E8\u4E3A\u6700\u65B0\u7248\u672C",
+          marketTargetsHeading: "\u53EF\u66F4\u65B0\u63D2\u4EF6\uFF08{n}\uFF09",
+          marketManagedHeading: "\u9700\u5728\u300C\u8BBE\u7F6E \u2192 \u63D2\u4EF6\u300D\u624B\u52A8\u66F4\u65B0\uFF08{n}\uFF09",
+          marketManagedOfficial: "\u684C\u9762\u7AEF\u7BA1\u7406\u7684\u5B98\u65B9\u63D2\u4EF6\uFF0C\u5E02\u573A\u4E0D\u80FD\u79FB\u9664\u6216\u66F4\u65B0\u5B83\u3002",
+          marketManagedSelf: "\u5E02\u573A\u4E0D\u80FD\u66F4\u65B0\u81EA\u5DF1\uFF0C\u8BF7\u5230\u300C\u8BBE\u7F6E \u2192 \u63D2\u4EF6\u300D\u6216\u91CD\u542F\u540E\u66F4\u65B0\u3002",
+          marketUpdateAll: "\u4E00\u952E\u66F4\u65B0\u5168\u90E8\uFF08{n}\uFF09",
+          marketUpdateAllPlain: "\u4E00\u952E\u66F4\u65B0\u5168\u90E8",
+          marketNotCheckedHint: "\u5C1A\u672A\u68C0\u67E5\u66F4\u65B0\uFF1A\u5148\u70B9\u300C\u68C0\u67E5\u66F4\u65B0\u300D\uFF0C\u68C0\u67E5\u5B8C\u6210\u540E\u624D\u80FD\u66F4\u65B0\u3002",
+          marketRetryFailed: "\u91CD\u8BD5\u5931\u8D25\u9879\uFF08{n}\uFF09",
+          marketRetryFailedHint: "\u5931\u8D25\u7684\u63D2\u4EF6\u4F1A\u5728\u4E0B\u6B21\u66F4\u65B0\u65F6\u4E00\u5E76\u91CD\u8BD5\u3002",
+          marketUpdating: "\u6B63\u5728\u66F4\u65B0\u7B2C {i}/{total} \u4E2A\uFF1A{name}",
+          marketUpdatingPercent: "\u6B63\u5728\u66F4\u65B0\u7B2C {i}/{total} \u4E2A\uFF1A{name}\uFF08{percent}%\uFF09",
+          marketStatePending: "\u5F85\u66F4\u65B0",
+          marketStateUpdating: "\u66F4\u65B0\u4E2D\u2026",
+          marketStateDone: "\u5DF2\u66F4\u65B0",
+          marketStateFailed: "\u5931\u8D25",
+          marketStatusLatest: "\u5DF2\u662F\u6700\u65B0",
+          marketStatusManaged: "\u9700\u624B\u52A8\u66F4\u65B0",
+          marketStatusCheckFailed: "\u68C0\u67E5\u5931\u8D25",
+          marketUpdateOne: "\u66F4\u65B0",
+          marketRetryOne: "\u91CD\u8BD5",
+          marketDisabled: "\u5DF2\u505C\u7528",
+          marketWhyOfficial: "\u5B98\u65B9\u63D2\u4EF6\uFF08\u684C\u9762\u7AEF\u7BA1\u7406\uFF09",
+          marketWhyBuiltin: "\u5185\u7F6E\u63D2\u4EF6\uFF08\u968F DSH \u63D0\u4F9B\uFF09",
+          marketWhyManaged: "\u7531\u63D2\u4EF6\u7BA1\u7406\u5668\u4FDD\u62A4\uFF0C\u4E0D\u53EF\u81EA\u52A8\u66F4\u65B0",
+          marketWhyLocal: "\u672C\u5730\u63D2\u4EF6\uFF08link/file\uFF09",
+          marketWhyManual: "\u4E0D\u53EF\u81EA\u52A8\u66F4\u65B0",
+          marketDone: "\u66F4\u65B0\u5B8C\u6210\uFF1A\u6210\u529F {ok} \u4E2A\uFF0C\u5931\u8D25 {failed} \u4E2A",
+          marketRefreshNeeded: "\u6709\u63D2\u4EF6\u66F4\u65B0\u9700\u8981\u5237\u65B0\u9875\u9762\u540E\u751F\u6548\u3002",
+          marketRestartNeeded: "\u6709\u63D2\u4EF6\u66F4\u65B0\u9700\u8981\u91CD\u542F DSH \u624D\u80FD\u751F\u6548\uFF1A\u8BF7\u7528\u9876\u90E8\u300C\u5DE5\u5177 \u2192 \u91CD\u542F DSH\u300D\u6216\u91CD\u65B0\u6253\u5F00\u5E94\u7528\u3002",
+          marketRefresh: "\u5237\u65B0\u9875\u9762",
+          marketError: "\u68C0\u67E5\u66F4\u65B0\u5931\u8D25\uFF1A{msg}",
+          marketUnavailable: "\u65E0\u6CD5\u8FDE\u63A5 dshmarket \u5E02\u573A\u63A5\u53E3\uFF08\u9700\u5DF2\u5B89\u88C5\u5E76\u542F\u7528 dshmarket\uFF0C\u4E14 DSH \u5DF2\u767B\u5F55\uFF09\u3002",
+          marketUnsupported: "\u5F53\u524D dshmarket \u7248\u672C\u4E0D\u652F\u6301\u4E00\u952E\u66F4\u65B0\u63A5\u53E3\uFF08\u7F3A\u5C11 updatesSummary \u80FD\u529B\uFF09\u3002",
+          marketErrManaged: "\u6B64\u63D2\u4EF6\u7531\u684C\u9762\u7AEF\u7BA1\u7406\uFF0C\u8BF7\u5230\u300C\u8BBE\u7F6E \u2192 \u63D2\u4EF6\u300D\u4E2D\u66F4\u65B0\u3002",
+          marketErrProfileManaged: "\u5F53\u524D profile \u7531\u684C\u9762\u7AEF\u7BA1\u7406\uFF0C\u8BF7\u5230\u300C\u8BBE\u7F6E \u2192 \u63D2\u4EF6\u300D\u4E2D\u64CD\u4F5C\u3002",
+          marketErrSelf: "\u5E02\u573A\u4E0D\u80FD\u66F4\u65B0\u81EA\u5DF1\uFF0C\u8BF7\u5230\u300C\u8BBE\u7F6E \u2192 \u63D2\u4EF6\u300D\u6216\u91CD\u542F\u540E\u5904\u7406\u3002",
+          marketErrAlreadyInstalled: "\u684C\u9762\u7AEF\u8BA4\u4E3A\u8BE5\u63D2\u4EF6\u5DF2\u5B89\u88C5\uFF0C\u8BF7\u5230\u300C\u8BBE\u7F6E \u2192 \u63D2\u4EF6\u300D\u5904\u7406\u3002",
+          marketErrStopProfile: "\u9700\u5148\u505C\u6B62\u5F53\u524D profile \u518D\u66F4\u65B0\u3002",
+          marketErrInUse: "\u63D2\u4EF6\u6B63\u5728\u4F7F\u7528\u4E2D\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5\u3002",
+          marketErrTooFresh: "\u65B0\u7248\u672C\u8FD8\u5728\u51B7\u5374\u671F\uFF0C\u8BF7\u7A0D\u540E\u518D\u8BD5\u3002",
+          marketErrUnchanged: "\u76EE\u6807\u7248\u672C\u6CA1\u6709\u53D8\u5316\uFF08\u53EF\u80FD\u4ECD\u662F\u6700\u65B0\uFF09\u3002",
+          marketErrMismatch: "\u5B9E\u9645\u88C5\u5230\u7684\u7248\u672C\u4F4E\u4E8E\u76EE\u6807\u7248\u672C\uFF0C\u5DF2\u56DE\u6EDA\uFF1B\u8BF7\u7A0D\u540E\u91CD\u8BD5\u3002",
+          marketErrDowngrade: "\u76EE\u6807\u7248\u672C\u4F4E\u4E8E\u5F53\u524D\u7248\u672C\uFF0C\u5DF2\u56DE\u6EDA\u3002",
+          marketErrAgents: "\u6709\u4F1A\u8BDD\u6B63\u5728\u8FD0\u884C\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5\u3002",
+          marketErrBusy: "\u5DF2\u6709\u5176\u4ED6\u63D2\u4EF6\u64CD\u4F5C\u5728\u8FDB\u884C\u4E2D\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5\u3002",
+          marketErrTimeout: "\u66F4\u65B0\u8D85\u65F6\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5\u3002",
+          marketErrForbidden: "\u8BF7\u6C42\u88AB\u62D2\u7EDD\uFF08\u6CA1\u6709\u6743\u9650\uFF09\u3002",
+          marketErrRejected: "\u66F4\u65B0\u8BF7\u6C42\u88AB\u62D2\u7EDD\u3002",
+          marketErrIncompatible: "\u8BE5\u7248\u672C\u4E0E\u5F53\u524D DSH \u4E0D\u517C\u5BB9\u3002",
+          marketErrUnexpected: "\u684C\u9762\u7AEF\u88C5\u5230\u7684\u7248\u672C\u4E0E\u76EE\u6807\u4E0D\u7B26\uFF0C\u5DF2\u56DE\u6EDA\uFF1B\u8BF7\u7A0D\u540E\u91CD\u8BD5\u3002",
+          marketErrNotBundle: "\u76EE\u6807\u7248\u672C\u4E0D\u662F DSH \u63D2\u4EF6\u5305\uFF0C\u672A\u5B89\u88C5\u3002",
+          marketErrFailed: "\u66F4\u65B0\u5931\u8D25\u3002",
           close: "\u5173\u95ED",
           footer: "\u9700\u8981 DSH 0.3.0 \u53CA\u4EE5\u4E0A\u3002"
         },
         en: {
           pluginName: "Sundry plugins",
+          githubTitle: "GitHub repository",
+          feedbackLabel: "Feedback",
+          feedbackTitle: "Report a problem or request a feature",
+          quickChangelog: "What's new",
           version: "Version",
           features: "Features",
           emptyTitle: "No feature enabled",
@@ -126,6 +197,69 @@ window.__ModuleLoader__.load({
           betterAddToChatNote: 'Only useful with dsh-better-sidebar installed: adds an "Add to chat (@ reference)" row to its file tree menu that inserts a real @file reference. Without that plugin, nothing is contributed.',
           betterAddToChatToggleOn: "Click to turn off the better-sidebar add to chat",
           betterAddToChatToggleOff: "Click to turn on the better-sidebar add to chat",
+          marketTitle: "Plugin updates",
+          tabUpdates: "Updates",
+          marketHint: "Checks and updates installed plugins from npm / GitHub first; falls back to the dshmarket API only when both are unreachable.",
+          marketSourceDirect: "Source: npm / GitHub",
+          marketSourceMarket: "npm / GitHub unreachable \u2014 fell back to the dshmarket API",
+          marketCheckFailed: "Some plugins could not be checked:",
+          marketCheckFailedLine: "{name}: {message}",
+          marketCheck: "Check for updates",
+          marketChecking: "Checking\u2026",
+          marketSummary: "{total} plugins installed, {updatable} with updates",
+          marketAllLatest: "{total} plugins installed, all up to date",
+          marketTargetsHeading: "Updatable plugins ({n})",
+          marketManagedHeading: "Update manually in Settings \u2192 Plugins ({n})",
+          marketManagedOfficial: "Official plugin managed by the desktop app; the market cannot remove or update it.",
+          marketManagedSelf: "The market cannot update itself; update it from Settings \u2192 Plugins after a restart.",
+          marketUpdateAll: "Update all ({n})",
+          marketUpdateAllPlain: "Update all",
+          marketNotCheckedHint: 'Not checked yet: click "Check for updates" first; updating is enabled only after a completed check.',
+          marketRetryFailed: "Retry failed ({n})",
+          marketRetryFailedHint: "Failed plugins are retried together with the next run.",
+          marketUpdating: "Updating {i}/{total}: {name}",
+          marketUpdatingPercent: "Updating {i}/{total}: {name} ({percent}%)",
+          marketStatePending: "Pending",
+          marketStateUpdating: "Updating\u2026",
+          marketStateDone: "Updated",
+          marketStateFailed: "Failed",
+          marketStatusLatest: "up to date",
+          marketStatusManaged: "manual update needed",
+          marketStatusCheckFailed: "check failed",
+          marketUpdateOne: "Update",
+          marketRetryOne: "Retry",
+          marketDisabled: "disabled",
+          marketWhyOfficial: "official plugin (desktop-managed)",
+          marketWhyBuiltin: "built-in plugin (shipped with DSH)",
+          marketWhyManaged: "protected by the plugin manager; cannot auto-update",
+          marketWhyLocal: "local plugin (link/file)",
+          marketWhyManual: "cannot auto-update",
+          marketDone: "Update finished: {ok} succeeded, {failed} failed",
+          marketRefreshNeeded: "Some updates need a page refresh to take effect.",
+          marketRestartNeeded: "Some updates need a DSH restart to take effect: use Tools \u2192 Restart DSH at the top, or reopen the app.",
+          marketRefresh: "Refresh page",
+          marketError: "Update check failed: {msg}",
+          marketUnavailable: "Cannot reach the dshmarket API (dshmarket must be installed, enabled and DSH logged in).",
+          marketUnsupported: "This dshmarket version does not expose the update-all API (updatesSummary capability missing).",
+          marketErrManaged: "This plugin is managed by the desktop app; update it in Settings \u2192 Plugins.",
+          marketErrProfileManaged: "This profile is managed by the desktop app; use Settings \u2192 Plugins.",
+          marketErrSelf: "The market cannot update itself; handle it in Settings \u2192 Plugins or after a restart.",
+          marketErrAlreadyInstalled: "The desktop app thinks this plugin is already installed; use Settings \u2192 Plugins.",
+          marketErrStopProfile: "Stop this profile before updating.",
+          marketErrInUse: "The plugin is in use; try again later.",
+          marketErrTooFresh: "The new release is still cooling down; try again later.",
+          marketErrUnchanged: "The target version did not change (it may already be the latest).",
+          marketErrMismatch: "The installed version ended below the target version and was rolled back; try again later.",
+          marketErrDowngrade: "The target version is lower than the current one and was rolled back.",
+          marketErrAgents: "Sessions are running; try again later.",
+          marketErrBusy: "Another plugin operation is running; try again later.",
+          marketErrTimeout: "The update timed out; try again.",
+          marketErrForbidden: "Request refused (no permission).",
+          marketErrRejected: "The update request was rejected.",
+          marketErrIncompatible: "This version is incompatible with the running DSH.",
+          marketErrUnexpected: "The installed version differs from the target and was rolled back; try again later.",
+          marketErrNotBundle: "The target version is not a DSH plugin package and was not installed.",
+          marketErrFailed: "Update failed.",
           close: "Close",
           footer: "Requires DSH 0.3.0 or later."
         }
@@ -137,6 +271,20 @@ window.__ModuleLoader__.load({
       var QUICK_MENU_ID = "dsh-sundry-desktop-menu";
       var QUICK_STYLE_ID = "dsh-sundry-desktop-menu-style";
       var QUICK_TOAST_CLASS = "dsh-sundry-restart-toast";
+      var DSH_RELEASES_URL = "https://github.com/deepseek-ai/deepseek-harness/releases";
+      function dshBootVersion() {
+        try {
+          const version = globalThis.__DSH_BOOT__?.release?.version;
+          return typeof version === "string" ? version.trim() : "";
+        } catch (error) {
+          return "";
+        }
+      }
+      function dshReleaseNotesUrl() {
+        const clean = dshBootVersion().replace(/^v/i, "");
+        if (clean === "") return DSH_RELEASES_URL;
+        return `${DSH_RELEASES_URL}/tag/${encodeURIComponent("dsh-v" + clean)}`;
+      }
       function endpointUrl(search = "") {
         try {
           const base = typeof document !== "undefined" && document.baseURI ? document.baseURI : "http://localhost";
@@ -205,42 +353,45 @@ window.__ModuleLoader__.load({
                  * prefers-color-scheme follows Electron nativeTheme, the same source
                  * that paints the native caption menus, so light/dark matches them.
                  */
-                .dsh-sundry-desktop-menu-popover {
+                #dsh-sundry-desktop-menu-popover {
                   --dsh-sundry-menu-surface: #f9f9f9;
                   --dsh-sundry-menu-fg: #1a1a1a;
                   --dsh-sundry-menu-hover: #e5e5e5;
-                  box-sizing: border-box; position: fixed; z-index: 1100;
-                  width: max-content; min-width: min(110px, 100vw - 24px);
-                  max-width: min(360px, 100vw - 24px);
-                  padding: 10px 0; display: flex; flex-direction: column; gap: 0;
-                  border: 0; border-radius: 8px;
-                  background: var(--dsh-sundry-menu-surface);
-                  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
-                  color: var(--dsh-sundry-menu-fg);
-                  font-family: "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif;
-                  font-size: 12px; line-height: 17px;
-                  user-select: none;
+                  box-sizing: border-box !important; position: fixed; z-index: 1100;
+                  outline: none !important; outline-offset: 0 !important;
+                  width: max-content !important; min-width: min(110px, 100vw - 24px) !important;
+                  max-width: min(360px, 100vw - 24px) !important;
+                  padding: 10px 0 !important; display: flex !important; flex-direction: column !important; gap: 0 !important;
+                  border: 0 !important; border-radius: 8px !important;
+                  background: var(--dsh-sundry-menu-surface) !important;
+                  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18) !important;
+                  color: var(--dsh-sundry-menu-fg) !important;
+                  font-family: "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif !important;
+                  font-size: 12px !important; line-height: 17px !important;
+                  letter-spacing: normal !important; text-shadow: none !important;
+                  user-select: none !important; overflow: visible !important;
                   -webkit-app-region: no-drag;
                 }
                 @media (prefers-color-scheme: dark) {
-                  .dsh-sundry-desktop-menu-popover {
+                  #dsh-sundry-desktop-menu-popover {
                     --dsh-sundry-menu-surface: #1f1f1f;
                     --dsh-sundry-menu-fg: #ffffff;
                     --dsh-sundry-menu-hover: #363635;
-                    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+                    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4) !important;
                   }
                 }
-                .dsh-sundry-desktop-menu-popover button[role="menuitem"] {
-                  display: flex; align-items: center; width: 100%;
-                  min-height: 28px; padding: 4px 20px;
-                  text-align: left; border: 0; border-radius: 0;
-                  background: transparent; color: inherit;
-                  font: inherit; font-size: 12px; line-height: 17px;
-                  cursor: default; outline: none; white-space: nowrap;
+                #dsh-sundry-desktop-menu-popover button[role="menuitem"] {
+                  display: flex !important; align-items: center !important; width: 100% !important;
+                  min-height: 28px !important; height: auto !important; padding: 4px 20px !important; margin: 0 !important;
+                  text-align: left !important; border: 0 !important; border-radius: 0 !important;
+                  background: transparent !important; color: inherit !important;
+                  font-family: inherit !important; font-size: 12px !important; font-weight: 400 !important; line-height: 17px !important;
+                  letter-spacing: normal !important; text-shadow: none !important; box-shadow: none !important; transform: none !important;
+                  cursor: default !important; outline: none !important; white-space: nowrap !important;
                 }
-                .dsh-sundry-desktop-menu-popover button[role="menuitem"]:hover,
-                .dsh-sundry-desktop-menu-popover button[role="menuitem"]:focus-visible {
-                  background: var(--dsh-sundry-menu-hover);
+                #dsh-sundry-desktop-menu-popover button[role="menuitem"]:hover,
+                #dsh-sundry-desktop-menu-popover button[role="menuitem"]:focus-visible {
+                  background: var(--dsh-sundry-menu-hover) !important;
                 }
                 .dsh-sundry-restart-toast {
                   position: fixed; z-index: 10001; right: 20px; bottom: 20px;
@@ -278,6 +429,9 @@ window.__ModuleLoader__.load({
           document.removeEventListener("pointerdown", onPointerDown, true);
           window.removeEventListener("keydown", onKeyDown, true);
           if (restoreFocus && button.isConnected) button.focus();
+        };
+        const forceImportant = (element, props) => {
+          for (const [prop, value] of Object.entries(props)) element.style.setProperty(prop, value, "important");
         };
         const closeToast = () => {
           if (toastState === null) return;
@@ -395,9 +549,25 @@ window.__ModuleLoader__.load({
             console.error("[dsh-sundry] desktop refresh failed:", error);
           }
         };
+        const openChangelog = () => {
+          try {
+            const url = dshReleaseNotesUrl();
+            const link = document.createElement("a");
+            link.href = url;
+            link.target = "_blank";
+            link.rel = "noreferrer";
+            link.style.display = "none";
+            document.body.append(link);
+            link.click();
+            link.remove();
+          } catch (error) {
+            console.error("[dsh-sundry] open DSH release notes failed:", error);
+          }
+        };
         const getMenuItems = () => [
           { id: "reload", label: translate("quickRefresh"), action: refresh },
-          { id: "restart", label: translate("quickRestart"), action: () => void restart() }
+          { id: "restart", label: translate("quickRestart"), action: () => void restart() },
+          { id: "changelog", label: translate("quickChangelog"), action: openChangelog }
         ];
         const openMenu = (button) => {
           if (active !== null && active.button === button) {
@@ -407,15 +577,82 @@ window.__ModuleLoader__.load({
           closeMenu();
           ensureStyles();
           const popover = document.createElement("div");
+          popover.id = "dsh-sundry-desktop-menu-popover";
           popover.className = "dsh-sundry-desktop-menu-popover";
+          popover.dataset.plugin = "dsh-sundry";
           popover.setAttribute("role", "menu");
           popover.tabIndex = -1;
+          let dark = false;
+          try {
+            dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+          } catch (error) {
+            dark = false;
+          }
+          forceImportant(popover, {
+            width: "max-content",
+            "min-width": "min(110px, 100vw - 24px)",
+            "max-width": "min(360px, 100vw - 24px)",
+            padding: "10px 0",
+            margin: "0",
+            display: "flex",
+            "flex-direction": "column",
+            gap: "0",
+            "box-sizing": "border-box",
+            border: "0",
+            "border-radius": "8px",
+            outline: "none",
+            background: dark ? "#1f1f1f" : "#f9f9f9",
+            "box-shadow": dark ? "0 2px 8px rgba(0, 0, 0, 0.4)" : "0 2px 8px rgba(0, 0, 0, 0.18)",
+            color: dark ? "#ffffff" : "#1a1a1a",
+            "font-family": '"Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif',
+            "font-size": "12px",
+            "font-weight": "400",
+            "line-height": "17px",
+            "letter-spacing": "normal",
+            "text-shadow": "none",
+            "text-transform": "none",
+            "overflow": "visible",
+            "transform": "none"
+          });
           const items = getMenuItems();
           for (const item of items) {
             const entry = document.createElement("button");
             entry.type = "button";
             entry.setAttribute("role", "menuitem");
             entry.textContent = item.label;
+            forceImportant(entry, {
+              display: "flex",
+              "align-items": "center",
+              width: "100%",
+              height: "auto",
+              "min-height": "28px",
+              padding: "4px 20px",
+              margin: "0",
+              "text-align": "left",
+              border: "0",
+              "border-radius": "0",
+              color: "inherit",
+              "font-family": "inherit",
+              "font-size": "12px",
+              "font-weight": "400",
+              "line-height": "17px",
+              "letter-spacing": "normal",
+              "text-shadow": "none",
+              "box-shadow": "none",
+              transform: "none",
+              cursor: "default",
+              outline: "none",
+              "white-space": "nowrap",
+              "box-sizing": "border-box",
+              background: "transparent"
+            });
+            const setHover = (on) => {
+              forceImportant(entry, { background: on ? dark ? "#363635" : "#e5e5e5" : "transparent" });
+            };
+            entry.addEventListener("pointerenter", () => setHover(true));
+            entry.addEventListener("pointerleave", () => setHover(false));
+            entry.addEventListener("focus", () => setHover(true));
+            entry.addEventListener("blur", () => setHover(false));
             entry.addEventListener("click", (event) => {
               event.preventDefault();
               event.stopPropagation();
@@ -427,7 +664,8 @@ window.__ModuleLoader__.load({
             });
             popover.append(entry);
           }
-          document.body.append(popover);
+          const container = document.documentElement ?? document.body;
+          container.append(popover);
           const rect = button.getBoundingClientRect();
           const box = popover.getBoundingClientRect();
           let left = Math.min(Math.max(8, rect.left), Math.max(8, window.innerWidth - box.width - 8));
@@ -454,7 +692,8 @@ window.__ModuleLoader__.load({
             }
             if (event.key === "ArrowDown" || event.key === "ArrowUp" || event.key === "Home" || event.key === "End") {
               event.preventDefault();
-              const index = entries.indexOf(document.activeElement);
+              const focused = popover.querySelector('button[role="menuitem"]:focus');
+              const index = entries.indexOf(focused);
               if (event.key === "Home") focusAt(0);
               else if (event.key === "End") focusAt(entries.length - 1);
               else focusAt(index + (event.key === "ArrowDown" ? 1 : -1));
@@ -812,9 +1051,664 @@ window.__ModuleLoader__.load({
       }
 
       // src/client/settings.js
+      var import_react4 = __toESM(require("react"), 1);
+
+      // src/client/market-updater.js
       var import_react3 = __toESM(require("react"), 1);
+
+      // src/client/market-logic.js
+      var MARKET_API_BASE = "/dsh-market/api/v1";
+      var HOST_MARKET_ROUTE = "/api/dsh-sundry/market-updates";
+      function resolveApiPath(path, baseUri) {
+        const relative = String(path).replace(/^\/+/, "");
+        if (typeof baseUri !== "string" || baseUri === "") return "/" + relative;
+        try {
+          const resolved = new URL(relative, baseUri);
+          return resolved.pathname + resolved.search + resolved.hash;
+        } catch (error) {
+          return "/" + relative;
+        }
+      }
+      function isDesktopManaged(name, caps) {
+        return caps?.runtime === "desktop" && typeof name === "string" && name.startsWith("@deepseek-ai/");
+      }
+      function isMarketSelf(name) {
+        return name === "dshmarket";
+      }
+      function classifyUpdates(packages, caps) {
+        const targets = [];
+        const managed = [];
+        for (const pkg of Array.isArray(packages) ? packages : []) {
+          if (pkg === null || typeof pkg !== "object" || typeof pkg.name !== "string" || pkg.name === "") continue;
+          if (isMarketSelf(pkg.name)) managed.push({ ...pkg, managedKind: "self" });
+          else if (isDesktopManaged(pkg.name, caps)) managed.push({ ...pkg, managedKind: "official" });
+          else targets.push({ ...pkg });
+        }
+        return { targets, managed };
+      }
+      var TERMINAL_STATES = /* @__PURE__ */ new Set(["succeeded", "failed", "cancelled", "rolled-back"]);
+      function operationIdOf(body) {
+        if (body === null || typeof body !== "object") return null;
+        const id = body.operation?.operationId ?? body.operationId;
+        return typeof id === "string" && id !== "" ? id : null;
+      }
+      function failureOfBody(body, status) {
+        const code = body?.failure?.code ?? body?.failureCode ?? body?.code ?? (status ? "HTTP_" + status : "UPDATE_FAILED");
+        const message = body?.failure?.message ?? body?.error ?? body?.message ?? "";
+        return { code: String(code), message: String(message ?? "") };
+      }
+      function resultOfOperation(operation, fallbackVersion) {
+        const state = operation?.state;
+        if (state === "succeeded") {
+          const outcome = operation?.outcome ?? {};
+          return {
+            state: "succeeded",
+            installedVersion: operation?.installedVersion || fallbackVersion || "",
+            restartRequired: outcome.restartRequired === true,
+            refreshRequired: outcome.refreshRequired === true
+          };
+        }
+        const failure = operation?.failure ?? {};
+        const code = failure.code ?? (state === "rolled-back" ? "ROLLED_BACK" : state === "cancelled" ? "CANCELLED" : "UPDATE_FAILED");
+        return { state: state || "failed", code: String(code), message: String(failure.message ?? "") };
+      }
+      function failureHintKey(code) {
+        return FAILURE_HINTS[code] ?? null;
+      }
+      var FAILURE_HINTS = {
+        "not-removable": "marketErrManaged",
+        "management-required": "marketErrProfileManaged",
+        "market-self-update": "marketErrSelf",
+        "already-installed": "marketErrAlreadyInstalled",
+        "stop-profile": "marketErrStopProfile",
+        "bundle-in-use": "marketErrInUse",
+        "RELEASE_TOO_FRESH": "marketErrTooFresh",
+        "VERSION_UNCHANGED": "marketErrUnchanged",
+        "RESOLVED_VERSION_MISMATCH": "marketErrMismatch",
+        "DOWNGRADE_DETECTED": "marketErrDowngrade",
+        "AGENTS_RUNNING": "marketErrAgents",
+        "OPERATION_BUSY": "marketErrBusy",
+        "UPDATE_TIMEOUT": "marketErrTimeout",
+        "UPDATE_FORBIDDEN": "marketErrForbidden",
+        "UPDATE_REJECTED": "marketErrRejected",
+        "incompatible-version": "marketErrIncompatible",
+        "invalid-spec": "marketErrRejected",
+        "unexpected-package": "marketErrUnexpected",
+        "not-bundle": "marketErrNotBundle",
+        "unsupported-platform": "marketErrIncompatible",
+        "operation-error": "marketErrFailed",
+        "UPDATE_FAILED": "marketErrFailed",
+        "FETCH_FAILED": "marketErrFailed",
+        "OPERATION_LOST": "marketErrFailed",
+        "ROLLED_BACK": "marketErrFailed",
+        "CANCELLED": "marketErrFailed"
+      };
+      function format(template, vars) {
+        return String(template).replace(/\{(\w+)\}/g, (whole, key) => vars && Object.prototype.hasOwnProperty.call(vars, key) ? String(vars[key]) : whole);
+      }
+      var sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+      function apiUrl(path) {
+        const base = typeof document !== "undefined" ? document.baseURI : void 0;
+        return resolveApiPath(path, base);
+      }
+      async function timedFetch(path, init, timeoutMs = 9e4) {
+        const controller = typeof AbortController !== "undefined" ? new AbortController() : void 0;
+        const timer = controller === void 0 ? void 0 : setTimeout(() => controller.abort(), timeoutMs);
+        try {
+          return await fetch(apiUrl(path), { ...init ?? {}, ...controller === void 0 ? {} : { signal: controller.signal } });
+        } finally {
+          if (timer !== void 0) clearTimeout(timer);
+        }
+      }
+      async function readJson(response) {
+        try {
+          return await response.json();
+        } catch (error) {
+          return null;
+        }
+      }
+      function marketError(code, status, message) {
+        return { code, status, message: String(message ?? "") };
+      }
+      async function loadMarket() {
+        let response;
+        try {
+          response = await timedFetch(`${MARKET_API_BASE}/capabilities`, { headers: { accept: "application/json" }, cache: "no-store" });
+        } catch (error) {
+          throw marketError("MARKET_UNAVAILABLE", 0, error?.message);
+        }
+        if (!response.ok) throw marketError("MARKET_UNAVAILABLE", response.status, `HTTP ${response.status}`);
+        const caps = await readJson(response);
+        if (caps === null || typeof caps !== "object" || typeof caps.schema !== "string" || !caps.schema.startsWith("dsh-market/")) {
+          throw marketError("MARKET_UNAVAILABLE", response.status, "unexpected response");
+        }
+        if (caps.features?.updatesSummary !== true) throw marketError("MARKET_UNSUPPORTED", 0, "updatesSummary not supported");
+        const summaryPath = caps.endpoints?.updatesSummary ?? `${MARKET_API_BASE}/updates/summary`;
+        let summaryResponse;
+        try {
+          summaryResponse = await timedFetch(summaryPath, { headers: { accept: "application/json" }, cache: "no-store" });
+        } catch (error) {
+          throw marketError("MARKET_UNAVAILABLE", 0, error?.message);
+        }
+        if (!summaryResponse.ok) throw marketError("MARKET_UNAVAILABLE", summaryResponse.status, `HTTP ${summaryResponse.status}`);
+        const summary = await readJson(summaryResponse);
+        if (summary === null || typeof summary !== "object" || !Array.isArray(summary.packages)) {
+          throw marketError("MARKET_UNAVAILABLE", summaryResponse.status, "bad updates summary");
+        }
+        return { caps, summary };
+      }
+      async function pollOperation(operation, operationId, pollUrl, onProgress) {
+        const deadline = Date.now() + 10 * 60 * 1e3;
+        let polls = 0;
+        while (!TERMINAL_STATES.has(operation.state)) {
+          if (Date.now() > deadline) return { failure: { state: "failed", code: "UPDATE_TIMEOUT", message: "" } };
+          await sleep(1e3);
+          if (operationId === null) return { failure: { state: "failed", code: "UPDATE_FAILED", message: "" } };
+          polls += 1;
+          let pollResponse;
+          try {
+            pollResponse = await timedFetch(pollUrl(operationId), { headers: { accept: "application/json" }, cache: "no-store" });
+          } catch (error) {
+            if (polls < 600) continue;
+            return { failure: { state: "failed", code: "UPDATE_TIMEOUT", message: "" } };
+          }
+          if (pollResponse.status === 404) return { failure: { state: "failed", code: "OPERATION_LOST", message: "" } };
+          if (!pollResponse.ok) continue;
+          const pollBody = await readJson(pollResponse);
+          if (pollBody?.operation) operation = pollBody.operation;
+          if (typeof onProgress === "function") onProgress(operation?.progress?.percent ?? null);
+        }
+        return { operation };
+      }
+      async function updateOne(caps, name, fallbackVersion, onProgress) {
+        const endpoints = caps?.endpoints ?? {};
+        const postPath = endpoints.updates ?? `${MARKET_API_BASE}/updates`;
+        const operationsPath = endpoints.operations ?? `${MARKET_API_BASE}/operations`;
+        let response;
+        try {
+          response = await timedFetch(postPath, {
+            method: "POST",
+            headers: { accept: "application/json", "content-type": "application/json" },
+            body: JSON.stringify({ packageName: name })
+          });
+        } catch (error) {
+          return { state: "failed", code: "FETCH_FAILED", message: String(error?.message ?? error) };
+        }
+        const body = await readJson(response);
+        let operation = body?.operation ?? null;
+        const operationId = operationIdOf(body);
+        if (operation === null && operationId !== null) operation = { operationId, state: "running" };
+        if (operation === null) return { state: "failed", ...failureOfBody(body, response.status) };
+        const polled = await pollOperation(operation, operationId, (id) => `${operationsPath}?operationId=${encodeURIComponent(id)}`, onProgress);
+        if (polled.failure) return polled.failure;
+        return resultOfOperation(polled.operation, fallbackVersion);
+      }
+      async function loadHostCheck() {
+        let lang = "en";
+        try {
+          if (typeof navigator !== "undefined" && typeof navigator.language === "string") lang = navigator.language;
+        } catch (error) {
+        }
+        let response;
+        try {
+          response = await timedFetch(`${HOST_MARKET_ROUTE}?action=check&lang=${encodeURIComponent(lang)}`, { headers: { accept: "application/json" }, cache: "no-store" }, 18e4);
+        } catch (error) {
+          return { useDirect: false, reason: "host-unreachable" };
+        }
+        if (!response.ok) return { useDirect: false, reason: "host-http-" + response.status };
+        const body = await readJson(response);
+        if (body === null || typeof body !== "object" || body.ok !== true) return { useDirect: false, reason: body?.code ?? "host-refused" };
+        const rawItems = Array.isArray(body.plugins) ? body.plugins : Array.isArray(body.packages) ? body.packages : [];
+        const items = rawItems.map((pkg) => ({
+          ...pkg,
+          installedVersion: typeof pkg.installedVersion === "string" ? pkg.installedVersion : typeof pkg.version === "string" ? pkg.version : "",
+          version: typeof pkg.version === "string" ? pkg.version : typeof pkg.installedVersion === "string" ? pkg.installedVersion : "",
+          updateAvailable: pkg.updateAvailable === true || pkg.status === "update-available",
+          gate: pkg.updateAvailable === true || pkg.status === "update-available" ? "host" : null,
+          state: pkg.updateAvailable === true || pkg.status === "update-available" ? "pending" : "idle"
+        }));
+        return {
+          useDirect: true,
+          total: typeof body.total === "number" ? body.total : 0,
+          items,
+          failures: Array.isArray(body.failures) ? body.failures : []
+        };
+      }
+      async function updateOneHost(target, onProgress) {
+        let response;
+        try {
+          response = await timedFetch(`${HOST_MARKET_ROUTE}?action=update`, {
+            method: "POST",
+            headers: { accept: "application/json", "content-type": "application/json" },
+            body: JSON.stringify({
+              name: target.name,
+              version: target.latestVersion,
+              updateType: target.updateType,
+              ...target.registry === void 0 ? {} : { registry: target.registry },
+              ...target.spec === void 0 ? {} : { spec: target.spec }
+            })
+          });
+        } catch (error) {
+          return { state: "failed", code: "FETCH_FAILED", message: String(error?.message ?? error) };
+        }
+        const body = await readJson(response);
+        if (response.status !== 202 && response.status !== 200) {
+          return { state: "failed", ...failureOfBody(body, response.status) };
+        }
+        const operationId = operationIdOf(body);
+        if (operationId === null) return { state: "failed", code: "OPERATION_LOST", message: "" };
+        const initial = body.operation ?? { operationId, state: "running" };
+        const polled = await pollOperation(
+          initial,
+          operationId,
+          (id) => `${HOST_MARKET_ROUTE}?action=operation&id=${encodeURIComponent(id)}`,
+          onProgress
+        );
+        if (polled.failure) return polled.failure;
+        return resultOfOperation(polled.operation, target.latestVersion);
+      }
+      async function updateTarget(caps, target, onProgress) {
+        if (target?.gate === "host") return updateOneHost(target, onProgress);
+        return updateOne(caps, target.name, target.latestVersion, onProgress);
+      }
+      async function loadMarketCompat() {
+        const direct = await loadHostCheck();
+        if (direct.useDirect) {
+          return { source: "direct", caps: null, total: direct.total, items: direct.items, failures: direct.failures };
+        }
+        const loaded = await loadMarket();
+        const groups = classifyUpdates(loaded.summary.packages, loaded.caps);
+        const items = [
+          ...groups.targets.map((pkg) => ({
+            ...pkg,
+            version: pkg.installedVersion,
+            updateAvailable: true,
+            status: "update-available",
+            updateType: "registry",
+            gate: "market",
+            state: "pending",
+            managedKind: null
+          })),
+          ...groups.managed.map((pkg) => ({
+            ...pkg,
+            version: pkg.installedVersion,
+            updateAvailable: true,
+            status: "managed",
+            gate: null,
+            state: "idle"
+          }))
+        ];
+        return {
+          source: "market",
+          caps: loaded.caps,
+          total: typeof loaded.summary.checked === "number" ? loaded.summary.checked : 0,
+          items,
+          failures: [],
+          fallbackReason: direct.reason
+        };
+      }
+
+      // src/client/market-updater.js
       var h3 = import_react3.default.createElement;
+      var C = {
+        root: { display: "flex", flexDirection: "column", gap: "10px" },
+        head: { display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" },
+        title: { fontSize: "13px", fontWeight: 600, margin: 0 },
+        spacer: { flex: 1 },
+        hint: { fontSize: "11.5px", color: "var(--dsw-alias-label-secondary)", margin: 0, lineHeight: 1.45 },
+        stats: { fontSize: "12.5px", margin: 0, color: "var(--dsw-alias-label-primary)" },
+        list: { display: "flex", flexDirection: "column", gap: "2px" },
+        row: {
+          display: "flex",
+          alignItems: "center",
+          gap: "10px",
+          padding: "10px 12px",
+          borderRadius: "8px",
+          border: "1px solid rgba(128,128,128,0.18)"
+        },
+        rowMain: { flex: 1, minWidth: 0 },
+        iconBox: {
+          width: 34,
+          height: 34,
+          borderRadius: 8,
+          flexShrink: 0,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          background: "rgba(128,128,128,0.14)",
+          overflow: "hidden"
+        },
+        iconImg: { width: 24, height: 24, objectFit: "contain", display: "block" },
+        iconFallback: { fontSize: 13, fontWeight: 600, opacity: 0.7 },
+        pkgName: { fontSize: 13, fontWeight: 600, wordBreak: "break-word" },
+        pkgDesc: { fontSize: "11.5px", opacity: 0.64, marginTop: 2, lineHeight: 1.5, wordBreak: "break-word" },
+        pkgMeta: { fontSize: 11, opacity: 0.5, marginTop: 4, lineHeight: 1.5, wordBreak: "break-all" },
+        versionArrow: { color: "#4d6bfe", fontWeight: 600, opacity: 1 },
+        pkgNote: { fontSize: "11.5px", opacity: 0.64, marginTop: 3, lineHeight: 1.5, wordBreak: "break-word" },
+        pkgError: { fontSize: "11.5px", color: "#e05252", marginTop: 3, lineHeight: 1.45, wordBreak: "break-word" },
+        rowActions: { flexShrink: 0, display: "flex", alignItems: "center", gap: 6 },
+        mini: {
+          border: "1px solid rgba(77,107,254,0.6)",
+          borderRadius: 6,
+          padding: "4px 10px",
+          fontSize: 12,
+          background: "rgba(77,107,254,0.12)",
+          color: "inherit",
+          cursor: "pointer"
+        },
+        miniDisabled: { opacity: 0.55, cursor: "default" },
+        stateUpdating: { fontSize: 11.5, color: "#4d6bfe" },
+        stateDone: { fontSize: 11.5, color: "#1f9d55" },
+        stateFailed: { fontSize: 11.5, color: "#e05252" },
+        stateIdle: { fontSize: 11.5, color: "var(--dsw-alias-label-secondary)" },
+        buttons: { display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap", marginTop: "2px" },
+        primary: {
+          border: "none",
+          borderRadius: "8px",
+          padding: "6px 12px",
+          fontSize: "12.5px",
+          fontWeight: 600,
+          background: "#4d6bfe",
+          color: "#fff",
+          cursor: "pointer"
+        },
+        ghost: {
+          border: "1px solid rgba(128,128,128,0.3)",
+          borderRadius: "7px",
+          padding: "4px 10px",
+          fontSize: "12px",
+          background: "transparent",
+          color: "var(--dsw-alias-label-primary)",
+          cursor: "pointer"
+        },
+        progress: { fontSize: "12px", color: "var(--dsw-alias-label-secondary)" },
+        notice: { display: "flex", flexDirection: "column", gap: "6px" },
+        noticeLine: { fontSize: "12.5px", margin: 0, color: "var(--dsw-alias-label-primary)" },
+        warn: {
+          display: "flex",
+          alignItems: "center",
+          gap: "10px",
+          flexWrap: "wrap",
+          padding: "8px 10px",
+          borderRadius: "8px",
+          fontSize: "12px",
+          lineHeight: 1.45,
+          background: "rgba(232,163,61,0.14)",
+          border: "1px solid rgba(232,163,61,0.45)",
+          color: "var(--dsw-alias-label-primary)"
+        },
+        error: { fontSize: "12px", color: "#e05252", margin: 0, lineHeight: 1.45, wordBreak: "break-word" }
+      };
+      function errorText(t, error) {
+        if (error === null || error === void 0) return "";
+        if (error.code === "MARKET_UNAVAILABLE") {
+          return t("marketUnavailable") + (error.status ? ` (HTTP ${error.status})` : "");
+        }
+        if (error.code === "MARKET_UNSUPPORTED") return t("marketUnsupported");
+        return format(t("marketError"), { msg: error.message || error.code });
+      }
+      function failureText(t, code, message) {
+        const key = failureHintKey(code);
+        if (key) return t(key);
+        const fallback = message ? String(message) : t("marketErrFailed");
+        return code ? `${fallback} (${code})` : fallback;
+      }
+      function reasonText(t, reason) {
+        if (reason === "official") return t("marketWhyOfficial");
+        if (reason === "builtin") return t("marketWhyBuiltin");
+        if (reason === "managed") return t("marketWhyManaged");
+        if (reason === "local") return t("marketWhyLocal");
+        return t("marketWhyManual");
+      }
+      function renderMeta(t, item) {
+        const parts = [
+          h3("span", { key: "id" }, `${item.name} \xB7 v${item.installedVersion ?? "?"}`)
+        ];
+        if (item.updateAvailable === true && item.latestVersion && item.state !== "done") {
+          parts.push(h3("span", { key: "arrow" }, " \u2192 "));
+          parts.push(h3("span", { key: "new", style: C.versionArrow }, `v${item.latestVersion}`));
+        }
+        if (item.state === "done") parts.push(h3("span", { key: "done" }, ` \xB7 ${t("marketStateDone")}`));
+        if (item.status === "up-to-date") parts.push(h3("span", { key: "latest" }, ` \xB7 ${t("marketStatusLatest")}`));
+        if (item.status === "check-failed") parts.push(h3("span", { key: "checkfail" }, ` \xB7 ${t("marketStatusCheckFailed")}`));
+        if (item.status === "managed") parts.push(h3("span", { key: "managed" }, ` \xB7 ${t("marketStatusManaged")}`));
+        if (item.status === "not-updatable" && item.reason) parts.push(h3("span", { key: "why" }, ` \xB7 ${reasonText(t, item.reason)}`));
+        if (item.enabled === false && item.status !== "managed") parts.push(h3("span", { key: "disabled" }, ` \xB7 ${t("marketDisabled")}`));
+        return parts;
+      }
+      function ItemIcon({ item }) {
+        const icon = typeof item.icon === "string" && item.icon.startsWith("data:image/") ? item.icon : null;
+        return h3(
+          "div",
+          { style: C.iconBox },
+          icon !== null ? h3("img", { src: icon, alt: "", style: C.iconImg }) : h3("span", { style: C.iconFallback }, String(item.title || item.name || "?").slice(0, 1).toUpperCase())
+        );
+      }
+      function MarketUpdater({ t }) {
+        const [data, setData] = import_react3.default.useState(null);
+        const [items, setItems] = import_react3.default.useState([]);
+        const [caps, setCaps] = import_react3.default.useState(null);
+        const [loading, setLoading] = import_react3.default.useState(true);
+        const [error, setError] = import_react3.default.useState(null);
+        const [running, setRunning] = import_react3.default.useState(false);
+        const [current, setCurrent] = import_react3.default.useState(null);
+        const [notice, setNotice] = import_react3.default.useState(null);
+        const aliveRef = import_react3.default.useRef(true);
+        const runningRef = import_react3.default.useRef(false);
+        const loadedRef = import_react3.default.useRef(false);
+        const itemsRef = import_react3.default.useRef(items);
+        itemsRef.current = items;
+        const capsRef = import_react3.default.useRef(caps);
+        capsRef.current = caps;
+        const updateItem = (name, patch) => {
+          setItems((prev) => prev.map((item) => item.name === name ? { ...item, ...patch } : item));
+        };
+        const check = async () => {
+          if (runningRef.current) return;
+          setLoading(true);
+          setError(null);
+          setNotice(null);
+          try {
+            const loaded = await loadMarketCompat();
+            if (!aliveRef.current) return;
+            setCaps(loaded.caps);
+            setData({ total: loaded.total, source: loaded.source });
+            setItems(loaded.items);
+          } catch (err) {
+            if (!aliveRef.current) return;
+            setError({ code: err?.code ?? "MARKET_ERROR", status: err?.status, message: err?.message ?? String(err) });
+            setCaps(null);
+            setData(null);
+            setItems([]);
+          } finally {
+            if (aliveRef.current) setLoading(false);
+          }
+        };
+        import_react3.default.useEffect(() => {
+          aliveRef.current = true;
+          if (!loadedRef.current) {
+            loadedRef.current = true;
+            void check();
+          }
+          return () => {
+            aliveRef.current = false;
+          };
+        }, []);
+        const runBatch = async (onlyNames) => {
+          if (runningRef.current) return;
+          if (data === null) return;
+          const wanted = Array.isArray(onlyNames) ? new Set(onlyNames) : null;
+          const queue = itemsRef.current.filter((item) => {
+            if (item.gate === null || item.gate === void 0) return false;
+            if (wanted === null) return item.state === "pending" || item.state === "failed";
+            return wanted.has(item.name) && (item.state === "pending" || item.state === "failed");
+          }).map((item) => item.name);
+          if (queue.length === 0 || capsRef.current === null && itemsRef.current.find((item) => item.name === queue[0])?.gate !== "host") return;
+          runningRef.current = true;
+          setRunning(true);
+          setNotice(null);
+          let ok = 0;
+          let failed = 0;
+          let restartNeeded = false;
+          let refreshNeeded = false;
+          const totalCount = queue.length;
+          for (let index = 0; index < queue.length; index++) {
+            const name = queue[index];
+            const target = itemsRef.current.find((item) => item.name === name);
+            updateItem(name, { state: "updating", errorCode: null, errorMessage: null });
+            if (aliveRef.current) setCurrent({ index: index + 1, total: totalCount, name, percent: null });
+            const onProgress = (percent) => {
+              if (!aliveRef.current) return;
+              setCurrent((cur) => cur !== null && cur.name === name ? { ...cur, percent } : cur);
+            };
+            let result;
+            try {
+              result = await updateTarget(capsRef.current, target, onProgress);
+            } catch (err) {
+              result = { state: "failed", code: "UPDATE_FAILED", message: String(err?.message ?? err) };
+            }
+            if (result.state === "succeeded") {
+              ok += 1;
+              if (result.restartRequired) restartNeeded = true;
+              if (result.refreshRequired) refreshNeeded = true;
+              updateItem(name, { state: "done", installedVersion: result.installedVersion || target.latestVersion });
+            } else {
+              failed += 1;
+              updateItem(name, { state: "failed", errorCode: result.code ?? "UPDATE_FAILED", errorMessage: result.message ?? "" });
+            }
+          }
+          if (ok > 0 && !restartNeeded && !refreshNeeded) refreshNeeded = true;
+          runningRef.current = false;
+          if (!aliveRef.current) return;
+          setCurrent(null);
+          setRunning(false);
+          setNotice({ ok, failed, restartNeeded, refreshNeeded });
+        };
+        const total = data?.total ?? 0;
+        const remaining = items.filter((item) => item.gate !== null && item.gate !== void 0 && item.state !== "done").length;
+        const managedCount = items.filter((item) => item.managedKind !== void 0 && item.managedKind !== null).length;
+        const updatable = remaining + managedCount;
+        const pendingCount = items.filter((item) => item.gate !== null && item.gate !== void 0 && item.state === "pending").length;
+        const failedCount = items.filter((item) => item.gate !== null && item.gate !== void 0 && item.state === "failed").length;
+        const checkFailedCount = items.filter((item) => item.status === "check-failed").length;
+        const checked = data !== null;
+        const hasTargets = pendingCount > 0 || failedCount > 0;
+        const canUpdateAll = checked && !running && !loading && hasTargets;
+        const updateAllLabel = !checked || remaining === 0 ? t("marketUpdateAllPlain") : pendingCount > 0 ? format(t("marketUpdateAll"), { n: remaining }) : format(t("marketRetryFailed"), { n: remaining });
+        const children = [];
+        children.push(h3("div", { key: "head", style: C.head }, [
+          h3("h3", { key: "title", style: C.title }, t("marketTitle")),
+          h3("span", { key: "spacer", style: C.spacer }),
+          h3("button", {
+            key: "update-all",
+            type: "button",
+            style: { ...C.primary, opacity: canUpdateAll ? 1 : 0.45, cursor: canUpdateAll ? "pointer" : "not-allowed" },
+            disabled: !canUpdateAll,
+            title: checked ? void 0 : t("marketNotCheckedHint"),
+            onClick: () => {
+              if (canUpdateAll) void runBatch();
+            }
+          }, updateAllLabel),
+          h3("button", {
+            key: "check",
+            type: "button",
+            style: C.ghost,
+            disabled: loading || running,
+            onClick: () => {
+              void check();
+            }
+          }, loading ? t("marketChecking") : t("marketCheck"))
+        ]));
+        children.push(h3("p", { key: "hint", style: C.hint }, t("marketHint")));
+        if (error !== null) children.push(h3("p", { key: "error", style: C.error }, errorText(t, error)));
+        if (!checked && !loading && error === null) {
+          children.push(h3("p", { key: "not-checked", style: C.hint }, t("marketNotCheckedHint")));
+        }
+        if (data !== null) {
+          children.push(h3("p", { key: "stats", style: C.stats }, updatable > 0 || checkFailedCount > 0 ? format(t("marketSummary"), { total, updatable }) : format(t("marketAllLatest"), { total })));
+          children.push(h3("p", { key: "source", style: C.hint }, t(data.source === "market" ? "marketSourceMarket" : "marketSourceDirect")));
+          if (running && current !== null) {
+            children.push(h3("div", { key: "progress", style: C.progress }, typeof current.percent === "number" ? format(t("marketUpdatingPercent"), { i: current.index, total: current.total, name: current.name, percent: current.percent }) : format(t("marketUpdating"), { i: current.index, total: current.total, name: current.name })));
+          }
+          if (notice !== null) {
+            const lines = [h3("p", { key: "done", style: C.noticeLine }, format(t("marketDone"), { ok: notice.ok, failed: notice.failed }))];
+            if (notice.restartNeeded) {
+              lines.push(h3("div", { key: "restart", style: C.warn }, [
+                h3("span", { key: "text" }, t("marketRestartNeeded"))
+              ]));
+            } else if (notice.refreshNeeded) {
+              lines.push(h3("div", { key: "refresh", style: C.warn }, [
+                h3("span", { key: "text", style: { flex: 1 } }, t("marketRefreshNeeded")),
+                h3("button", {
+                  key: "refresh-btn",
+                  type: "button",
+                  style: C.primary,
+                  onClick: () => {
+                    try {
+                      location.reload();
+                    } catch (error2) {
+                    }
+                  }
+                }, t("marketRefresh"))
+              ]));
+            }
+            children.push(h3("div", { key: "notice", style: C.notice }, lines));
+          }
+          if (items.length > 0) {
+            children.push(h3("div", { key: "list", style: C.list }, items.map((item) => {
+              const actionable = item.gate !== null && item.gate !== void 0 && (item.state === "pending" || item.state === "failed");
+              const canUpdateOne = actionable && !running && !loading;
+              const stateLabel = item.state === "updating" ? t("marketStateUpdating") : item.state === "done" ? t("marketStateDone") : item.state === "failed" ? t("marketStateFailed") : null;
+              const actionStyle = item.state === "updating" ? C.stateUpdating : item.state === "done" ? C.stateDone : C.stateFailed;
+              return h3("div", { key: item.name, style: C.row }, [
+                h3(ItemIcon, { key: "icon", item }),
+                h3("div", { key: "main", style: C.rowMain }, [
+                  h3("div", { key: "name", style: C.pkgName }, item.title || item.name),
+                  item.description ? h3("div", { key: "desc", style: C.pkgDesc }, item.description) : null,
+                  h3("div", { key: "meta", style: C.pkgMeta }, renderMeta(t, item)),
+                  item.status === "managed" ? h3("div", { key: "note", style: C.pkgNote }, t(item.managedKind === "self" ? "marketManagedSelf" : "marketManagedOfficial")) : null,
+                  item.status === "check-failed" ? h3("div", { key: "checkerr", style: C.pkgError }, `${item.error ?? "check failed"}`) : null,
+                  item.state === "failed" ? h3("div", { key: "err", style: C.pkgError }, failureText(t, item.errorCode, item.errorMessage)) : null
+                ].filter(Boolean)),
+                h3("div", { key: "actions", style: C.rowActions }, [
+                  ...stateLabel !== null ? [h3("span", { key: "state", style: actionStyle }, stateLabel)] : [],
+                  ...item.status === "managed" ? [h3("span", { key: "state", style: C.stateIdle }, t("marketStatusManaged"))] : [],
+                  ...item.status === "not-updatable" ? [h3("span", { key: "state", style: C.stateIdle }, "")] : [],
+                  ...canUpdateOne ? [h3("button", {
+                    key: "one",
+                    type: "button",
+                    style: C.mini,
+                    onClick: () => {
+                      void runBatch([item.name]);
+                    }
+                  }, item.state === "failed" ? t("marketRetryOne") : t("marketUpdateOne"))] : []
+                ])
+              ]);
+            })));
+          }
+        } else if (loading) {
+          children.push(h3("p", { key: "checking", style: C.hint }, t("marketChecking")));
+        }
+        return h3("div", { style: C.root }, children);
+      }
+
+      // src/client/settings.js
+      var h4 = import_react4.default.createElement;
+      var REPO_URL = "https://github.com/Slammingbang/dsh-sundry";
+      var ISSUES_URL = "https://github.com/Slammingbang/dsh-sundry/issues";
+      var STYLE_ID = "dsh-sundry-ui-style";
       function createSettings({ features: features2, states, version }) {
+        if (typeof document !== "undefined" && document.getElementById?.(STYLE_ID) == null && document.head) {
+          const styleEl = document.createElement("style");
+          styleEl.id = STYLE_ID;
+          styleEl.dataset.plugin = "dsh-sundry";
+          styleEl.textContent = [
+            ".dsu-pill{ text-decoration:none; }",
+            ".dsu-pill:hover{ background:rgba(128,128,128,0.22) !important; border-color:rgba(128,128,128,0.45) !important; }",
+            ".dsu-pill:focus-visible{ outline:2px solid #4d6bfe; outline-offset:2px; }"
+          ].join("\n");
+          document.head.appendChild(styleEl);
+        }
         const S = {
           root: {
             display: "flex",
@@ -836,6 +1730,25 @@ window.__ModuleLoader__.load({
             padding: "1px 8px",
             whiteSpace: "nowrap"
           },
+          headerRight: { marginLeft: "auto", display: "flex", alignItems: "center", gap: "8px" },
+          // Same outline pill as dsh-lazy-mount's header links.
+          pill: {
+            display: "inline-flex",
+            alignItems: "center",
+            gap: "6px",
+            padding: "5px 10px",
+            borderRadius: "8px",
+            border: "1px solid rgba(128,128,128,0.32)",
+            background: "rgba(128,128,128,0.12)",
+            color: "inherit",
+            fontFamily: "inherit",
+            fontSize: "12px",
+            fontWeight: 500,
+            lineHeight: 1,
+            whiteSpace: "nowrap",
+            cursor: "pointer"
+          },
+          pillIcon: { width: "14px", height: "14px", display: "block", flexShrink: 0 },
           heading: {
             fontSize: "11px",
             fontWeight: 500,
@@ -889,16 +1802,72 @@ window.__ModuleLoader__.load({
             transition: "transform 0.18s",
             display: "block"
           },
-          footer: { fontSize: "11px", color: "var(--dsw-alias-label-secondary)", margin: 0 }
+          footer: { fontSize: "11px", color: "var(--dsw-alias-label-secondary)", margin: 0 },
+          // Tabs styled like dsh-lazy-mount's settings page.
+          tabs: {
+            display: "flex",
+            gap: "4px",
+            borderBottom: "1px solid rgba(128,128,128,0.2)",
+            paddingBottom: 0
+          },
+          tab: {
+            fontSize: "12px",
+            padding: "7px 12px",
+            border: "none",
+            borderBottom: "2px solid transparent",
+            background: "transparent",
+            color: "inherit",
+            cursor: "pointer",
+            opacity: 0.6
+          },
+          tabActive: {
+            fontSize: "12px",
+            padding: "7px 12px",
+            border: "none",
+            borderBottom: "2px solid #4d6bfe",
+            background: "transparent",
+            color: "inherit",
+            cursor: "pointer",
+            opacity: 1,
+            fontWeight: 500
+          },
+          tabPanel: { display: "flex", flexDirection: "column", minWidth: 0 }
         };
+        function GitHubIcon() {
+          return h4("svg", {
+            viewBox: "0 0 16 16",
+            "aria-hidden": true,
+            focusable: false,
+            style: S.pillIcon,
+            fill: "currentColor"
+          }, h4("path", {
+            d: "M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.03 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8Z"
+          }));
+        }
+        function FeedbackIcon() {
+          return h4("svg", {
+            viewBox: "0 0 16 16",
+            "aria-hidden": true,
+            focusable: false,
+            style: S.pillIcon,
+            fill: "none",
+            stroke: "currentColor",
+            strokeWidth: 1.4,
+            strokeLinecap: "round",
+            strokeLinejoin: "round"
+          }, [
+            h4("path", { key: "bubble", d: "M13.6 9.1a1.6 1.6 0 0 1-1.6 1.6H6.2L3.2 13v-2.3h-.4a1.6 1.6 0 0 1-1.6-1.6V4a1.6 1.6 0 0 1 1.6-1.6h9.2A1.6 1.6 0 0 1 13.6 4z" }),
+            h4("path", { key: "line", d: "M4.6 6.4h6.8" })
+          ]);
+        }
         function FeatureRow({ t, feature, enabled, onToggle }) {
           const titleKey = enabled ? feature.toggleTitleKeys?.[0] ?? "toggleOnTitle" : feature.toggleTitleKeys?.[1] ?? "toggleOffTitle";
-          return h3("div", { style: S.row }, [
-            h3("div", { key: "main", style: S.rowMain }, [
-              h3("span", { key: "name", style: S.rowName }, t(feature.titleKey)),
-              h3("span", { key: "note", style: S.rowNote }, t(feature.noteKey))
+          return h4("div", { style: S.row }, [
+            h4("div", { key: "main", style: S.rowMain }, [
+              h4("span", { key: "name", style: S.rowName }, t(feature.titleKey)),
+              h4("span", { key: "note", style: S.rowNote }, t(feature.noteKey))
             ]),
-            h3("button", {
+            h4("button", {
               key: "switch",
               type: "button",
               role: "switch",
@@ -907,20 +1876,21 @@ window.__ModuleLoader__.load({
               title: t(titleKey),
               onClick: onToggle,
               style: { ...S.switch, background: enabled ? "#4d6bfe" : "rgba(128,128,128,0.35)" }
-            }, h3("span", {
+            }, h4("span", {
               style: { ...S.knob, transform: enabled ? "translateX(18px)" : "translateX(2px)" }
             }))
           ]);
         }
         function SundryPanel({ t }) {
-          const [keepalive, setKeepalive] = import_react3.default.useState(() => states.keepalive.enabled());
-          const [quickActions, setQuickActions] = import_react3.default.useState(() => states.quickActions.enabled());
-          const [addToChat, setAddToChat] = import_react3.default.useState(() => states.addToChat.enabled());
-          const [betterAdd, setBetterAdd] = import_react3.default.useState(() => states.betterSidebar.enabled());
-          import_react3.default.useEffect(() => states.keepalive.subscribe(() => setKeepalive(states.keepalive.enabled())), []);
-          import_react3.default.useEffect(() => states.quickActions.subscribe(() => setQuickActions(states.quickActions.enabled())), []);
-          import_react3.default.useEffect(() => states.addToChat.subscribe(() => setAddToChat(states.addToChat.enabled())), []);
-          import_react3.default.useEffect(() => states.betterSidebar.subscribe(() => setBetterAdd(states.betterSidebar.enabled())), []);
+          const [keepalive, setKeepalive] = import_react4.default.useState(() => states.keepalive.enabled());
+          const [quickActions, setQuickActions] = import_react4.default.useState(() => states.quickActions.enabled());
+          const [addToChat, setAddToChat] = import_react4.default.useState(() => states.addToChat.enabled());
+          const [betterAdd, setBetterAdd] = import_react4.default.useState(() => states.betterSidebar.enabled());
+          const [tab, setTab] = import_react4.default.useState("features");
+          import_react4.default.useEffect(() => states.keepalive.subscribe(() => setKeepalive(states.keepalive.enabled())), []);
+          import_react4.default.useEffect(() => states.quickActions.subscribe(() => setQuickActions(states.quickActions.enabled())), []);
+          import_react4.default.useEffect(() => states.addToChat.subscribe(() => setAddToChat(states.addToChat.enabled())), []);
+          import_react4.default.useEffect(() => states.betterSidebar.subscribe(() => setBetterAdd(states.betterSidebar.enabled())), []);
           const switchOf = (feature) => {
             if (feature.id === "desktop-quick-actions") return [quickActions, states.quickActions.setEnabled];
             if (feature.id === "add-to-chat") return [addToChat, states.addToChat.setEnabled];
@@ -932,25 +1902,73 @@ window.__ModuleLoader__.load({
             const [value, set] = switchOf(feature);
             set(!value);
           };
-          return h3("div", { style: S.root }, [
-            h3("div", { key: "head", style: S.head }, [
-              h3("h2", { key: "title", style: S.title }, t("pluginName")),
-              h3("span", { key: "version", style: S.version }, `${t("version")} ${version}`)
+          return h4("div", { style: S.root }, [
+            h4("div", { key: "head", style: S.head }, [
+              h4("h2", { key: "title", style: S.title }, t("pluginName")),
+              h4("span", { key: "version", style: S.version }, `${t("version")} ${version}`),
+              h4("span", { key: "links", style: S.headerRight }, [
+                h4("a", {
+                  key: "github",
+                  className: "dsu-pill",
+                  style: S.pill,
+                  href: REPO_URL,
+                  target: "_blank",
+                  rel: "noreferrer",
+                  title: t("githubTitle")
+                }, [h4(GitHubIcon, { key: "icon" }), "GitHub"]),
+                h4("a", {
+                  key: "feedback",
+                  className: "dsu-pill",
+                  style: S.pill,
+                  href: ISSUES_URL,
+                  target: "_blank",
+                  rel: "noreferrer",
+                  title: t("feedbackTitle")
+                }, [h4(FeedbackIcon, { key: "icon" }), t("feedbackLabel")])
+              ])
             ]),
-            h3("div", { key: "features", style: S.section }, [
-              h3("p", { key: "heading", style: S.heading }, `${t("features")} \xB7 ${features2.length}`),
-              features2.length === 0 ? h3("div", { key: "empty", style: S.empty }, [
-                h3("p", { key: "title", style: S.emptyTitle }, t("emptyTitle")),
-                h3("p", { key: "body", style: S.emptyBody }, t("emptyBody"))
-              ]) : h3("div", { key: "list", style: S.list }, features2.map((feature) => h3(FeatureRow, {
+            h4("div", { key: "tabs", style: S.tabs, role: "tablist" }, [
+              h4("button", {
+                key: "features-tab",
+                type: "button",
+                role: "tab",
+                "aria-selected": tab === "features",
+                style: tab === "features" ? S.tabActive : S.tab,
+                onClick: () => setTab("features")
+              }, `${t("features")} (${features2.length})`),
+              h4("button", {
+                key: "updates-tab",
+                type: "button",
+                role: "tab",
+                "aria-selected": tab === "updates",
+                style: tab === "updates" ? S.tabActive : S.tab,
+                onClick: () => setTab("updates")
+              }, t("tabUpdates"))
+            ]),
+            tab === "features" ? h4("div", { key: "features", style: { ...S.section, ...S.tabPanel }, role: "tabpanel" }, [
+              h4("p", { key: "heading", style: S.heading }, `${t("features")} \xB7 ${features2.length}`),
+              features2.length === 0 ? h4("div", { key: "empty", style: S.empty }, [
+                h4("p", { key: "title", style: S.emptyTitle }, t("emptyTitle")),
+                h4("p", { key: "body", style: S.emptyBody }, t("emptyBody"))
+              ]) : h4("div", { key: "list", style: S.list }, features2.map((feature) => h4(FeatureRow, {
                 key: feature.id,
                 t,
                 feature,
                 enabled: isEnabled(feature),
                 onToggle: () => toggle(feature)
               })))
+            ]) : null,
+            // Always mounted: opening this plugin's settings page starts the update check,
+            // even while the 功能 tab is shown; switching tabs keeps the result.
+            h4("div", {
+              key: "updates",
+              style: { ...S.tabPanel, display: tab === "updates" ? "flex" : "none" },
+              role: "tabpanel",
+              "aria-hidden": tab !== "updates"
+            }, [
+              h4(MarketUpdater, { key: "market-updater", t })
             ]),
-            h3("p", { key: "footer", style: S.footer }, t("footer"))
+            h4("p", { key: "footer", style: S.footer }, t("footer"))
           ]);
         }
         function fallbackTranslate() {
@@ -964,7 +1982,7 @@ window.__ModuleLoader__.load({
         }
         function SundrySection2(props) {
           const t = typeof props.t === "function" ? props.t : fallbackTranslate();
-          return h3(SundryPanel, { t });
+          return h4(SundryPanel, { t });
         }
         return SundrySection2;
       }

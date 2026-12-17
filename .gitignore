@@ -14,3 +14,14 @@ Thumbs.db
 .env.*
 credentials*.json
 .dsh_dosc_jjmd/
+
+# 编辑器 / 系统残留
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+*.orig
+*.rej
+desktop.ini
+.pnpm-store/

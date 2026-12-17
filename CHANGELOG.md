@@ -1,5 +1,51 @@
 # Changelog
 
+## 1.5.10 — 2026-12-17
+
+- 修复 1.5.9 弹层挂到 `<html>` 后，键盘输入后点「工具」出现的白色焦点描边（`popover.focus()` 触发了 `:focus-visible` 默认 outline）：弹出层加内联 `outline: none !important` 及 `outline-offset: 0`，菜单项仍保持各自无 outline。
+
+## 1.5.9 — 2026-12-17
+
+- 修复「在输入框打字后点工具，菜单偶尔变成圆角玻璃风」：根因是 dsh-claude-style 在 `document.body` 上挂了 `MutationObserver`，我们的弹层 append 到 body 时会触发它在 composer 活跃状态下重跑整套主题处理。现在弹层挂到 `document.documentElement`（html）而不是 body，主题的 body 观察器看不到它；同时悬停/聚焦高亮改由内联 `!important` 驱动（不依赖可能被主题覆盖的 CSS `:hover`）。
+
+## 1.5.8 — 2026-12-17
+
+- 修复「工具」菜单偶发被皮肤插件改成圆角大边距样式：弹出层改用 id 选择器并把全部关键视觉属性写成内联 `!important`（宽度/内边距/圆角/背景/阴影/字体/颜色），菜单项同样内联锁定布局与字体，彻底盖过主题的异步样式（包括内联样式）。固定为原生平面深色菜单效果（第二个截图）。
+
+## 1.5.7 — 2026-12-17
+
+- 修复：「工具」菜单样式偶发被皮肤插件（Claude Style）覆盖成圆角玻璃风。给弹出层和菜单项的全部关键样式加 `!important` 并重置主题可能带上的字重/字距/阴影/transform，弹出层同时标记 `data-plugin="dsh-sundry"`；设置页样式表沿用上一版的 `data-plugin` 标记。之后无论皮肤是否在场、何时注入，都固定为原生平面深色样式。
+
+## 1.5.6 — 2026-12-17
+
+- 桌面顶栏「工具」下拉新增第三项「更新内容」：点击在浏览器新标签页打开当前运行 DSH 版本对应的 GitHub Release 页面（`dsh-v<version>`，版本从 `window.__DSH_BOOT__.release.version` 读取；读不到时回退到 releases 列表）。1.5.5 误把入口放在设置页标题行，现移回工具菜单；设置页标题行保持 `GitHub` 与 `问题反馈` 两个按钮。
+- 修复：设置页注入的样式表补上 `data-plugin="dsh-sundry"` 标记，避免皮肤插件把它当作外来样式处理；桌面「工具」菜单恢复原有原生样式。
+
+## 1.5.4 — 2026-12-17
+
+- 界面：设置页标题行右侧新增 `GitHub` 和 `问题反馈` 两个胶囊按钮（样式对齐 dsh-lazy-mount 标题行入口：描边淡底、图标 + 文案、悬停高亮），分别打开 dsh-sundry 仓库与 issues，新标签页打开。
+
+## 1.5.3 — 2026-12-17
+
+- 调整：打开「小插件合集」设置页即自动检查更新（即使停在「功能」标签页也会在后台检查，切到「插件更新」时结果已保留）。检查完成前「一键更新全部」和单行更新保持禁用；检查完成后才可更新。
+
+## 1.5.2 — 2026-12-17
+
+- 调整「插件更新」标签页：「一键更新全部」移到右上角与「检查更新」并排；打开标签页不再自动检查，未点击「检查更新」并完成前，一键更新全部和单行更新都不可用（按钮置灰，提示先检查）。
+
+## 1.5.1 — 2026-12-17
+
+- 修复：客户端请求 Host 路由时 `resolveApiPath` 只取了 URL 的 `pathname`，把 `?action=check&lang=…` 查询串丢掉，导致请求永远命中「unknown action」并静默回退到 dshmarket，看起来像「npm/GitHub 不可达」。现在保留 `pathname + search + hash`；直连、单行更新、dshmarket 回退的轮询查询串都恢复正常。
+- Host 检查优化：`registries()` 每次检查只读取一次并共享给全部包；单次查询失败不再拖慢其余。
+
+## 1.5.0 — 2026-12-17
+
+- 设置 → 小插件合集改为标签页：`功能 (N)` 保留原功能开关；新增 `插件更新` 标签页（默认不触发检查，首次点开才检查并保留结果）。参考 dsh-lazy-mount 的行样式，列出**所有已安装插件**的图标、名称、描述、当前版本；可更新的显示 `当前版本 → 新版本`，已最新的标「已是最新」，官方/内置/本地插件标不可自动更新原因。
+- **优先从 npm / GitHub 检查更新**（Host 半 `GET /api/dsh-sundry/market-updates?action=check`），更新走 DSH 自带的 `PluginManager.updateBundle`（npm 包从配置 registry 更新，Git GitHub 插件按新 commit 更新），不依赖 dshmarket。
+- **回退**：只有当 npm 与 GitHub 都无法访问（或 Host 路由不可用）时，才回退到 dshmarket 公共更新 API v1 检查并更新，并在面板上标明「已回退到 dshmarket」。
+- 「一键更新全部」逐个更新并显示进度/结果，也可单行「更新/重试」；完成后若有插件需要刷新页面或重启 DSH 会明确提醒（刷新提供按钮）。
+- 官方内置插件、本地 link/file 等无法经 npm/GitHub 常规更新的包不会被当作可更新项，不会再现 `not-removable` 错误。
+
 ## 1.4.0 — 2026-12-16
 
 - 工程重构：客户端代码拆分为 `src/client/**` 多模块（locales / file-reference / desktop-menu / add-to-chat-menu / better-sidebar-action / settings / plugin），用 esbuild 打包成单个 `client.js`（`npm run build`，`prepack` 自动构建）。产物与加载方式不变（仍是 `window.__ModuleLoader__.load` 单入口）。纯结构变更，功能不变。

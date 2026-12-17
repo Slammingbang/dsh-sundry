@@ -6,6 +6,7 @@
  * IPC to the shell's main process.
  */
 import { DESKTOP_ROUTE, createDesktopHandler } from './restart.js'
+import { MARKET_HOST_ROUTE, createMarketHandler } from './market-host.js'
 
 export const name = 'dsh-sundry'
 
@@ -21,4 +22,18 @@ export function apply(ctx) {
     auth: 'required',
     handler,
   }), 'dsh-sundry: desktop quick actions route')
+  const getManager = () => {
+    try {
+      return ctx.get?.('pluginManager') ?? ctx.pluginManager ?? ctx.reflect?.get?.('pluginManager')
+    } catch (error) {
+      return undefined
+    }
+  }
+  const marketHandler = createMarketHandler({ getManager })
+  ctx.effect(() => ctx.webServer.register({
+    kind: 'exact',
+    path: MARKET_HOST_ROUTE,
+    auth: 'required',
+    handler: marketHandler,
+  }), 'dsh-sundry: market updater route')
 }

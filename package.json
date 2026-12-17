@@ -1,6 +1,6 @@
 {
   "name": "dsh-sundry",
-  "version": "1.4.0",
+  "version": "1.5.10",
   "icon": "./icon.svg",
   "type": "module",
   "description": "Small everyday DeepSeek Harness tweaks in one bundle. Ships an experimental terminal keepalive and desktop titlebar Reload/Restart quick actions.",
@@ -37,6 +37,7 @@
     "index.js",
     "client.js",
     "restart.js",
+    "market-host.js",
     "cordis.patch.yml",
     "locale/*.json",
     "icon.svg",
