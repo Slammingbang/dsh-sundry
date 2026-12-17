@@ -4,6 +4,20 @@ English ｜ [简体中文](README.md)
 
 > Small everyday DSH tweaks in one bundle: an experimental built-in terminal keepalive, a Tools menu in the Windows desktop title bar, "Add to chat (@ reference)" file context actions (native file tabs + dsh-better-sidebar), and plugin updates in Settings (npm / GitHub first, dshmarket fallback).
 
+## Screenshots
+
+**Settings · Features**
+
+![Sundry plugins · Features](assets/preview-features.png)
+
+**Settings · Updates**
+
+![Sundry plugins · Plugin updates](assets/preview-updates.png)
+
+**Desktop title bar · Tools menu**
+
+![Desktop title bar Tools menu](assets/preview-tools-menu.png)
+
 ## Features
 
 ### Built-in terminal keepalive (experimental)

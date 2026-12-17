@@ -4,6 +4,20 @@
 
 > 日常 DSH 小改动的合集：实验性内置终端保活、Windows 桌面端顶部「工具」菜单、文件右键「添加到对话（@引用）」（原生标签页 + dsh-better-sidebar）、以及设置页里的插件更新（npm / GitHub 优先，dshmarket 回退）。
 
+## 界面预览
+
+**设置页 · 功能**
+
+![小插件合集 · 功能页](assets/preview-features.png)
+
+**设置页 · 插件更新**
+
+![小插件合集 · 插件更新页](assets/preview-updates.png)
+
+**桌面顶栏 · 工具菜单**
+
+![桌面顶栏工具菜单](assets/preview-tools-menu.png)
+
 ## 功能
 
 ### 内置终端保活（实验）
