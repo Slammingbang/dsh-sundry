@@ -100,7 +100,12 @@ function renderMeta(t, item) {
     parts.push(h('span', { key: 'new', style: C.versionArrow }, `v${item.latestVersion}`))
   }
   if (item.state === 'done') parts.push(h('span', { key: 'done' }, ` · ${t('marketStateDone')}`))
-  if (item.status === 'up-to-date') parts.push(h('span', { key: 'latest' }, ` · ${t('marketStatusLatest')}`))
+  if (item.status === 'up-to-date' && typeof item.prereleaseVersion !== 'string') {
+    parts.push(h('span', { key: 'latest' }, ` · ${t('marketStatusLatest')}`))
+  }
+  if (typeof item.prereleaseVersion === 'string' && item.updateAvailable !== true && item.state !== 'done') {
+    parts.push(h('span', { key: 'pre' }, ` · ${format(t('marketStatusPrerelease'), { version: item.prereleaseVersion })}`))
+  }
   if (item.status === 'check-failed') parts.push(h('span', { key: 'checkfail' }, ` · ${t('marketStatusCheckFailed')}`))
   if (item.status === 'managed') parts.push(h('span', { key: 'managed' }, ` · ${t('marketStatusManaged')}`))
   if (item.status === 'not-updatable' && item.reason) parts.push(h('span', { key: 'why' }, ` · ${reasonText(t, item.reason)}`))

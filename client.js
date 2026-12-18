@@ -114,6 +114,7 @@ window.__ModuleLoader__.load({
           marketStateDone: "\u5DF2\u66F4\u65B0",
           marketStateFailed: "\u5931\u8D25",
           marketStatusLatest: "\u5DF2\u662F\u6700\u65B0",
+          marketStatusPrerelease: "\u6709\u66F4\u65B0\u7684\u9884\u53D1\u5E03\u7248 {version}\uFF0C\u53EF\u624B\u52A8\u5BF9\u9F50",
           marketStatusManaged: "\u9700\u624B\u52A8\u66F4\u65B0",
           marketStatusCheckFailed: "\u68C0\u67E5\u5931\u8D25",
           marketUpdateOne: "\u66F4\u65B0",
@@ -224,6 +225,7 @@ window.__ModuleLoader__.load({
           marketStateDone: "Updated",
           marketStateFailed: "Failed",
           marketStatusLatest: "up to date",
+          marketStatusPrerelease: "newer prerelease {version} available; align manually",
           marketStatusManaged: "manual update needed",
           marketStatusCheckFailed: "check failed",
           marketUpdateOne: "Update",
@@ -1469,7 +1471,12 @@ window.__ModuleLoader__.load({
           parts.push(h3("span", { key: "new", style: C.versionArrow }, `v${item.latestVersion}`));
         }
         if (item.state === "done") parts.push(h3("span", { key: "done" }, ` \xB7 ${t("marketStateDone")}`));
-        if (item.status === "up-to-date") parts.push(h3("span", { key: "latest" }, ` \xB7 ${t("marketStatusLatest")}`));
+        if (item.status === "up-to-date" && typeof item.prereleaseVersion !== "string") {
+          parts.push(h3("span", { key: "latest" }, ` \xB7 ${t("marketStatusLatest")}`));
+        }
+        if (typeof item.prereleaseVersion === "string" && item.updateAvailable !== true && item.state !== "done") {
+          parts.push(h3("span", { key: "pre" }, ` \xB7 ${format(t("marketStatusPrerelease"), { version: item.prereleaseVersion })}`));
+        }
         if (item.status === "check-failed") parts.push(h3("span", { key: "checkfail" }, ` \xB7 ${t("marketStatusCheckFailed")}`));
         if (item.status === "managed") parts.push(h3("span", { key: "managed" }, ` \xB7 ${t("marketStatusManaged")}`));
         if (item.status === "not-updatable" && item.reason) parts.push(h3("span", { key: "why" }, ` \xB7 ${reasonText(t, item.reason)}`));
@@ -1999,7 +2006,7 @@ window.__ModuleLoader__.load({
           if (stored === "0") return false;
         } catch (error) {
         }
-        return true;
+        return false;
       }
       var keepaliveEnabled = readKeepaliveEnabled();
       var keepaliveListeners = /* @__PURE__ */ new Set();

@@ -24,6 +24,8 @@ English ｜ [简体中文](README.md)
 
 Sets `keepMounted` on the built-in `terminal` tab type so switching sessions or sidebar tabs no longer unmounts the terminal body and replays the whole screen snapshot.
 
+**Off by default**; turn it on in Settings → Sundry plugins.
+
 **Tradeoff**: DSH 0.3.0 already keeps the terminal process and view alive on its own; forcing the body to stay mounted means hidden xterm instances keep receiving and writing output. With many terminals open or large command output this can stutter; turn off the Built-in terminal keepalive switch in Settings → Sundry plugins to disable it (or turn off `dsh-sundry` in the Plugins page). The switch state lives in page localStorage.
 
 ### Desktop quick actions (Windows desktop app)

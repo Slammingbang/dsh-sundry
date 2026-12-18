@@ -10,7 +10,7 @@ import { createSettings } from './settings.js'
     const ADD_TO_CHAT_STORAGE_KEY = 'dsh-sundry:add-to-chat-menu'
     const BETTER_ADD_TO_CHAT_STORAGE_KEY = 'dsh-sundry:better-sidebar-add-to-chat'
 
-    /** Read the stored switch state; defaults to on. */
+    /** Read the stored switch state; defaults to off. */
     function readKeepaliveEnabled() {
       try {
         const stored = globalThis.localStorage?.getItem(KEEPALIVE_STORAGE_KEY)
@@ -19,7 +19,7 @@ import { createSettings } from './settings.js'
       } catch (error) {
         // Storage unavailable: fall through to the default.
       }
-      return true
+      return false
     }
 
     let keepaliveEnabled = readKeepaliveEnabled()

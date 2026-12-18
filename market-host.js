@@ -15,6 +15,8 @@ const SEMVER = /^v?(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?(?:\+[0-9A-Za-z.-]+)
 const FULL_SHA = /^[0-9a-f]{40}$/i
 const PACKAGE_NAME = /^(?:@[a-z0-9~][a-z0-9._~-]*\/)?[a-z0-9~][a-z0-9._~-]*$/i
 const VERSION_ARG = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/
+/** Tags DSH's own packages (and other prerelease lines) publish under. */
+const PRERELEASE_TAGS = ['next', 'alpha', 'beta', 'canary']
 
 export function parseSemver(value) {
   const match = SEMVER.exec(String(value ?? '').trim())
@@ -131,6 +133,26 @@ async function fetchWithTimeout(fetchImpl, url, init, timeoutMs) {
   }
 }
 
+/**
+ * Newest prerelease tag strictly above the installed version, or null.
+ *
+ * `latest` can sit on an older line than what is installed: DSH's own packages
+ * publish the rc line under `next`, so a host-aligned build is invisible to an
+ * updater that only reads `latest`. Reporting it keeps the gap visible without
+ * treating it as an automatic update.
+ */
+export function newestPrereleaseTag(tags, installed) {
+  if (tags === null || typeof tags !== 'object') return null
+  let best = null
+  for (const tag of PRERELEASE_TAGS) {
+    const version = tags[tag]
+    if (typeof version !== 'string' || parseSemver(version) === null) continue
+    if (compareSemver(version, installed) <= 0) continue
+    if (best === null || compareSemver(version, best.version) > 0) best = { tag, version }
+  }
+  return best
+}
+
 /** Ask npm registries for the package's latest dist-tag and compare it with the installed version. */
 export async function checkRegistryPackage({ manager, registries, name, installed, fetchImpl, timeoutMs = 9000 }) {
   if (registries === undefined) {
@@ -158,12 +180,15 @@ export async function checkRegistryPackage({ manager, registries, name, installe
     try { doc = await response.json() } catch (error) { lastError = 'invalid registry response'; network = true; continue }
     const latest = doc?.['dist-tags']?.latest
     if (typeof latest !== 'string' || parseSemver(latest) === null) { lastError = 'no latest tag'; continue }
+    const updateAvailable = compareSemver(latest, installed) > 0
+    const prerelease = updateAvailable ? null : newestPrereleaseTag(doc?.['dist-tags'], installed)
     return {
       answered: true,
       latestVersion: latest,
-      updateAvailable: compareSemver(latest, installed) > 0,
+      updateAvailable,
       updateType: 'registry',
       registry,
+      ...(prerelease === null ? {} : { prereleaseVersion: prerelease.version, prereleaseTag: prerelease.tag }),
     }
   }
   return { answered: false, error: lastError || 'registry unreachable', network }
@@ -320,6 +345,8 @@ export async function checkDirect(manager, fetchImpl, timeoutMs = 9000, lang = '
           plugin.status = 'up-to-date'
           plugin.updateAvailable = false
           if (typeof result.latestVersion === 'string') plugin.latestVersion = result.latestVersion
+          if (typeof result.prereleaseVersion === 'string') plugin.prereleaseVersion = result.prereleaseVersion
+          if (typeof result.prereleaseTag === 'string') plugin.prereleaseTag = result.prereleaseTag
         }
       } else {
         plugin.status = 'check-failed'
