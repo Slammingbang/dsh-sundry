@@ -1,6 +1,6 @@
 {
   "name": "dsh-sundry",
-  "version": "1.5.10",
+  "version": "1.5.11",
   "icon": "./icon.svg",
   "type": "module",
   "description": "Small everyday DeepSeek Harness tweaks in one bundle. Ships an experimental terminal keepalive and desktop titlebar Reload/Restart quick actions.",
@@ -50,6 +50,9 @@
   "scripts": {
     "build": "node scripts/build-client.mjs",
     "prepack": "node scripts/build-client.mjs"
+  },
+  "engines": {
+    "dsh": ">=0.2.3"
   },
   "dsh": {
     "bundle": {

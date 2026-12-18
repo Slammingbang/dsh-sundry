@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.11 — 2026-12-18
+
+- 合规：`package.json` 增加 `engines.dsh: ">=0.2.3"`。两条 HTTP 路由本来就声明了 `auth: 'required'`，但该字段只在 DSH 0.2.3+ 生效；限定引擎范围后，0.2.2 及更早版本不会安装本插件，路由准入不再有缺口。用于满足插件市场的路由披露规则。
+
 ## 1.5.10 — 2026-12-17
 
 - 修复 1.5.9 弹层挂到 `<html>` 后，键盘输入后点「工具」出现的白色焦点描边（`popover.focus()` 触发了 `:focus-visible` 默认 outline）：弹出层加内联 `outline: none !important` 及 `outline-offset: 0`，菜单项仍保持各自无 outline。
