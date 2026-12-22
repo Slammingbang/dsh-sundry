@@ -3,12 +3,16 @@ import { NS, VERSION, dictionaries } from './locales.js'
 import { createDesktopQuickActions } from './desktop-menu.js'
 import { createAddToChatRuntime } from './add-to-chat-menu.js'
 import { registerBetterSidebarAction } from './better-sidebar-action.js'
+import { createGithubOverviewRuntime } from './github-overview.js'
 import { createSettings } from './settings.js'
 
     const KEEPALIVE_STORAGE_KEY = 'dsh-sundry:terminal-keepalive'
     const QUICK_ACTIONS_STORAGE_KEY = 'dsh-sundry:desktop-quick-actions'
     const ADD_TO_CHAT_STORAGE_KEY = 'dsh-sundry:add-to-chat-menu'
     const BETTER_ADD_TO_CHAT_STORAGE_KEY = 'dsh-sundry:better-sidebar-add-to-chat'
+    const GITHUB_OVERVIEW_STORAGE_KEY = 'dsh-sundry:github-overview'
+    const GITHUB_OVERVIEW_LEFT_STORAGE_KEY = 'dsh-sundry:github-overview:left'
+    const GITHUB_OVERVIEW_RIGHT_STORAGE_KEY = 'dsh-sundry:github-overview:right'
 
     /** Read the stored switch state; defaults to off. */
     function readKeepaliveEnabled() {
@@ -134,6 +138,114 @@ import { createSettings } from './settings.js'
         // Keep the in-memory choice even when storage is unavailable.
       }
       for (const listener of betterSidebarAddListeners) listener()
+    }
+
+    /** Read the stored GitHub overview switches. The parent defaults off; child sides default on. */
+    function readGithubOverviewEnabled() {
+      try {
+        const stored = globalThis.localStorage?.getItem(GITHUB_OVERVIEW_STORAGE_KEY)
+        if (stored === '1') return true
+        if (stored === '0') return false
+      } catch (error) {
+        // Storage unavailable: fall through to the default.
+      }
+      return false
+    }
+
+    function readGithubOverviewLeftEnabled() {
+      try {
+        const stored = globalThis.localStorage?.getItem(GITHUB_OVERVIEW_LEFT_STORAGE_KEY)
+        if (stored === '1') return true
+        if (stored === '0') return false
+      } catch (error) {
+        // Storage unavailable: fall through to the default.
+      }
+      return true
+    }
+
+    function readGithubOverviewRightEnabled() {
+      try {
+        const stored = globalThis.localStorage?.getItem(GITHUB_OVERVIEW_RIGHT_STORAGE_KEY)
+        if (stored === '1') return true
+        if (stored === '0') return false
+      } catch (error) {
+        // Storage unavailable: fall through to the default.
+      }
+      return true
+    }
+
+    let githubOverviewEnabled = readGithubOverviewEnabled()
+    let githubOverviewLeftEnabled = readGithubOverviewLeftEnabled()
+    let githubOverviewRightEnabled = readGithubOverviewRightEnabled()
+    const githubOverviewListeners = new Set()
+    let githubOverviewRuntime = null
+    let githubOverviewRuntimeUsers = 0
+
+    function subscribeGithubOverview(listener) {
+      githubOverviewListeners.add(listener)
+      return () => githubOverviewListeners.delete(listener)
+    }
+
+    function writeGithubOverviewSides() {
+      try {
+        globalThis.localStorage?.setItem(GITHUB_OVERVIEW_LEFT_STORAGE_KEY, githubOverviewLeftEnabled ? '1' : '0')
+        globalThis.localStorage?.setItem(GITHUB_OVERVIEW_RIGHT_STORAGE_KEY, githubOverviewRightEnabled ? '1' : '0')
+      } catch (error) {
+        // Keep the in-memory choices even when storage is unavailable.
+      }
+    }
+
+    function setGithubOverviewEnabled(next) {
+      githubOverviewEnabled = next === true
+      try {
+        globalThis.localStorage?.setItem(GITHUB_OVERVIEW_STORAGE_KEY, githubOverviewEnabled ? '1' : '0')
+      } catch (error) {
+        // Keep the in-memory choice even when storage is unavailable.
+      }
+      if (githubOverviewEnabled) {
+        githubOverviewLeftEnabled = true
+        githubOverviewRightEnabled = true
+        writeGithubOverviewSides()
+      }
+      githubOverviewRuntime?.apply()
+      for (const listener of githubOverviewListeners) listener()
+    }
+
+    function setGithubOverviewLeftEnabled(next) {
+      githubOverviewLeftEnabled = next === true
+      writeGithubOverviewSides()
+      githubOverviewRuntime?.apply()
+      for (const listener of githubOverviewListeners) listener()
+    }
+
+    function setGithubOverviewRightEnabled(next) {
+      githubOverviewRightEnabled = next === true
+      writeGithubOverviewSides()
+      githubOverviewRuntime?.apply()
+      for (const listener of githubOverviewListeners) listener()
+    }
+
+    /** Parent and child switches share one polling runtime. */
+    function acquireGithubOverviewRuntime(ctx, translate) {
+      if (githubOverviewRuntime === null) {
+        githubOverviewRuntime = createGithubOverviewRuntime({
+          ctx,
+          translate,
+          getEnabled: () => githubOverviewEnabled && (githubOverviewLeftEnabled || githubOverviewRightEnabled),
+          getShowLeft: () => githubOverviewEnabled && githubOverviewLeftEnabled,
+          getShowRight: () => githubOverviewEnabled && githubOverviewRightEnabled,
+        })
+      }
+      githubOverviewRuntimeUsers += 1
+      return githubOverviewRuntime
+    }
+
+    function releaseGithubOverviewRuntime(runtime) {
+      githubOverviewRuntimeUsers = Math.max(0, githubOverviewRuntimeUsers - 1)
+      if (githubOverviewRuntimeUsers === 0 && githubOverviewRuntime === runtime) {
+        runtime.dispose()
+        githubOverviewRuntime = null
+      }
     }
 
     /**
@@ -287,6 +399,28 @@ import { createSettings } from './settings.js'
     }
 
 
+    /**
+     * Global GitHub overview: a parent switch controls the feature, with two
+     * child switches for the left-sidebar entry and the right-sidebar tab. The
+     * children default on; turning the parent on resets both to on.
+     */
+    const githubOverview = {
+      id: 'github-overview',
+      titleKey: 'githubOverviewName',
+      noteKey: 'githubOverviewNote',
+      toggleTitleKeys: ['githubOverviewToggleOn', 'githubOverviewToggleOff'],
+      enabled: () => githubOverviewEnabled,
+      subscribe: subscribeGithubOverview,
+      setEnabled: setGithubOverviewEnabled,
+      settingsRow: true,
+      install(ctx, translate) {
+        const runtime = acquireGithubOverviewRuntime(ctx, translate)
+        runtime.apply()
+        return () => { releaseGithubOverviewRuntime(runtime) }
+      },
+    }
+
+
     const desktopQuickActions = {
       id: 'desktop-quick-actions',
       titleKey: 'quickActionsName',
@@ -316,18 +450,21 @@ import { createSettings } from './settings.js'
 
     /** Everything this plugin adds. New features go here, nowhere else. */
 
-    const features = [terminalKeepalive, desktopQuickActions, addToChatMenu, betterSidebarAddToChat]
+    const features = [terminalKeepalive, desktopQuickActions, addToChatMenu, betterSidebarAddToChat, githubOverview]
 
 const settingsStates = {
   keepalive: { enabled: () => keepaliveEnabled, subscribe: subscribeKeepalive, setEnabled: setKeepaliveEnabled },
   quickActions: { enabled: () => quickActionsEnabled, subscribe: subscribeQuickActions, setEnabled: setQuickActionsEnabled },
   addToChat: { enabled: () => addToChatEnabled, subscribe: subscribeAddToChat, setEnabled: setAddToChatEnabled },
   betterSidebar: { enabled: () => betterSidebarAddEnabled, subscribe: subscribeBetterSidebarAdd, setEnabled: setBetterSidebarAddEnabled },
+  githubOverview: { enabled: () => githubOverviewEnabled, subscribe: subscribeGithubOverview, setEnabled: setGithubOverviewEnabled },
+  githubLeft: { enabled: () => githubOverviewLeftEnabled, subscribe: subscribeGithubOverview, setEnabled: setGithubOverviewLeftEnabled },
+  githubRight: { enabled: () => githubOverviewRightEnabled, subscribe: subscribeGithubOverview, setEnabled: setGithubOverviewRightEnabled },
 }
 const SundrySection = createSettings({ features, states: settingsStates, version: VERSION })
 
 export const plugin = {
-      inject: ['locale', 'slots', 'sidebarRightTabs', 'contextMenus', 'conversation', 'sessions'],
+      inject: ['locale', 'slots', 'sidebarRightTabs', 'sidebarRight', 'contextMenus', 'conversation', 'sessions', 'layout', 'uiWorkspace', 'workspaces'],
       apply(ctx) {
         let t = (key) => dictionaries.zh[key] ?? dictionaries.en[key] ?? key
         ctx.effect(() => ctx.locale.register(NS, dictionaries), 'dsh-sundry: locale')

@@ -2,7 +2,7 @@
 
 English ｜ [简体中文](README.md)
 
-> Small everyday DSH tweaks in one bundle: an experimental built-in terminal keepalive, a Tools menu in the Windows desktop title bar, "Add to chat (@ reference)" file context actions (native file tabs + dsh-better-sidebar), and plugin updates in Settings (npm / GitHub first, dshmarket fallback).
+> Small everyday DSH tweaks in one bundle: an experimental built-in terminal keepalive, a Tools menu in the Windows desktop title bar, "Add to chat (@ reference)" file context actions (native file tabs + dsh-better-sidebar), a cross-repository GitHub overview, and plugin updates in Settings (npm / GitHub first, dshmarket fallback).
 
 ## Screenshots
 
@@ -47,6 +47,18 @@ Both entry points insert the file as a real `@file` reference into the draft of 
 - **Native file tab**: the right-sidebar file tab context menu has an "Add to chat" row at the bottom (default on, own switch).
 - **dsh-better-sidebar**: contributes an "Add to chat (@ reference)" row to its file tree menu through its public `registerFileAction` API, with its own switch; it is registered only when dsh-better-sidebar is installed. better-sidebar's own plain-text "Add to chat" stays untouched.
 
+### GitHub overview
+
+Adds a GitHub entry with an unread badge to the left sidebar and a GitHub overview tab to the right sidebar; either opens one cross-repository list of pending items:
+
+- **Sources**: issues assigned to me, PRs awaiting my review, issues/PRs created by me, replies to me, unread mentions, issues/PRs I am involved in, and new issues in repositories I own. Rows group by repository, the same issue/PR appears once, and reasons merge.
+- **Category filter**: a row of chips above the list — All / Review / Assigned / Created / Replies / Mentions / Involved / New issues — narrows the list to one category.
+- **Unread badge**: unread GitHub notification threads plus issues created after the local last-seen mark. Read state lives only in local localStorage and never changes GitHub notifications; "Mark all read" clears the badge.
+- **Details and handoff**: clicking a row loads its body and latest comments. The fixed bottom bar has "Back to list", "Hand to current chat", "New Session", "Open on GitHub", "Copy link" and "Ignore"; the body scrolls independently in the middle. Ignoring writes only local localStorage and can be restored from the Ignored category.
+- **Low disturbance**: off by default. Settings → Sundry plugins → GitHub overview is one parent switch with left-sidebar and right-sidebar child switches; turning the parent on enables both children by default, and either side can be turned off independently. Data fetching starts only when an entry is on, once every 5 minutes plus an immediate refresh when the page opens, with at most one refresh in flight. It never opens a model turn, sends a message, or writes to GitHub.
+
+Requires a locally installed and logged-in `gh` (scopes `repo`, `read:org`, `notifications` recommended); networking through `gh` depends on the GitHub accelerator. The Host route `GET /api/dsh-sundry/github-overview` is read-only and supports `action=list|detail|status`; it never returns tokens or raw `gh` output to the browser.
+
 ### Plugin updates
 
 In Settings → Sundry plugins → **Updates** tab:
@@ -88,7 +100,7 @@ D:\项目\dsh工具\dsh-sundry
 
 Open Settings → Sundry plugins: the header shows the name, version and GitHub / Feedback links; below it are two tabs:
 
-- **`Features (4)`**: Built-in terminal keepalive, Desktop quick actions, Add to chat on native tabs, and better-sidebar Add to chat (@ reference); each has its own switch (state in localStorage).
+- **`Features (5)`**: Built-in terminal keepalive, Desktop quick actions, Add to chat on native tabs, better-sidebar Add to chat (@ reference), and GitHub overview (the parent switch with left-sidebar and right-sidebar child switches); each has its own switch (state in localStorage).
 - **`Updates`**: the plugin update list and controls described above.
 
 ## How it works
@@ -96,6 +108,7 @@ Open Settings → Sundry plugins: the header shows the name, version and GitHub 
 - **Terminal keepalive**: the built-in terminal tab type registers without `keepMounted`; the sidebar keeps a body only while `keepMounted === true`. The client sets the field to `true` and follows the registry to cover registration order.
 - **Desktop quick actions**: watches the open shadow root of `[data-windows-menu]` and appends a Tools button at the end of its menubar; the official buttons and native menus stay untouched.
 - **Add to chat**: native tabs use the public `contextMenus.register({ target: 'tab' })` and insert through `ctx.conversation.input.for(binding.ctx).addReferences()`; better-sidebar uses its public `ctx.betterSidebar.registerFileAction()` and the same `addReferences`.
+- **GitHub overview**: the Host half adds the read-only `GET /api/dsh-sundry/github-overview` route (`action=list|detail|status`, same-origin and authenticated). The list combines seven `gh api` search queries with `/notifications`, settles them with `Promise.allSettled` and dedupes by `<owner>/<repo>#<number>`; the queries cover assigned items, review requests, issues/PRs created by me, involves, and new repository issues. Details load the issue/PR and latest comments on demand. The left-sidebar entry uses `sidebar.panellist`; the right-sidebar tab uses `ctx.sidebarRightTabs.register()` plus `sidebar.right.pane.tab`. The page itself still registers in the `main` key `dsh-sundry-github`; handoff uses `ctx.conversation.input.for(binding.ctx).setDraft()` and `ctx.uiWorkspace.startSession({ prompt })`, never sending automatically.
 - **Plugin updates**: the Host half adds `GET /api/dsh-sundry/market-updates?action=check&lang=…` (read-only check), `POST ?action=update` (start one update, returns an operation id immediately) and `GET ?action=operation&id=…` (poll). All are same-origin authenticated Host routes. The check reads `PluginManager.listBundles()` for installed plugins, asks the configured npm registry (and fallbacks) for `dist-tags.latest` for npm packages, and reads the latest commit plus `package.json` for GitHub packages. Updates call `PluginManager.updateBundle()`; results are `applied` (page refresh needed) or `restart-required` (DSH restart needed). The client falls back to the dshmarket API v1 only when this direct path is unavailable.
 
 ## File layout
@@ -103,15 +116,19 @@ Open Settings → Sundry plugins: the header shows the name, version and GitHub 
 ```
 dsh-sundry/
   client.js                  Build output (generated by scripts/build-client.mjs; do not edit)
-  index.js                   Host half: desktop restart route + plugin update route
+  index.js                   Host half: desktop restart + plugin update + GitHub overview routes
   restart.js                 Desktop restart detection, token check, detached helper
   market-host.js             Host half: npm/GitHub checks, PluginManager updates
+  github-overview-host.js    Host half: read-only gh queries, merge and details
   src/client/
     plugin.js                State, feature objects, inject/apply entry
     locales.js               zh/en copy and version
     settings.js              Settings tabs, feature switches, header links
     market-updater.js        Update list and controls UI
     market-logic.js          Update logic: direct/fallback, API calls, pure helpers
+    github-overview.js       Overview page, left/right sidebar entries, details and handoff
+    github-overview-logic.js Grouping, ordering, unread and summary helpers
+    github-overview-api.js   Fetch wrapper for the overview Host route
     desktop-menu.js          Windows title-bar Tools menu
     file-reference.js        @-reference helpers
     add-to-chat-menu.js      Native file tab menu "Add to chat"

@@ -2,7 +2,7 @@
 
 [English](README.en.md) ｜ 简体中文
 
-> 日常 DSH 小改动的合集：实验性内置终端保活、Windows 桌面端顶部「工具」菜单、文件右键「添加到对话（@引用）」（原生标签页 + dsh-better-sidebar）、以及设置页里的插件更新（npm / GitHub 优先，dshmarket 回退）。
+> 日常 DSH 小改动的合集：实验性内置终端保活、Windows 桌面端顶部「工具」菜单、文件右键「添加到对话（@引用）」（原生标签页 + dsh-better-sidebar）、跨仓库 GitHub 总览，以及设置页里的插件更新（npm / GitHub 优先，dshmarket 回退）。
 
 ## 界面预览
 
@@ -47,6 +47,18 @@
 - **原生文件标签页**：DSH 右侧栏打开的文件标签页右键菜单底部有「添加到对话」，默认开启，有自己的开关。
 - **dsh-better-sidebar**：在它的文件树右键菜单贡献一条「添加到对话（@引用）」（`icon` 为 `@`，通过它的 `registerFileAction` 扩展点），独立开关；仅在安装了 dsh-better-sidebar 时注册。better-sidebar 自带的纯文本「添加到对话」保持不变。
 
+### GitHub 总览
+
+在左侧栏加一个 GitHub 入口（带未读角标），右侧栏加一个 GitHub 总览 tab，点开是跨仓库的待处理事项总览：
+
+- **汇总来源**：指派给我的 issue、请求我评审的 PR、我发出的 issue/PR、回复我的通知、提到我的通知、我参与过的 issue/PR、我拥有仓库里新开的 issue；按仓库分组，同一 issue/PR 只出现一次，原因标签合并。
+- **分类筛选**：页面上方有「全部 / 待评审 / 指派给我 / 我发出的 / 回复我的 / 提到我 / 我参与的 / 新 issue」分类条，点击即可只看对应分类。
+- **未读角标**：GitHub notifications 中未读的线程，加上本机上次查看后新出现的 issue；已读状态只保存在本机 localStorage，不改 GitHub 通知状态，支持「全部已读」。
+- **详情与交接**：点条目加载正文和最近评论；底部固定操作栏含「返回列表」「交给当前会话」「新建会话」「在 GitHub 打开」「复制链接」「忽略」，正文在中间区域独立滚动。忽略只写本机 localStorage，可从「已忽略」分类恢复。
+- **低打扰**：默认关闭；「设置 → 小插件合集 → GitHub 总览」是一个父开关，下面是左侧栏 / 右侧栏两个子开关，父开关打开时默认两个子开关都开启，左右也可单独关闭。任一入口开启后才开始拉取数据，每 5 分钟一次，页面打开时立即刷新，同一时间只跑一个刷新。不会主动开模型回合、不自动发送、不写 GitHub。
+
+依赖本机已安装并登录 `gh`（建议 scopes：`repo`、`read:org`、`notifications`）；`gh` 联网依赖 GitHub 加速器。Host 路由 `GET /api/dsh-sundry/github-overview` 只读，支持 `action=list|detail|status`，不向浏览器返回 token 或原始 `gh` 输出。
+
 ### 插件更新
 
 在「设置 → 小插件合集 → 插件更新」标签页：
@@ -88,7 +100,7 @@ D:\项目\dsh工具\dsh-sundry
 
 打开「设置 → 小插件合集」，标题行显示名称、版本与 GitHub / 问题反馈入口；下方是两个标签页：
 
-- **`功能 (4)`**：内置终端保活、桌面快捷操作、右键添加到对话、better-sidebar 添加到对话（@引用），每个功能一行开关，逐项开启/关闭；状态存 localStorage。
+- **`功能 (5)`**：内置终端保活、桌面快捷操作、右键添加到对话、better-sidebar 添加到对话（@引用）、GitHub 总览（父开关下带左侧栏 / 右侧栏两个子开关），每个功能一行开关，状态存 localStorage。
 - **`插件更新`**：插件更新列表与操作（见上）。
 
 ## 原理
@@ -96,6 +108,7 @@ D:\项目\dsh工具\dsh-sundry
 - **内置终端保活**：内置终端 tab 类型注册时没有 `keepMounted`。侧边栏只保留 `keepMounted === true` 的正文；本功能在客户端启动时把该字段置为 `true`，并订阅注册表兜住注册顺序。
 - **桌面快捷操作**：不依赖官方扩展点，监听 `[data-windows-menu]` 的 open shadow root 并向其 menubar 末尾追加「工具」按钮，官方两个按钮及其原生菜单保持不变。
 - **右键添加到对话**：原生标签页用公开的 `contextMenus.register({ target: 'tab' })` 加菜单项，并通过 `ctx.conversation.input.for(binding.ctx).addReferences()` 插入引用；better-sidebar 用其公开的 `ctx.betterSidebar.registerFileAction()`，同样走 `addReferences`。
+- **GitHub 总览**：Host 半新增只读路由 `GET /api/dsh-sundry/github-overview`（`action=list|detail|status`，同源、需登录）。列表由 `gh api` 的七个 search 查询加 `/notifications` 组成，`Promise.allSettled` 汇总、按 `<owner>/<repo>#<number>` 去重；查询覆盖指派、待评审、我发出的 issue/PR、involves、仓库新 issue。详情按需拉 issue/PR 与最近评论。左侧栏入口走 `sidebar.panellist`，右侧栏 tab 走 `ctx.sidebarRightTabs.register()` + `sidebar.right.pane.tab`，页面仍注册在 `main` 键 `dsh-sundry-github`；交接走 `ctx.conversation.input.for(binding.ctx).setDraft()` 与 `ctx.uiWorkspace.startSession({ prompt })`，均不自动发送。
 - **插件更新**：Host 半新增 `GET /api/dsh-sundry/market-updates?action=check&lang=…`（只读检查）、`POST ?action=update`（启动一次更新，立即返回 operationId）、`GET ?action=operation&id=…`（轮询结果），均为同源、需登录的 Host 路由。检查时读取 `PluginManager.listBundles()` 得到已安装插件，npm 来源请求配置 registry（及其 fallback）的 `dist-tags.latest`，GitHub 来源读取最新 commit 与 `package.json`；更新调用 `PluginManager.updateBundle()`，返回 `applied`（需刷新页面）或 `restart-required`（需重启）。客户端仅在这条直连路径不可用时回退到 dshmarket API v1。
 
 ## 文件结构
@@ -103,15 +116,19 @@ D:\项目\dsh工具\dsh-sundry
 ```
 dsh-sundry/
   client.js                  构建产物（由 scripts/build-client.mjs 生成，勿手改）
-  index.js                   Host 半：注册桌面重启路由与插件更新路由
+  index.js                   Host 半：注册桌面重启路由、插件更新路由与 GitHub 总览路由
   restart.js                 桌面重启探测、令牌校验与 detached helper
   market-host.js             Host 半：npm/GitHub 检查与 PluginManager 更新
+  github-overview-host.js    Host 半：gh 只读查询、总览合并与详情
   src/client/
     plugin.js                状态、features 对象、inject/apply 入口
     locales.js               中英文文案与版本号
     settings.js              设置页标签页、功能开关、标题行入口
     market-updater.js        插件更新列表与操作 UI
     market-logic.js          更新逻辑：直连/回退、API 调用、纯函数
+    github-overview.js       GitHub 总览页面、左右侧栏入口、详情与交接
+    github-overview-logic.js 总览纯函数：分组、排序、未读、摘要模板
+    github-overview-api.js   总览 Host 路由的 fetch 封装
     desktop-menu.js          Windows 顶栏「工具」菜单
     file-reference.js        @引用工具函数
     add-to-chat-menu.js      原生文件标签页右键「添加到对话」
