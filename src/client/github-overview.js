@@ -16,6 +16,7 @@ const LAST_SEEN_STORAGE_KEY = 'dsh-sundry:github-overview:last-seen'
 const IGNORED_STORAGE_KEY = 'dsh-sundry:github-overview:ignored'
 const NORMAL_INTERVAL_MS = 5 * 60 * 1000
 const ERROR_INTERVAL_MS = 15 * 60 * 1000
+const DETAIL_CACHE_TTL_MS = 2 * 60 * 1000
 const STYLE_ID = 'dsh-sundry-github-style'
 
 function readStorage(key) {
@@ -173,7 +174,7 @@ function createStore() {
     ignoredKeys: new Set(),
     lastSeenAt: null,
     category: 'all',
-    detail: { key: null, item: null, loading: false, error: null, data: null },
+    detail: { key: null, item: null, loading: false, error: null, data: null, fetchedAt: null },
     notice: null,
   }
   const listeners = new Set()
@@ -190,13 +191,18 @@ function createStore() {
   }
 }
 
+function isFreshDetail(detail) {
+  return detail?.data?.ok === true
+    && typeof detail.fetchedAt === 'number'
+    && Date.now() - detail.fetchedAt < DETAIL_CACHE_TTL_MS
+}
+
 /**
  * Create the feature runtime. `apply()` is called on plugin install and whenever
  * the settings switch flips; it owns the left/right sidebar registrations and
  * the polling timer.
  */
 export function createGithubOverviewRuntime({ ctx, translate, getEnabled, getShowLeft = getEnabled, getShowRight = getEnabled }) {
-  ensureStyles()
   const store = createStore()
   const readKeys = new Set(parseReadKeys(readStorage(READ_STORAGE_KEY)))
   const ignoredKeys = new Set(parseReadKeys(readStorage(IGNORED_STORAGE_KEY)))
@@ -235,8 +241,9 @@ export function createGithubOverviewRuntime({ ctx, translate, getEnabled, getSho
   }
 
   function markAllRead() {
-    const items = (store.getSnapshot().data?.items ?? []).filter(item => !store.getSnapshot().ignoredKeys.has(item.key))
-    const next = new Set(store.getSnapshot().readKeys)
+    const snapshot = store.getSnapshot()
+    const items = (snapshot.data?.items ?? []).filter(item => !snapshot.ignoredKeys.has(item.key))
+    const next = new Set(snapshot.readKeys)
     for (const item of items) if (typeof item?.key === 'string') next.add(item.key)
     persistReads(next)
     lastSeenAt = new Date().toISOString()
@@ -302,15 +309,25 @@ export function createGithubOverviewRuntime({ ctx, translate, getEnabled, getSho
   async function loadDetail(item) {
     if (item === null || typeof item !== 'object') return null
     const previous = store.getSnapshot().detail
-    if (previous.key === item.key && previous.data?.ok === true) return previous.data
-    store.set({ detail: { key: item.key, item, loading: true, error: null, data: previous.key === item.key ? previous.data : null } })
-    const body = await fetchOverviewDetail({ repo: item.repo, number: item.number, type: item.type })
-    if (disposed) return body
+    if (previous.key === item.key && isFreshDetail(previous)) return previous.data
+    const sameItem = previous.key === item.key
     store.set({
       detail: {
-        key: item.key, item, loading: false,
+        key: item.key, item, loading: true, error: null,
+        data: sameItem ? previous.data : null,
+        fetchedAt: sameItem ? previous.fetchedAt : null,
+      },
+    })
+    const requestedKey = item.key
+    const body = await fetchOverviewDetail({ repo: item.repo, number: item.number, type: item.type })
+    if (disposed) return body
+    if (store.getSnapshot().detail.key !== requestedKey) return body
+    store.set({
+      detail: {
+        key: requestedKey, item, loading: false,
         error: body?.ok === true ? null : (body?.error ?? 'gh-unavailable'),
         data: body?.ok === true ? body : null,
+        fetchedAt: body?.ok === true ? Date.now() : null,
       },
     })
     return body
@@ -322,12 +339,12 @@ export function createGithubOverviewRuntime({ ctx, translate, getEnabled, getSho
   }
 
   function closeDetail() {
-    store.set({ detail: { key: null, item: null, loading: false, error: null, data: null } })
+    store.set({ detail: { key: null, item: null, loading: false, error: null, data: null, fetchedAt: null } })
   }
 
   async function ensureDetail(item) {
     const current = store.getSnapshot().detail
-    if (current.key === item.key && current.data?.ok === true) return current.data
+    if (current.key === item.key && isFreshDetail(current)) return current.data
     const loaded = await loadDetail(item)
     return loaded?.ok === true ? loaded : null
   }
@@ -456,12 +473,24 @@ export function createGithubOverviewRuntime({ ctx, translate, getEnabled, getSho
     }, 0)
   }
 
+  function unreadCountOf(snapshot) {
+    const items = snapshot.data?.items ?? []
+    const ignoredKeys = snapshot.ignoredKeys
+    const readKeys = snapshot.readKeys
+    const lastSeenAt = snapshot.lastSeenAt
+    let count = 0
+    for (const item of items) {
+      if (ignoredKeys?.has(item.key)) continue
+      if (isUnreadItem(item, { readKeys, lastSeenAt })) count += 1
+    }
+    return count
+  }
+
   const SidebarIcon = (props) => {
     const snapshot = useStore(store)
-    const visible = (snapshot.data?.items ?? []).filter(item => !snapshot.ignoredKeys.has(item.key))
-    const count = computeUnreadCount(visible, {
-      readKeys: snapshot.readKeys, lastSeenAt: snapshot.lastSeenAt,
-    })
+    const count = React.useMemo(() => unreadCountOf(snapshot), [
+      snapshot.data, snapshot.ignoredKeys, snapshot.readKeys, snapshot.lastSeenAt,
+    ])
     return h('span', { className: 'dsu-gh-nav-icon' }, [
       h(GitHubMark, { key: 'mark', size: props?.size ?? 16 }),
       count > 0 ? h('span', { key: 'dot', className: 'dsu-gh-nav-dot' }) : null,
@@ -470,12 +499,10 @@ export function createGithubOverviewRuntime({ ctx, translate, getEnabled, getSho
 
   const SidebarTrailing = (props) => {
     const snapshot = useStore(store)
-    if (props?.wide !== true) return null
-    const visible = (snapshot.data?.items ?? []).filter(item => !snapshot.ignoredKeys.has(item.key))
-    const count = computeUnreadCount(visible, {
-      readKeys: snapshot.readKeys, lastSeenAt: snapshot.lastSeenAt,
-    })
-    if (count <= 0) return null
+    const count = React.useMemo(() => unreadCountOf(snapshot), [
+      snapshot.data, snapshot.ignoredKeys, snapshot.readKeys, snapshot.lastSeenAt,
+    ])
+    if (props?.wide !== true || count <= 0) return null
     return h('span', { className: 'dsu-gh-nav-badge' }, count > 99 ? '99+' : String(count))
   }
 
@@ -552,23 +579,41 @@ export function createGithubOverviewRuntime({ ctx, translate, getEnabled, getSho
     React.useEffect(() => {
       void refresh(false)
     }, [])
-    const items = snapshot.data?.items ?? []
-    const ignoredKeys = snapshot.ignoredKeys ?? new Set()
-    const nonIgnoredItems = items.filter(item => !ignoredKeys.has(item.key))
-    const activeCategory = snapshot.category ?? 'all'
-    const visibleItems = activeCategory === 'ignored'
-      ? items.filter(item => ignoredKeys.has(item.key))
-      : (activeCategory === 'all'
-          ? nonIgnoredItems
-          : nonIgnoredItems.filter(item => Array.isArray(item.reasons) && item.reasons.includes(activeCategory)))
-    const groups = groupByRepo(visibleItems)
-    const categoryCount = (category) => {
-      if (category === 'ignored') return items.length - nonIgnoredItems.length
-      const source = category === 'all' ? nonIgnoredItems : nonIgnoredItems.filter(item => Array.isArray(item.reasons) && item.reasons.includes(category))
-      return source.length
-    }
+    const derived = React.useMemo(() => {
+      const items = snapshot.data?.items ?? []
+      const ignoredKeys = snapshot.ignoredKeys ?? new Set()
+      const nonIgnoredItems = []
+      const categoryCounts = Object.create(null)
+      let ignoredCount = 0
+      for (const item of items) {
+        if (ignoredKeys.has(item.key)) {
+          ignoredCount += 1
+          continue
+        }
+        nonIgnoredItems.push(item)
+        categoryCounts.all = (categoryCounts.all ?? 0) + 1
+        for (const reason of Array.isArray(item.reasons) ? item.reasons : []) {
+          categoryCounts[reason] = (categoryCounts[reason] ?? 0) + 1
+        }
+      }
+      categoryCounts.ignored = ignoredCount
+      const activeCategory = snapshot.category ?? 'all'
+      const visibleItems = activeCategory === 'ignored'
+        ? items.filter(item => ignoredKeys.has(item.key))
+        : (activeCategory === 'all'
+            ? nonIgnoredItems
+            : nonIgnoredItems.filter(item => Array.isArray(item.reasons) && item.reasons.includes(activeCategory)))
+      return {
+        items, ignoredKeys, nonIgnoredItems, activeCategory, visibleItems,
+        groups: groupByRepo(visibleItems),
+        categoryCounts,
+        unread: computeUnreadCount(nonIgnoredItems, {
+          readKeys: snapshot.readKeys, lastSeenAt: snapshot.lastSeenAt,
+        }),
+      }
+    }, [snapshot.data, snapshot.ignoredKeys, snapshot.category, snapshot.readKeys, snapshot.lastSeenAt])
+    const { items, ignoredKeys, nonIgnoredItems, activeCategory, visibleItems, groups, categoryCounts, unread } = derived
     const lang = currentLang()
-    const unread = computeUnreadCount(nonIgnoredItems, { readKeys: snapshot.readKeys, lastSeenAt: snapshot.lastSeenAt })
     const fetchedAt = snapshot.data?.fetchedAt
     const login = snapshot.data?.login
     const subtitleParts = [t('githubOverviewSubtitle')]
@@ -577,11 +622,12 @@ export function createGithubOverviewRuntime({ ctx, translate, getEnabled, getSho
       ? format(t('githubOverviewLastUpdated'), { time: formatRelativeTime(fetchedAt, Date.now(), lang) })
       : t('githubOverviewNever'))
     const detailOpen = snapshot.detail.key !== null
+    const detailOnly = surface === 'right' && detailOpen
     return h('div', {
       className: `dsu-gh-root${surface === 'right' ? ' dsu-gh-root--side' : ''}`,
       style: { height: '100%', maxHeight: '100%', minHeight: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column' },
     }, [
-      h('div', { key: 'header', className: 'dsu-gh-header' }, [
+      detailOnly ? null : h('div', { key: 'header', className: 'dsu-gh-header' }, [
         h('div', { key: 'brand', className: 'dsu-gh-brand' }, h(GitHubMark)),
         h('div', { key: 'titles', className: 'dsu-gh-heading' }, [
           h('h2', { key: 'title', className: 'dsu-gh-title' }, t('githubOverviewTitle')),
@@ -607,16 +653,16 @@ export function createGithubOverviewRuntime({ ctx, translate, getEnabled, getSho
             : null,
         ]),
       ]),
-      h('div', { key: 'categories', className: 'dsu-gh-categories' }, [...CATEGORY_ORDER, 'ignored'].map(category => h('button', {
+      detailOnly ? null : h('div', { key: 'categories', className: 'dsu-gh-categories' }, [...CATEGORY_ORDER, 'ignored'].map(category => h('button', {
         key: category, type: 'button',
         className: `dsu-gh-chip${activeCategory === category ? ' is-active' : ''}`,
         onClick: () => store.set({ category }),
-      }, `${categoryLabel(t, category)} ${categoryCount(category)}`))),
-      snapshot.error !== null
-        ? h('div', { key: 'banner', className: 'dsu-gh-banner' }, snapshot.data?.stale === true
+      }, `${categoryLabel(t, category)} ${categoryCounts[category] ?? 0}`))),
+      detailOnly || snapshot.error === null
+        ? null
+        : h('div', { key: 'banner', className: 'dsu-gh-banner' }, snapshot.data?.stale === true
           ? `${t('githubOverviewStale')} · ${t(errorMessageKey(snapshot.error))}`
-          : t(errorMessageKey(snapshot.error)))
-        : null,
+          : t(errorMessageKey(snapshot.error))),
       h('div', { key: 'body', className: 'dsu-gh-body', style: { flex: 1, minHeight: 0, overflow: 'hidden' } }, [
         h('div', { key: 'list', className: `dsu-gh-list${surface === 'right' && detailOpen ? ' is-hidden' : ''}` },
           visibleItems.length === 0
@@ -771,6 +817,7 @@ export function createGithubOverviewRuntime({ ctx, translate, getEnabled, getSho
       stop()
       return
     }
+    ensureStyles()
     if (!active) {
       active = true
       if (lastSeenAt === null) {

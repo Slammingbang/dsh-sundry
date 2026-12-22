@@ -79,6 +79,41 @@ export function packageMetadataUrl(registry, name) {
   return `${base}/${String(name).replace('/', '%2f')}`
 }
 
+/** Tiny dist-tags endpoint; avoids downloading the full version history. */
+export function packageDistTagsUrl(registry, name) {
+  const base = String(registry).replace(/\/+$/, '')
+  return `${base}/-/package/${String(name).replace('/', '%2f')}/dist-tags`
+}
+
+async function fetchRegistryJson(fetchImpl, url, accept, timeoutMs) {
+  let response
+  try {
+    response = await fetchWithTimeout(fetchImpl, url, {
+      headers: { accept, 'user-agent': 'dsh-sundry' },
+    }, timeoutMs)
+  } catch (error) {
+    return {
+      ok: false,
+      status: 0,
+      error: error?.name === 'AbortError' ? 'timeout' : String(error?.message ?? error),
+      network: true,
+    }
+  }
+  if (!response.ok) {
+    return {
+      ok: false,
+      status: response.status,
+      error: `HTTP ${response.status}`,
+      network: response.status >= 500 || response.status === 429,
+    }
+  }
+  try {
+    return { ok: true, status: response.status, data: await response.json(), network: false }
+  } catch (error) {
+    return { ok: false, status: response.status, error: 'invalid registry response', network: true }
+  }
+}
+
 /** Parse a commit-pinned Git spec of the form `github:owner/repo#<sha>&path:dir` or the HTTPS equivalent. */
 export function parsePinnedGithubSpec(spec) {
   if (typeof spec !== 'string') return null
@@ -162,26 +197,33 @@ export async function checkRegistryPackage({ manager, registries, name, installe
   let lastError = ''
   let network = false
   for (const registry of list) {
-    let response
-    try {
-      response = await fetchWithTimeout(fetchImpl, packageMetadataUrl(registry, name), { headers: { accept: 'application/json', 'user-agent': 'dsh-sundry' } }, timeoutMs)
-    } catch (error) {
-      lastError = error?.name === 'AbortError' ? 'timeout' : String(error?.message ?? error)
-      network = true
-      continue
+    const tagsResult = await fetchRegistryJson(fetchImpl, packageDistTagsUrl(registry, name), 'application/json', timeoutMs)
+    let tags = tagsResult.ok && tagsResult.data !== null && typeof tagsResult.data === 'object' && !Array.isArray(tagsResult.data)
+      ? tagsResult.data
+      : null
+    if (tags === null || typeof tags.latest !== 'string') {
+      if (tagsResult.network === true) {
+        lastError = tagsResult.error ?? 'registry unreachable'
+        network = true
+        continue
+      }
+      const metadataResult = await fetchRegistryJson(
+        fetchImpl,
+        packageMetadataUrl(registry, name),
+        'application/vnd.npm.install-v1+json, application/json;q=0.8',
+        timeoutMs,
+      )
+      if (!metadataResult.ok) {
+        lastError = metadataResult.status === 404 ? 'not-found' : (metadataResult.error ?? 'registry unreachable')
+        network = metadataResult.network === true
+        continue
+      }
+      tags = metadataResult.data?.['dist-tags'] ?? null
     }
-    if (response.status === 404) { lastError = 'not-found'; continue }
-    if (!response.ok) {
-      lastError = `HTTP ${response.status}`
-      network = response.status >= 500 || response.status === 429
-      continue
-    }
-    let doc
-    try { doc = await response.json() } catch (error) { lastError = 'invalid registry response'; network = true; continue }
-    const latest = doc?.['dist-tags']?.latest
+    const latest = tags?.latest
     if (typeof latest !== 'string' || parseSemver(latest) === null) { lastError = 'no latest tag'; continue }
     const updateAvailable = compareSemver(latest, installed) > 0
-    const prerelease = updateAvailable ? null : newestPrereleaseTag(doc?.['dist-tags'], installed)
+    const prerelease = updateAvailable ? null : newestPrereleaseTag(tags, installed)
     return {
       answered: true,
       latestVersion: latest,

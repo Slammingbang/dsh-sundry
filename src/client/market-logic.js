@@ -9,6 +9,17 @@
 export const MARKET_API_BASE = '/dsh-market/api/v1'
 export const HOST_MARKET_ROUTE = '/api/dsh-sundry/market-updates'
 
+const CHECK_CACHE_TTL_MS = 5 * 60 * 1000
+let checkCache = null
+let checkCacheAt = 0
+let checkInflight = null
+
+/** Drop the cached update check after an update changed installed versions. */
+export function invalidateMarketCheckCache() {
+  checkCache = null
+  checkCacheAt = 0
+}
+
 /** Resolve an API path against the page base (supports mount prefixes). */
 export function resolveApiPath(path, baseUri) {
   const relative = String(path).replace(/^\/+/, '')
@@ -325,37 +336,49 @@ export async function updateTarget(caps, target, onProgress) {
  * when the Host route says both are unreachable (or the Host route is unavailable).
  * @returns {{ source: 'direct'|'market', caps: object|null, total: number, targets: object[], managed: object[], failures: object[], fallbackReason?: string }}
  */
-export async function loadMarketCompat() {
-  const direct = await loadHostCheck()
-  if (direct.useDirect) {
-    return { source: 'direct', caps: null, total: direct.total, items: direct.items, failures: direct.failures }
+export async function loadMarketCompat({ force = false } = {}) {
+  if (!force && checkCache !== null && Date.now() - checkCacheAt < CHECK_CACHE_TTL_MS) {
+    return checkCache
   }
-  const loaded = await loadMarket()
-  const groups = classifyUpdates(loaded.summary.packages, loaded.caps)
-  const items = [
-    ...groups.targets.map((pkg) => ({
-      ...pkg,
-      version: pkg.installedVersion,
-      updateAvailable: true,
-      status: 'update-available',
-      updateType: 'registry',
-      gate: 'market',
-      state: 'pending',
-      managedKind: null,
-    })),
-    ...groups.managed.map((pkg) => ({
-      ...pkg,
-      version: pkg.installedVersion,
-      updateAvailable: true,
-      status: 'managed',
-      gate: null,
-      state: 'idle',
-    })),
-  ]
-  return {
-    source: 'market', caps: loaded.caps,
-    total: typeof loaded.summary.checked === 'number' ? loaded.summary.checked : 0,
-    items, failures: [],
-    fallbackReason: direct.reason,
-  }
+  if (checkInflight !== null) return checkInflight
+  checkInflight = (async () => {
+    const direct = await loadHostCheck()
+    let result
+    if (direct.useDirect) {
+      result = { source: 'direct', caps: null, total: direct.total, items: direct.items, failures: direct.failures }
+    } else {
+      const loaded = await loadMarket()
+      const groups = classifyUpdates(loaded.summary.packages, loaded.caps)
+      const items = [
+        ...groups.targets.map((pkg) => ({
+          ...pkg,
+          version: pkg.installedVersion,
+          updateAvailable: true,
+          status: 'update-available',
+          updateType: 'registry',
+          gate: 'market',
+          state: 'pending',
+          managedKind: null,
+        })),
+        ...groups.managed.map((pkg) => ({
+          ...pkg,
+          version: pkg.installedVersion,
+          updateAvailable: true,
+          status: 'managed',
+          gate: null,
+          state: 'idle',
+        })),
+      ]
+      result = {
+        source: 'market', caps: loaded.caps,
+        total: typeof loaded.summary.checked === 'number' ? loaded.summary.checked : 0,
+        items, failures: [],
+        fallbackReason: direct.reason,
+      }
+    }
+    checkCache = result
+    checkCacheAt = Date.now()
+    return result
+  })().finally(() => { checkInflight = null })
+  return checkInflight
 }

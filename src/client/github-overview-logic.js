@@ -19,13 +19,22 @@ export function primaryReasonRank(item) {
 
 /** Stable priority order: reason rank first, then newest update, then key. */
 export function sortItems(items) {
-  return [...(Array.isArray(items) ? items : [])].sort((left, right) => {
-    const rank = primaryReasonRank(left) - primaryReasonRank(right)
+  const decorated = (Array.isArray(items) ? items : []).map((item) => ({
+    item,
+    rank: primaryReasonRank(item),
+    time: Date.parse(item?.updatedAt ?? ''),
+    key: String(item?.key ?? ''),
+  }))
+  decorated.sort((left, right) => {
+    const rank = left.rank - right.rank
     if (rank !== 0) return rank
-    const updated = Date.parse(right?.updatedAt ?? '') - Date.parse(left?.updatedAt ?? '')
-    if (Number.isFinite(updated) && updated !== 0) return updated
-    return String(left?.key ?? '').localeCompare(String(right?.key ?? ''))
+    if (Number.isFinite(left.time) && Number.isFinite(right.time)) {
+      const updated = right.time - left.time
+      if (updated !== 0) return updated
+    }
+    return left.key.localeCompare(right.key)
   })
+  return decorated.map((entry) => entry.item)
 }
 
 /**

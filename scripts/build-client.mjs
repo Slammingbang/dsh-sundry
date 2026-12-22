@@ -18,6 +18,8 @@ const result = await build({
   platform: 'browser',
   target: 'es2020',
   external: ['react'],
+  minify: true,
+  legalComments: 'none',
   logLevel: 'warning',
 })
 

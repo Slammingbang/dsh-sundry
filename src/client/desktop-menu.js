@@ -82,6 +82,7 @@
       let pollTimer = null
       let pollStartedAt = 0
       let stopped = false
+      let mountQueued = false
 
       const ensureStyles = () => {
         if (typeof document === 'undefined') return
@@ -508,29 +509,50 @@
         barListener = { bar, fn: onBarKeyDown }
       }
 
+      const scheduleMount = () => {
+        if (stopped || !enabled || mountQueued) return
+        mountQueued = true
+        queueMicrotask(() => {
+          mountQueued = false
+          if (!stopped && enabled) mountMenu()
+        })
+      }
+      const startObserver = () => {
+        if (hostObserver !== null || typeof document === 'undefined') return
+        hostObserver = new MutationObserver(scheduleMount)
+        hostObserver.observe(document.body, { childList: true })
+      }
+      const stopObserver = () => {
+        if (hostObserver === null) return
+        hostObserver.disconnect()
+        hostObserver = null
+      }
+
       const apply = () => {
         const next = getEnabled()
         enabled = next
         if (!next) {
+          stopObserver()
           unmountMenu()
           closeToast()
           return
         }
+        startObserver()
         mountMenu()
       }
 
-      ensureStyles()
-      mountMenu()
-      hostObserver = new MutationObserver(() => { mountMenu() })
+      if (enabled) {
+        startObserver()
+        mountMenu()
+      }
       if (typeof document !== 'undefined') {
-        hostObserver.observe(document.body, { childList: true })
         const onFullscreen = () => { if (document.documentElement.hasAttribute('data-fullscreen')) closeMenu() }
         const fullscreenObserver = new MutationObserver(onFullscreen)
         fullscreenObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-fullscreen'] })
         cleanup.push(() => fullscreenObserver.disconnect())
       }
       cleanup.push(subscribe(apply))
-      cleanup.push(() => hostObserver?.disconnect())
+      cleanup.push(stopObserver)
       cleanup.push(() => closeMenu())
       cleanup.push(() => closeToast())
       cleanup.push(() => {
@@ -552,5 +574,3 @@
         },
       }
     }
-
-    /** Parse a `dsh-resource://file/…` address into its scope and decoded path. */

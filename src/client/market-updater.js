@@ -5,7 +5,7 @@
 // npm and GitHub are unreachable. Every installed plugin is listed with its
 // icon, title, description, current version and (when available) new version.
 import React from 'react'
-import { failureHintKey, format, loadMarketCompat, updateTarget } from './market-logic.js'
+import { failureHintKey, format, invalidateMarketCheckCache, loadMarketCompat, updateTarget } from './market-logic.js'
 
 const h = React.createElement
 
@@ -146,13 +146,13 @@ export function MarketUpdater({ t }) {
     setItems((prev) => prev.map((item) => (item.name === name ? { ...item, ...patch } : item)))
   }
 
-  const check = async () => {
+  const check = async (force = false) => {
     if (runningRef.current) return
     setLoading(true)
     setError(null)
     setNotice(null)
     try {
-      const loaded = await loadMarketCompat()
+      const loaded = await loadMarketCompat({ force })
       if (!aliveRef.current) return
       setCaps(loaded.caps)
       setData({ total: loaded.total, source: loaded.source })
@@ -220,6 +220,7 @@ export function MarketUpdater({ t }) {
         updateItem(name, { state: 'failed', errorCode: result.code ?? 'UPDATE_FAILED', errorMessage: result.message ?? '' })
       }
     }
+    if (ok > 0) invalidateMarketCheckCache()
     if (ok > 0 && !restartNeeded && !refreshNeeded) refreshNeeded = true
     runningRef.current = false
     if (!aliveRef.current) return
@@ -258,7 +259,7 @@ export function MarketUpdater({ t }) {
     h('button', {
       key: 'check', type: 'button', style: C.ghost,
       disabled: loading || running,
-      onClick: () => { void check() },
+      onClick: () => { void check(true) },
     }, loading ? t('marketChecking') : t('marketCheck')),
   ]))
   children.push(h('p', { key: 'hint', style: C.hint }, t('marketHint')))

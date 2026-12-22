@@ -11,9 +11,11 @@ import { execFile } from 'node:child_process'
 export const GITHUB_OVERVIEW_ROUTE = '/api/dsh-sundry/github-overview'
 
 const REPO_PATTERN = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/
-const LIST_CACHE_TTL_MS = 60 * 1000
+const LIST_CACHE_TTL_MS = 4 * 60 * 1000
 const GH_TIMEOUT_MS = 15 * 1000
 const MAX_BUFFER = 8 * 1024 * 1024
+const MAX_DETAIL_BODY_CHARS = 64 * 1024
+const MAX_COMMENT_CHARS = 8 * 1024
 const REASON_PRIORITY = ['review_requested', 'assigned', 'authored', 'replied', 'mention', 'involved', 'new_issue']
 
 /** Repo shape plus no `.`/`..` path segments; the regex alone would accept `../x`. */
@@ -77,6 +79,52 @@ function searchArgs(query, perPage = 50) {
   return ['api', '--method', 'GET', '/search/issues', '-f', `q=${query}`, '-f', `per_page=${perPage}`]
 }
 
+const GRAPHQL_SEARCH_FIELDS = `
+  __typename
+  number
+  title
+  url
+  state
+  createdAt
+  updatedAt
+  author { login }
+  repository { nameWithOwner }
+  labels(first: 50) { nodes { name } }
+`
+
+function graphqlEscape(value) {
+  return String(value ?? '').replace(/\\/g, '\\\\').replace(/"/g, '\\"')
+}
+
+function overviewSearchBlock(alias, query, first) {
+  const fields = GRAPHQL_SEARCH_FIELDS
+  return `${alias}: search(query: "${graphqlEscape(query)}", type: ISSUE, first: ${first}) {
+    nodes {
+      ... on Issue { ${fields} }
+      ... on PullRequest { ${fields} }
+    }
+  }`
+}
+
+/** One GraphQL request replaces the five /search/issues calls. */
+export function buildOverviewQuery(login) {
+  return `query {
+    ${overviewSearchBlock('reviewRequested', 'is:pr is:open review-requested:@me sort:updated-desc', 50)}
+    ${overviewSearchBlock('assigned', 'is:issue is:open assignee:@me sort:updated-desc', 50)}
+    ${overviewSearchBlock('authored', 'is:open author:@me sort:updated-desc', 100)}
+    ${overviewSearchBlock('involved', 'is:open involves:@me sort:updated-desc', 100)}
+    ${overviewSearchBlock('newIssue', `is:issue is:open user:${login} sort:created-desc`, 50)}
+  }`
+}
+
+const GRAPHQL_REASON_FIELDS = [
+  ['reviewRequested', 'review_requested'],
+  ['assigned', 'assigned'],
+  ['authored', 'authored'],
+  ['involved', 'involved'],
+  ['newIssue', 'new_issue'],
+]
+
 function repoFromApiUrl(url) {
   const match = /\/(?:repos)\/([^/]+)\/([^/]+)$/.exec(String(url ?? ''))
   return match === null ? '' : `${match[1]}/${match[2]}`
@@ -87,6 +135,12 @@ function labelsOf(labels) {
   return labels
     .map(label => (typeof label === 'string' ? label : label?.name))
     .filter(label => typeof label === 'string' && label !== '')
+}
+
+function truncateText(value, max) {
+  const text = String(value ?? '')
+  if (text.length <= max) return text
+  return `${text.slice(0, max)}\n\n… [truncated ${text.length - max} chars]`
 }
 
 /** Normalize one `/search/issues` row. */
@@ -108,6 +162,30 @@ export function mapSearchItem(raw, reason) {
     labels: labelsOf(raw.labels),
     createdAt: String(raw.created_at ?? ''),
     updatedAt: String(raw.updated_at ?? ''),
+    reasons: [reason],
+    unread: false,
+  }
+}
+
+/** Normalize one GraphQL search node. */
+export function mapGraphqlItem(raw, reason) {
+  if (raw === null || typeof raw !== 'object') return null
+  const repo = String(raw.repository?.nameWithOwner ?? '')
+  const number = Number(raw.number)
+  if (repo === '' || !Number.isInteger(number) || number <= 0) return null
+  const type = raw.__typename === 'PullRequest' ? 'pr' : 'issue'
+  return {
+    key: `${repo}#${number}`,
+    type,
+    repo,
+    number,
+    title: String(raw.title ?? ''),
+    url: String(raw.url ?? `https://github.com/${repo}/${type === 'pr' ? 'pull' : 'issues'}/${number}`),
+    state: String(raw.state ?? 'open').toLowerCase(),
+    author: String(raw.author?.login ?? ''),
+    labels: labelsOf(raw.labels?.nodes),
+    createdAt: String(raw.createdAt ?? ''),
+    updatedAt: String(raw.updatedAt ?? ''),
     reasons: [reason],
     unread: false,
   }
@@ -184,25 +262,69 @@ export function mergeOverviewItems(items) {
   return [...merged.values()]
 }
 
-/**
- * Collect list rows from search + notifications.
- * A single failed query does not fail the whole refresh.
- * @returns {{ ok: boolean, login?: string|null, items?: object[], unreadCount?: number, error?: string }}
- */
-export async function collectOverview({ execFileImpl, timeoutMs } = {}) {
+async function resolveOverviewLogin({ execFileImpl, timeoutMs, login: cachedLogin }) {
   const options = { execFileImpl, timeoutMs }
+  if (typeof cachedLogin === 'string' && cachedLogin !== '') return { ok: true, login: cachedLogin, options }
   const loginResult = await execGh(['api', 'user', '--jq', '.login'], options)
   if (!loginResult.ok) return { ok: false, error: loginResult.error }
   const login = loginResult.stdout.trim()
   if (login === '') return { ok: false, error: 'gh-auth' }
+  return { ok: true, login, options }
+}
 
+function appendNotifications(items, notificationResult) {
+  if (notificationResult.ok && Array.isArray(notificationResult.data)) {
+    for (const thread of notificationResult.data) {
+      const item = mapNotificationThread(thread)
+      if (item !== null) items.push(item)
+    }
+  }
+}
+
+/** One GraphQL request; returns null when GraphQL is unavailable so the caller can fall back to REST. */
+export async function collectOverviewGraphql({ execFileImpl, timeoutMs, login: cachedLogin = null } = {}) {
+  const auth = await resolveOverviewLogin({ execFileImpl, timeoutMs, login: cachedLogin })
+  if (!auth.ok) return { ok: false, error: auth.error }
+  const { options, login } = auth
+  const [searchResult, notificationResult] = await Promise.all([
+    ghJson(['api', 'graphql', '-f', `query=${buildOverviewQuery(login)}`], options),
+    ghJson(['api', '--method', 'GET', '/notifications', '-f', 'all=false', '-f', 'per_page=50'], options),
+  ])
+  if (!searchResult.ok || searchResult.data?.errors !== undefined) return null
+  const data = searchResult.data?.data
+  if (data === null || typeof data !== 'object') return null
+  const items = []
+  let foundConnection = false
+  for (const [field, reason] of GRAPHQL_REASON_FIELDS) {
+    const connection = data[field]
+    if (connection === undefined) continue
+    foundConnection = true
+    for (const raw of Array.isArray(connection?.nodes) ? connection.nodes : []) {
+      const item = mapGraphqlItem(raw, reason)
+      if (item !== null) items.push(item)
+    }
+  }
+  if (!foundConnection) return null
+  appendNotifications(items, notificationResult)
+  const merged = mergeOverviewItems(items)
+  return {
+    ok: true,
+    login,
+    items: merged,
+    unreadCount: merged.filter(item => item.unread === true).length,
+  }
+}
+
+/** REST fallback: five search queries plus notifications. */
+export async function collectOverviewRest({ execFileImpl, timeoutMs, login: cachedLogin = null } = {}) {
+  const auth = await resolveOverviewLogin({ execFileImpl, timeoutMs, login: cachedLogin })
+  if (!auth.ok) return { ok: false, error: auth.error }
+  const { options, login } = auth
   const queries = [
     ['review_requested', searchArgs('is:pr is:open review-requested:@me sort:updated-desc')],
     ['assigned', searchArgs('is:issue is:open assignee:@me sort:updated-desc')],
-    ['authored', searchArgs('is:issue is:open author:@me sort:updated-desc')],
-    ['authored', searchArgs('is:pr is:open author:@me sort:updated-desc')],
-    ['involved', searchArgs('is:issue is:open involves:@me sort:updated-desc')],
-    ['involved', searchArgs('is:pr is:open involves:@me sort:updated-desc')],
+    ['authored', searchArgs('is:open author:@me sort:updated-desc', 100)],
+    ['involved', searchArgs('is:open involves:@me sort:updated-desc', 100)],
     ['new_issue', searchArgs(`is:issue is:open user:${login} sort:created-desc`)],
   ]
 
@@ -224,10 +346,7 @@ export async function collectOverview({ execFileImpl, timeoutMs } = {}) {
     else failures.push(outcome.reason?.code ?? 'gh-unavailable')
   }
   if (notificationResult.ok && Array.isArray(notificationResult.data)) {
-    for (const thread of notificationResult.data) {
-      const item = mapNotificationThread(thread)
-      if (item !== null) items.push(item)
-    }
+    appendNotifications(items, notificationResult)
   } else if (!notificationResult.ok) {
     failures.push(notificationResult.error)
   }
@@ -245,26 +364,40 @@ export async function collectOverview({ execFileImpl, timeoutMs } = {}) {
   }
 }
 
+/**
+ * Collect list rows from search + notifications.
+ * Prefers one GraphQL request and falls back to REST search queries.
+ * @returns {{ ok: boolean, login?: string|null, items?: object[], unreadCount?: number, error?: string }}
+ */
+export async function collectOverview(options = {}) {
+  const graphql = await collectOverviewGraphql(options)
+  if (graphql !== null) return graphql
+  return collectOverviewRest(options)
+}
+
 /** Load one issue/PR detail, its body and its latest comments. */
 export async function collectDetail({ repo, number, type, execFileImpl, timeoutMs } = {}) {
   if (!isValidRepo(repo) || !Number.isInteger(number) || number <= 0) {
     return { ok: false, error: 'bad-request' }
   }
   const options = { execFileImpl, timeoutMs }
-  const issueResult = await ghJson(['api', `repos/${repo}/issues/${number}`], options)
+  const [issueResult, commentsResult, initialPullResult] = await Promise.all([
+    ghJson(['api', `repos/${repo}/issues/${number}`], options),
+    ghJson(['api', `repos/${repo}/issues/${number}/comments?per_page=20`], options),
+    type === 'pr' ? ghJson(['api', `repos/${repo}/pulls/${number}`], options) : Promise.resolve(null),
+  ])
   if (!issueResult.ok) return { ok: false, error: issueResult.error }
   const issue = issueResult.data ?? {}
   const isPr = type === 'pr' || issue.pull_request !== undefined
-  let pull = null
-  if (isPr) {
+  let pull = initialPullResult?.ok === true ? initialPullResult.data : null
+  if (isPr && pull === null && type !== 'pr') {
     const pullResult = await ghJson(['api', `repos/${repo}/pulls/${number}`], options)
     if (pullResult.ok) pull = pullResult.data
   }
-  const commentsResult = await ghJson(['api', `repos/${repo}/issues/${number}/comments?per_page=20`], options)
   const comments = commentsResult.ok && Array.isArray(commentsResult.data)
     ? commentsResult.data.map(comment => ({
       author: String(comment?.user?.login ?? ''),
-      body: String(comment?.body ?? ''),
+      body: truncateText(comment?.body, MAX_COMMENT_CHARS),
       createdAt: String(comment?.created_at ?? ''),
     }))
     : []
@@ -286,7 +419,7 @@ export async function collectDetail({ repo, number, type, execFileImpl, timeoutM
       reasons: [],
       unread: false,
     },
-    body: String(issue.body ?? ''),
+    body: truncateText(issue.body, MAX_DETAIL_BODY_CHARS),
     comments,
     error: null,
   }
@@ -295,12 +428,14 @@ export async function collectDetail({ repo, number, type, execFileImpl, timeoutM
 /** Report whether `gh` exists, who is logged in, and the granted scopes. */
 export async function collectStatus({ execFileImpl, timeoutMs, lastFetchAt = null } = {}) {
   const options = { execFileImpl, timeoutMs }
-  const version = await execGh(['--version'], options)
+  const [version, loginResult, authStatus] = await Promise.all([
+    execGh(['--version'], options),
+    execGh(['api', 'user', '--jq', '.login'], options),
+    execGh(['auth', 'status'], options),
+  ])
   if (!version.ok) {
     return { ok: false, gh: false, login: null, scopes: [], lastFetchAt, error: version.error }
   }
-  const loginResult = await execGh(['api', 'user', '--jq', '.login'], options)
-  const authStatus = await execGh(['auth', 'status'], options)
   const scopes = []
   const scopeText = `${authStatus.stdout}\n${authStatus.stderr}`
   const scopeLine = /Token scopes:\s*(.+)/.exec(scopeText)
@@ -333,13 +468,24 @@ function sendJson(response, status, payload) {
  */
 export function createGithubOverviewHandler({ execFileImpl = execFile, timeoutMs = GH_TIMEOUT_MS } = {}) {
   const cache = { at: 0, data: null }
+  const loginCache = { value: null, at: 0 }
   let inflight = null
 
   async function list(force) {
     if (!force && cache.data !== null && Date.now() - cache.at < LIST_CACHE_TTL_MS) return cache.data
     if (inflight !== null) return inflight
     inflight = (async () => {
-      const result = await collectOverview({ execFileImpl, timeoutMs })
+      const cachedLogin = loginCache.value !== null && Date.now() - loginCache.at < 30 * 60 * 1000
+        ? loginCache.value
+        : null
+      const result = await collectOverview({ execFileImpl, timeoutMs, login: cachedLogin })
+      if (result.ok && typeof result.login === 'string' && result.login !== '') {
+        loginCache.value = result.login
+        loginCache.at = Date.now()
+      } else if (!result.ok) {
+        loginCache.value = null
+        loginCache.at = 0
+      }
       if (result.ok) {
         const data = { ...result, fetchedAt: new Date().toISOString(), stale: false, error: null }
         cache.at = Date.now()

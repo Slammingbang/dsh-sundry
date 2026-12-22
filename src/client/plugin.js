@@ -463,8 +463,63 @@ const settingsStates = {
 }
 const SundrySection = createSettings({ features, states: settingsStates, version: VERSION })
 
+const FEATURE_DEPENDENCIES = {
+  'terminal-keepalive': ['sidebarRightTabs'],
+  'add-to-chat': ['contextMenus', 'conversation', 'sessions'],
+  'github-overview': ['sidebarRightTabs', 'sidebarRight', 'conversation', 'sessions', 'layout', 'uiWorkspace', 'workspaces'],
+}
+
+function releaseFeatureHandle(handle) {
+  try {
+    if (typeof handle === 'function') handle()
+    else if (handle && typeof handle.dispose === 'function') handle.dispose()
+  } catch (error) {
+    // Keep disposing the remaining handles.
+  }
+}
+
+/**
+ * Install a feature only while its optional client services exist. A missing
+ * service disables that feature instead of rejecting the whole plugin.
+ */
+function installFeature(ctx, feature, translate) {
+  const dependencies = FEATURE_DEPENDENCIES[feature.id]
+  if (dependencies === undefined || dependencies.length === 0) return feature.install(ctx, translate)
+
+  let featureDispose = null
+  let disposed = false
+  let stopInject = null
+  try {
+    stopInject = ctx.inject(dependencies, (featureCtx) => {
+      if (disposed) return
+      try {
+        if (featureDispose !== null) releaseFeatureHandle(featureDispose)
+        const installed = feature.install(featureCtx, translate)
+        if (typeof installed === 'function') {
+          featureCtx.effect(() => installed, `dsh-sundry: ${feature.id}`)
+          featureDispose = null
+        } else {
+          featureDispose = installed ?? null
+        }
+      } catch (error) {
+        console.error(`[dsh-sundry] ${feature.id} install failed:`, error)
+      }
+    })
+  } catch (error) {
+    console.error(`[dsh-sundry] ${feature.id} inject failed:`, error)
+  }
+
+  return () => {
+    disposed = true
+    releaseFeatureHandle(featureDispose)
+    featureDispose = null
+    releaseFeatureHandle(stopInject)
+    stopInject = null
+  }
+}
+
 export const plugin = {
-      inject: ['locale', 'slots', 'sidebarRightTabs', 'sidebarRight', 'contextMenus', 'conversation', 'sessions', 'layout', 'uiWorkspace', 'workspaces'],
+      inject: ['locale', 'slots'],
       apply(ctx) {
         let t = (key) => dictionaries.zh[key] ?? dictionaries.en[key] ?? key
         ctx.effect(() => ctx.locale.register(NS, dictionaries), 'dsh-sundry: locale')
@@ -483,7 +538,7 @@ export const plugin = {
 
         for (const feature of features) {
           ctx.effect(() => {
-            const dispose = feature.install(ctx, translate)
+            const dispose = installFeature(ctx, feature, translate)
             return typeof dispose === 'function' ? dispose : () => {}
           }, `dsh-sundry: ${feature.id}`)
         }

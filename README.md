@@ -63,7 +63,7 @@
 
 在「设置 → 小插件合集 → 插件更新」标签页：
 
-- **自动检查**：打开「小插件合集」设置页即自动检查更新（即使停在「功能」标签页也在后台检查，切到「插件更新」时结果已保留）。
+- **自动检查**：打开「小插件合集」设置页即自动检查更新（即使停在「功能」标签页也在后台检查，切到「插件更新」时结果已保留）；5 分钟内重复打开会复用上次检查结果，手动点「检查更新」仍强制刷新。
 - **来源优先级**：优先用 **npm / GitHub** 检查更新，并调用 DSH 自带的 `PluginManager.updateBundle` 执行更新（npm 包从配置 registry 更新，GitHub 装的可更新包按新 commit 更新）。只有 npm 与 GitHub 都无法访问（或 Host 路由不可用）时，才回退到 `dshmarket` 的公开更新 API v1 检查并更新；面板会显示当前来源或「已回退到 dshmarket」。
 - **列出所有已安装插件**：每行显示图标、名称、描述、`包名 · v当前版本`；可更新的显示 `→ v新版本`，已最新的标「已是最新」，官方/内置/本地（link/file）插件标不可自动更新原因，检查失败显示错误，已停用会标出。
 - **更新操作**：右上角「一键更新全部」与「检查更新」并排。打开页面自动检查，**检查完成前一键更新全部和单行更新都不可用**；检查完成后可「一键更新全部（N）」或单行「更新 / 重试」。更新中显示进度，结束后每行显示已更新 / 失败原因。
@@ -108,8 +108,8 @@ D:\项目\dsh工具\dsh-sundry
 - **内置终端保活**：内置终端 tab 类型注册时没有 `keepMounted`。侧边栏只保留 `keepMounted === true` 的正文；本功能在客户端启动时把该字段置为 `true`，并订阅注册表兜住注册顺序。
 - **桌面快捷操作**：不依赖官方扩展点，监听 `[data-windows-menu]` 的 open shadow root 并向其 menubar 末尾追加「工具」按钮，官方两个按钮及其原生菜单保持不变。
 - **右键添加到对话**：原生标签页用公开的 `contextMenus.register({ target: 'tab' })` 加菜单项，并通过 `ctx.conversation.input.for(binding.ctx).addReferences()` 插入引用；better-sidebar 用其公开的 `ctx.betterSidebar.registerFileAction()`，同样走 `addReferences`。
-- **GitHub 总览**：Host 半新增只读路由 `GET /api/dsh-sundry/github-overview`（`action=list|detail|status`，同源、需登录）。列表由 `gh api` 的七个 search 查询加 `/notifications` 组成，`Promise.allSettled` 汇总、按 `<owner>/<repo>#<number>` 去重；查询覆盖指派、待评审、我发出的 issue/PR、involves、仓库新 issue。详情按需拉 issue/PR 与最近评论。左侧栏入口走 `sidebar.panellist`，右侧栏 tab 走 `ctx.sidebarRightTabs.register()` + `sidebar.right.pane.tab`，页面仍注册在 `main` 键 `dsh-sundry-github`；交接走 `ctx.conversation.input.for(binding.ctx).setDraft()` 与 `ctx.uiWorkspace.startSession({ prompt })`，均不自动发送。
-- **插件更新**：Host 半新增 `GET /api/dsh-sundry/market-updates?action=check&lang=…`（只读检查）、`POST ?action=update`（启动一次更新，立即返回 operationId）、`GET ?action=operation&id=…`（轮询结果），均为同源、需登录的 Host 路由。检查时读取 `PluginManager.listBundles()` 得到已安装插件，npm 来源请求配置 registry（及其 fallback）的 `dist-tags.latest`，GitHub 来源读取最新 commit 与 `package.json`；更新调用 `PluginManager.updateBundle()`，返回 `applied`（需刷新页面）或 `restart-required`（需重启）。客户端仅在这条直连路径不可用时回退到 dshmarket API v1。
+- **GitHub 总览**：Host 半新增只读路由 `GET /api/dsh-sundry/github-overview`（`action=list|detail|status`，同源、需登录）。列表优先用一条 `gh api graphql` 查询包含五组 search（author/involves 的 issue 与 PR 各合并为一组），失败时回退到五条 `gh api` search 查询加 `/notifications`，`Promise.allSettled` 汇总、按 `<owner>/<repo>#<number>` 去重；查询覆盖指派、待评审、我发出的 issue/PR、involves、仓库新 issue。详情按需拉 issue/PR 与最近评论，三个请求并行发出；详情缓存 2 分钟，正文与评论各限制长度。左侧栏入口走 `sidebar.panellist`，右侧栏 tab 走 `ctx.sidebarRightTabs.register()` + `sidebar.right.pane.tab`，页面仍注册在 `main` 键 `dsh-sundry-github`；交接走 `ctx.conversation.input.for(binding.ctx).setDraft()` 与 `ctx.uiWorkspace.startSession({ prompt })`，均不自动发送。
+- **插件更新**：Host 半新增 `GET /api/dsh-sundry/market-updates?action=check&lang=…`（只读检查）、`POST ?action=update`（启动一次更新，立即返回 operationId）、`GET ?action=operation&id=…`（轮询结果），均为同源、需登录的 Host 路由。检查时读取 `PluginManager.listBundles()` 得到已安装插件，npm 来源优先请求 registry（及其 fallback）的精简 `/-/package/<name>/dist-tags`，不支持时回退到缩写 packument，GitHub 来源读取最新 commit 与 `package.json`；更新调用 `PluginManager.updateBundle()`，返回 `applied`（需刷新页面）或 `restart-required`（需重启）。客户端仅在这条直连路径不可用时回退到 dshmarket API v1。
 
 ## 文件结构
 

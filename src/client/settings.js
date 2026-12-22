@@ -192,13 +192,26 @@ export function createSettings({ features, states, version }) {
       const [githubLeft, setGithubLeft] = React.useState(() => states.githubLeft.enabled())
       const [githubRight, setGithubRight] = React.useState(() => states.githubRight.enabled())
       const [tab, setTab] = React.useState('features')
-      React.useEffect(() => states.keepalive.subscribe(() => setKeepalive(states.keepalive.enabled())), [])
-      React.useEffect(() => states.quickActions.subscribe(() => setQuickActions(states.quickActions.enabled())), [])
-      React.useEffect(() => states.addToChat.subscribe(() => setAddToChat(states.addToChat.enabled())), [])
-      React.useEffect(() => states.betterSidebar.subscribe(() => setBetterAdd(states.betterSidebar.enabled())), [])
-      React.useEffect(() => states.githubOverview.subscribe(() => setGithubOverview(states.githubOverview.enabled())), [])
-      React.useEffect(() => states.githubLeft.subscribe(() => setGithubLeft(states.githubLeft.enabled())), [])
-      React.useEffect(() => states.githubRight.subscribe(() => setGithubRight(states.githubRight.enabled())), [])
+      React.useEffect(() => {
+        const sync = () => {
+          setKeepalive(states.keepalive.enabled())
+          setQuickActions(states.quickActions.enabled())
+          setAddToChat(states.addToChat.enabled())
+          setBetterAdd(states.betterSidebar.enabled())
+          setGithubOverview(states.githubOverview.enabled())
+          setGithubLeft(states.githubLeft.enabled())
+          setGithubRight(states.githubRight.enabled())
+        }
+        const subscriptions = new Set([
+          states.keepalive.subscribe,
+          states.quickActions.subscribe,
+          states.addToChat.subscribe,
+          states.betterSidebar.subscribe,
+          states.githubOverview.subscribe,
+        ])
+        const unsubscribes = [...subscriptions].map((subscribe) => subscribe(sync))
+        return () => { for (const off of unsubscribes) off() }
+      }, [])
       const switchOf = (feature) => {
         if (feature.id === 'desktop-quick-actions') return [quickActions, states.quickActions.setEnabled]
         if (feature.id === 'add-to-chat') return [addToChat, states.addToChat.setEnabled]
