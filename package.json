@@ -1,9 +1,9 @@
 {
   "name": "dsh-sundry",
-  "version": "1.5.13",
+  "version": "1.6.0",
   "icon": "./icon.svg",
   "type": "module",
-  "description": "Small everyday DeepSeek Harness tweaks in one bundle. Ships an experimental terminal keepalive and desktop titlebar Reload/Restart quick actions.",
+  "description": "Small everyday DeepSeek Harness tweaks in one bundle. Ships an experimental terminal keepalive, desktop titlebar Reload/Restart quick actions, and a cross-repository GitHub overview.",
   "keywords": [
     "dsh",
     "deepseek-harness",
@@ -15,7 +15,10 @@
     "desktop",
     "titlebar",
     "restart",
-    "performance"
+    "performance",
+    "github",
+    "issues",
+    "pull-requests"
   ],
   "license": "MIT",
   "author": "Slammingbang",
@@ -38,6 +41,7 @@
     "client.js",
     "restart.js",
     "market-host.js",
+    "github-overview-host.js",
     "cordis.patch.yml",
     "locale/*.json",
     "icon.svg",
@@ -52,7 +56,7 @@
     "prepack": "node scripts/build-client.mjs"
   },
   "engines": {
-    "dsh": ">=0.2.3"
+    "dsh": ">=0.3.0-rc.4"
   },
   "dsh": {
     "bundle": {

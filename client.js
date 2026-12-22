@@ -41,7 +41,7 @@ window.__ModuleLoader__.load({
 
       // src/client/locales.js
       var NS = "dshPersonal";
-      var VERSION = "1.5.10";
+      var VERSION = "1.6.0";
       var dictionaries = {
         zh: {
           pluginName: "\u5C0F\u63D2\u4EF6\u5408\u96C6",
@@ -87,6 +87,84 @@ window.__ModuleLoader__.load({
           betterAddToChatNote: "\u4EC5\u5F53\u88C5\u4E86 dsh-better-sidebar \u624D\u6709\u7528\uFF1A\u5728\u5B83\u7684\u6587\u4EF6\u6811\u53F3\u952E\u83DC\u5355\u91CC\u52A0\u4E00\u6761\u300C\u6DFB\u52A0\u5230\u5BF9\u8BDD\uFF08@\u5F15\u7528\uFF09\u300D\uFF0C\u63D2\u5165\u771F\u6B63\u7684 @\u6587\u4EF6 \u5F15\u7528\u3002\u6CA1\u88C5\u5219\u672C\u9879\u4E0D\u663E\u793A\u6761\u76EE\u3002",
           betterAddToChatToggleOn: "\u70B9\u51FB\u5173\u95ED better-sidebar \u6DFB\u52A0\u5230\u5BF9\u8BDD",
           betterAddToChatToggleOff: "\u70B9\u51FB\u5F00\u542F better-sidebar \u6DFB\u52A0\u5230\u5BF9\u8BDD",
+          githubOverviewName: "GitHub \u603B\u89C8",
+          githubOverviewLeftShort: "\u5DE6\u4FA7\u680F\u5165\u53E3",
+          githubOverviewRightShort: "\u53F3\u4FA7\u680F\u5165\u53E3",
+          githubOverviewLeftName: "GitHub \u603B\u89C8 \xB7 \u5DE6\u4FA7\u680F",
+          githubOverviewLeftNote: "\u5728\u5DE6\u4FA7\u680F\u663E\u793A GitHub \u603B\u89C8\u5165\u53E3\u548C\u672A\u8BFB\u89D2\u6807\uFF1B\u6253\u5F00\u540E\u53EF\u67E5\u770B\u8DE8\u4ED3\u5E93\u6C47\u603B\u3002\u5DE6\u53F3\u4EFB\u4E00\u5165\u53E3\u5F00\u542F\u65F6\u624D\u5F00\u59CB\u62C9\u53D6\u6570\u636E\u3002",
+          githubOverviewLeftToggleOn: "\u70B9\u51FB\u5173\u95ED\u5DE6\u4FA7\u680F GitHub \u603B\u89C8",
+          githubOverviewLeftToggleOff: "\u70B9\u51FB\u5F00\u542F\u5DE6\u4FA7\u680F GitHub \u603B\u89C8",
+          githubOverviewRightName: "GitHub \u603B\u89C8 \xB7 \u53F3\u4FA7\u680F",
+          githubOverviewRightNote: "\u5728\u53F3\u4FA7\u680F guide \u4E2D\u663E\u793A GitHub \u603B\u89C8 tab\uFF1B\u53EF\u4ECE\u53F3\u4FA7\u680F\u6253\u5F00\u540C\u4E00\u4E2A\u8DE8\u4ED3\u5E93\u603B\u89C8\u3002",
+          githubOverviewRightToggleOn: "\u70B9\u51FB\u5173\u95ED\u53F3\u4FA7\u680F GitHub \u603B\u89C8",
+          githubOverviewRightToggleOff: "\u70B9\u51FB\u5F00\u542F\u53F3\u4FA7\u680F GitHub \u603B\u89C8",
+          githubOverviewNote: "\u8DE8\u4ED3\u5E93\u6C47\u603B\uFF1A\u6307\u6D3E\u7ED9\u6211\u7684 issue\u3001\u8BF7\u6C42\u6211\u8BC4\u5BA1\u7684 PR\u3001\u6211\u53D1\u51FA\u7684\u3001\u56DE\u590D\u6211\u7684\u3001\u63D0\u5230\u6211\u7684\u3001\u6211\u53C2\u4E0E\u7684\u548C\u4ED3\u5E93\u65B0 issue\u3002\u7236\u5F00\u5173\u9ED8\u8BA4\u5173\u95ED\uFF0C\u6253\u5F00\u540E\u5DE6\u53F3\u4E24\u4E2A\u5B50\u5F00\u5173\u9ED8\u8BA4\u90FD\u5F00\u542F\uFF0C\u4E5F\u53EF\u4EE5\u518D\u5355\u72EC\u5173\u6389\u5DE6\u4FA7\u680F\u6216\u53F3\u4FA7\u680F\u5165\u53E3\u3002\u6BCF 5 \u5206\u949F\u7531\u672C\u673A gh \u62C9\u53D6\u4E00\u6B21\uFF0C\u4E0D\u6D88\u8017\u6A21\u578B token\u3002",
+          githubOverviewToggleOn: "\u70B9\u51FB\u5173\u95ED GitHub \u603B\u89C8",
+          githubOverviewToggleOff: "\u70B9\u51FB\u5F00\u542F GitHub \u603B\u89C8",
+          githubOverviewTitle: "GitHub \u603B\u89C8",
+          githubOverviewSubtitle: "\u672C\u673A gh \xB7 \u6BCF 5 \u5206\u949F\u66F4\u65B0",
+          githubOverviewLoginLabel: "\u8D26\u53F7\uFF1A{login}",
+          githubOverviewLastUpdated: "\u6700\u540E\u66F4\u65B0\uFF1A{time}",
+          githubOverviewNever: "\u5C1A\u672A\u66F4\u65B0",
+          githubOverviewRefresh: "\u5237\u65B0",
+          githubOverviewRefreshing: "\u5237\u65B0\u4E2D\u2026",
+          githubOverviewMarkAllRead: "\u5168\u90E8\u5DF2\u8BFB",
+          githubOverviewMarkAllReadCount: "\u5168\u90E8\u5DF2\u8BFB\uFF08{n}\uFF09",
+          githubOverviewAllRead: "\u5DF2\u5168\u90E8\u6807\u4E3A\u5DF2\u8BFB",
+          githubOverviewBack: "\u8FD4\u56DE\u5BF9\u8BDD",
+          githubOverviewClose: "\u5173\u95ED",
+          githubOverviewLoading: "\u6B63\u5728\u52A0\u8F7D GitHub \u6570\u636E\u2026",
+          githubOverviewEmpty: "\u6682\u65E0\u5F85\u5904\u7406\u4E8B\u9879",
+          githubOverviewEmptyHint: "\u6307\u6D3E\u3001\u8BC4\u5BA1\u8BF7\u6C42\u3001\u63D0\u53CA\u548C\u4ED3\u5E93\u65B0 issue \u4F1A\u51FA\u73B0\u5728\u8FD9\u91CC\u3002",
+          githubOverviewUnread: "\u672A\u8BFB",
+          githubOverviewError: "GitHub \u672A\u8FDE\u63A5\uFF0C\u8BF7\u786E\u8BA4\u52A0\u901F\u5668\u5DF2\u5F00\u542F\u4E14 gh auth status \u6B63\u5E38",
+          githubOverviewRateLimit: "GitHub \u8BF7\u6C42\u8FC7\u4E8E\u9891\u7E41\uFF0C\u7A0D\u540E\u91CD\u8BD5",
+          githubOverviewTimeout: "GitHub \u8BF7\u6C42\u8D85\u65F6\uFF0C\u7A0D\u540E\u91CD\u8BD5",
+          githubOverviewHostError: "\u65E0\u6CD5\u8FDE\u63A5 DSH Host\uFF0C\u7A0D\u540E\u91CD\u8BD5",
+          githubOverviewStale: "\u5237\u65B0\u5931\u8D25\uFF0C\u6B63\u5728\u663E\u793A\u4E0A\u6B21\u7F13\u5B58",
+          githubOverviewReasonReview: "\u5F85\u8BC4\u5BA1",
+          githubOverviewReasonAssigned: "\u6307\u6D3E\u7ED9\u6211",
+          githubOverviewReasonAuthored: "\u6211\u53D1\u51FA\u7684",
+          githubOverviewReasonReplied: "\u56DE\u590D\u6211\u7684",
+          githubOverviewReasonMention: "\u63D0\u5230\u6211",
+          githubOverviewReasonInvolved: "\u6211\u53C2\u4E0E\u7684",
+          githubOverviewReasonNew: "\u65B0 issue",
+          githubOverviewCategoryAll: "\u5168\u90E8",
+          githubOverviewCategoryReview: "\u5F85\u8BC4\u5BA1",
+          githubOverviewCategoryAssigned: "\u6307\u6D3E\u7ED9\u6211",
+          githubOverviewCategoryAuthored: "\u6211\u53D1\u51FA\u7684",
+          githubOverviewCategoryReplied: "\u56DE\u590D\u6211\u7684",
+          githubOverviewCategoryMention: "\u63D0\u5230\u6211",
+          githubOverviewCategoryInvolved: "\u6211\u53C2\u4E0E\u7684",
+          githubOverviewCategoryNew: "\u65B0 issue",
+          githubOverviewCategoryIgnored: "\u5DF2\u5FFD\u7565",
+          githubOverviewCategoryEmpty: "\u8BE5\u5206\u7C7B\u6682\u65E0\u4E8B\u9879",
+          githubOverviewBackToList: "\u8FD4\u56DE\u5217\u8868",
+          githubOverviewCopyLink: "\u590D\u5236\u94FE\u63A5",
+          githubOverviewLinkCopied: "\u94FE\u63A5\u5DF2\u590D\u5236",
+          githubOverviewIgnore: "\u5FFD\u7565",
+          githubOverviewUnignore: "\u53D6\u6D88\u5FFD\u7565",
+          githubOverviewIgnored: "\u5DF2\u5FFD\u7565\uFF0C\u53EF\u5728\u300C\u5DF2\u5FFD\u7565\u300D\u5206\u7C7B\u6062\u590D",
+          githubOverviewUnignored: "\u5DF2\u53D6\u6D88\u5FFD\u7565",
+          githubOverviewType: "\u7C7B\u578B",
+          githubOverviewState: "\u72B6\u6001",
+          githubOverviewAuthor: "\u4F5C\u8005",
+          githubOverviewLabels: "\u6807\u7B7E",
+          githubOverviewUpdated: "\u66F4\u65B0\u65F6\u95F4",
+          githubOverviewBody: "\u6B63\u6587",
+          githubOverviewNoBody: "\uFF08\u65E0\u6B63\u6587\uFF09",
+          githubOverviewComments: "\u8BC4\u8BBA\uFF08{n}\uFF09",
+          githubOverviewNoComments: "\u6682\u65E0\u8BC4\u8BBA",
+          githubOverviewOpenGithub: "\u5728 GitHub \u6253\u5F00",
+          githubOverviewOpenRight: "\u53F3\u4FA7\u680F\u6253\u5F00",
+          githubOverviewHandoffCurrent: "\u4EA4\u7ED9\u5F53\u524D\u4F1A\u8BDD",
+          githubOverviewHandoffNew: "\u65B0\u5EFA\u4F1A\u8BDD",
+          githubOverviewHandoffCurrentDone: "\u5DF2\u653E\u5165\u5F53\u524D\u4F1A\u8BDD\u8F93\u5165\u6846\uFF0C\u672A\u53D1\u9001",
+          githubOverviewHandoffNewDone: "\u5DF2\u6253\u5F00\u65B0\u4F1A\u8BDD\u5E76\u9884\u586B\u6458\u8981\uFF0C\u672A\u53D1\u9001",
+          githubOverviewCopied: "\u5DF2\u590D\u5236\u5230\u526A\u8D34\u677F\uFF0C\u8BF7\u7C98\u8D34\u5230\u8F93\u5165\u6846",
+          githubOverviewCopyFailed: "\u65E0\u6CD5\u5199\u5165\u8F93\u5165\u6846\uFF0C\u4E5F\u65E0\u6CD5\u590D\u5236\u5230\u526A\u8D34\u677F",
+          githubOverviewNoWorkspace: "\u6CA1\u6709\u53EF\u7528\u5DE5\u4F5C\u533A\uFF0C\u5DF2\u590D\u5236\u5230\u526A\u8D34\u677F",
+          githubOverviewDetailLoading: "\u6B63\u5728\u52A0\u8F7D\u8BE6\u60C5\u2026",
           marketTitle: "\u63D2\u4EF6\u66F4\u65B0",
           tabUpdates: "\u63D2\u4EF6\u66F4\u65B0",
           marketHint: "\u4F18\u5148\u4ECE npm / GitHub \u68C0\u67E5\u5E76\u66F4\u65B0\u5DF2\u5B89\u88C5\u7684\u63D2\u4EF6\uFF1B\u4E24\u8005\u90FD\u4E0D\u53EF\u7528\u65F6\u624D\u56DE\u9000\u5230 dshmarket \u5E02\u573A\u63A5\u53E3\u3002",
@@ -198,6 +276,84 @@ window.__ModuleLoader__.load({
           betterAddToChatNote: 'Only useful with dsh-better-sidebar installed: adds an "Add to chat (@ reference)" row to its file tree menu that inserts a real @file reference. Without that plugin, nothing is contributed.',
           betterAddToChatToggleOn: "Click to turn off the better-sidebar add to chat",
           betterAddToChatToggleOff: "Click to turn on the better-sidebar add to chat",
+          githubOverviewName: "GitHub overview",
+          githubOverviewLeftShort: "Left sidebar entry",
+          githubOverviewRightShort: "Right sidebar entry",
+          githubOverviewLeftName: "GitHub overview \xB7 left sidebar",
+          githubOverviewLeftNote: "Shows the GitHub overview entry and unread badge in the left sidebar; either sidebar entry starts data fetching.",
+          githubOverviewLeftToggleOn: "Click to turn off the left-sidebar GitHub overview",
+          githubOverviewLeftToggleOff: "Click to turn on the left-sidebar GitHub overview",
+          githubOverviewRightName: "GitHub overview \xB7 right sidebar",
+          githubOverviewRightNote: "Shows a GitHub overview tab in the right-sidebar guide; it opens the same cross-repository overview.",
+          githubOverviewRightToggleOn: "Click to turn off the right-sidebar GitHub overview",
+          githubOverviewRightToggleOff: "Click to turn on the right-sidebar GitHub overview",
+          githubOverviewNote: "One cross-repository list of issues assigned to me, PRs awaiting my review, items I created, replies to me, mentions, items I am involved in and new issues in my repositories. The parent switch is off by default; turning it on enables both child switches, and either side can then be turned off independently. The Host pulls through the local gh CLI every 5 minutes and never opens a model turn.",
+          githubOverviewToggleOn: "Click to turn off the GitHub overview",
+          githubOverviewToggleOff: "Click to turn on the GitHub overview",
+          githubOverviewTitle: "GitHub overview",
+          githubOverviewSubtitle: "Local gh \xB7 updates every 5 minutes",
+          githubOverviewLoginLabel: "Account: {login}",
+          githubOverviewLastUpdated: "Last updated: {time}",
+          githubOverviewNever: "not fetched yet",
+          githubOverviewRefresh: "Refresh",
+          githubOverviewRefreshing: "Refreshing\u2026",
+          githubOverviewMarkAllRead: "Mark all read",
+          githubOverviewMarkAllReadCount: "Mark all read ({n})",
+          githubOverviewAllRead: "All items marked read",
+          githubOverviewBack: "Back to chat",
+          githubOverviewClose: "Close",
+          githubOverviewLoading: "Loading GitHub data\u2026",
+          githubOverviewEmpty: "Nothing waiting",
+          githubOverviewEmptyHint: "Assigned issues, review requests, mentions and new repository issues show up here.",
+          githubOverviewUnread: "Unread",
+          githubOverviewError: "GitHub is not connected; check that the accelerator is running and gh auth status is healthy",
+          githubOverviewRateLimit: "GitHub rate limit reached; try again later",
+          githubOverviewTimeout: "GitHub request timed out; try again later",
+          githubOverviewHostError: "Cannot reach the DSH Host; try again later",
+          githubOverviewStale: "Refresh failed; showing the last cached data",
+          githubOverviewReasonReview: "Review requested",
+          githubOverviewReasonAssigned: "Assigned to me",
+          githubOverviewReasonAuthored: "Created by me",
+          githubOverviewReasonReplied: "Replies to me",
+          githubOverviewReasonMention: "Mentioned me",
+          githubOverviewReasonInvolved: "I am involved",
+          githubOverviewReasonNew: "New issue",
+          githubOverviewCategoryAll: "All",
+          githubOverviewCategoryReview: "Review",
+          githubOverviewCategoryAssigned: "Assigned",
+          githubOverviewCategoryAuthored: "Created",
+          githubOverviewCategoryReplied: "Replies",
+          githubOverviewCategoryMention: "Mentions",
+          githubOverviewCategoryInvolved: "Involved",
+          githubOverviewCategoryNew: "New issues",
+          githubOverviewCategoryIgnored: "Ignored",
+          githubOverviewCategoryEmpty: "Nothing in this category",
+          githubOverviewBackToList: "Back to list",
+          githubOverviewCopyLink: "Copy link",
+          githubOverviewLinkCopied: "Link copied",
+          githubOverviewIgnore: "Ignore",
+          githubOverviewUnignore: "Unignore",
+          githubOverviewIgnored: "Ignored; restore it from the Ignored category",
+          githubOverviewUnignored: "Unignored",
+          githubOverviewType: "Type",
+          githubOverviewState: "State",
+          githubOverviewAuthor: "Author",
+          githubOverviewLabels: "Labels",
+          githubOverviewUpdated: "Updated",
+          githubOverviewBody: "Body",
+          githubOverviewNoBody: "(no body)",
+          githubOverviewComments: "Comments ({n})",
+          githubOverviewNoComments: "No comments",
+          githubOverviewOpenGithub: "Open on GitHub",
+          githubOverviewOpenRight: "Open in right sidebar",
+          githubOverviewHandoffCurrent: "Hand to current chat",
+          githubOverviewHandoffNew: "New Session",
+          githubOverviewHandoffCurrentDone: "Summary placed in the current composer; not sent",
+          githubOverviewHandoffNewDone: "New Session opened with the summary prefilled; not sent",
+          githubOverviewCopied: "Copied to the clipboard; paste it into the composer",
+          githubOverviewCopyFailed: "Could not write the composer or the clipboard",
+          githubOverviewNoWorkspace: "No Workspace available; copied to the clipboard",
+          githubOverviewDetailLoading: "Loading details\u2026",
           marketTitle: "Plugin updates",
           tabUpdates: "Updates",
           marketHint: "Checks and updates installed plugins from npm / GitHub first; falls back to the dshmarket API only when both are unreachable.",
@@ -339,7 +495,7 @@ window.__ModuleLoader__.load({
         let pollTimer = null;
         let pollStartedAt = 0;
         let stopped = false;
-        const ensureStyles = () => {
+        const ensureStyles2 = () => {
           if (typeof document === "undefined") return;
           if (document.getElementById(QUICK_STYLE_ID) !== null) return;
           const style = document.createElement("style");
@@ -466,7 +622,7 @@ window.__ModuleLoader__.load({
         };
         const setToast = (title, body, tone = "info") => {
           if (toastState === null) {
-            ensureStyles();
+            ensureStyles2();
             const card = document.createElement("div");
             card.className = QUICK_TOAST_CLASS;
             card.setAttribute("role", "status");
@@ -577,7 +733,7 @@ window.__ModuleLoader__.load({
             return;
           }
           closeMenu();
-          ensureStyles();
+          ensureStyles2();
           const popover = document.createElement("div");
           popover.id = "dsh-sundry-desktop-menu-popover";
           popover.className = "dsh-sundry-desktop-menu-popover";
@@ -718,7 +874,7 @@ window.__ModuleLoader__.load({
             if (existing.textContent !== label) existing.textContent = label;
             return;
           }
-          ensureStyles();
+          ensureStyles2();
           const button = document.createElement("button");
           button.type = "button";
           button.id = QUICK_MENU_ID;
@@ -793,7 +949,7 @@ window.__ModuleLoader__.load({
           }
           mountMenu();
         };
-        ensureStyles();
+        ensureStyles2();
         mountMenu();
         hostObserver = new MutationObserver(() => {
           mountMenu();
@@ -1052,16 +1208,1009 @@ window.__ModuleLoader__.load({
         });
       }
 
+      // src/client/github-overview.js
+      var import_react3 = __toESM(require("react"), 1);
+
+      // src/client/github-overview-api.js
+      var HOST_OVERVIEW_ROUTE = "/api/dsh-sundry/github-overview";
+      function resolveApiPath(path, baseUri) {
+        const relative = String(path).replace(/^\/+/, "");
+        if (typeof baseUri !== "string" || baseUri === "") return "/" + relative;
+        try {
+          const resolved = new URL(relative, baseUri);
+          return resolved.pathname + resolved.search + resolved.hash;
+        } catch (error) {
+          return "/" + relative;
+        }
+      }
+      function apiUrl(path) {
+        const base = typeof document !== "undefined" ? document.baseURI : void 0;
+        return resolveApiPath(path, base);
+      }
+      async function readJson(response) {
+        try {
+          return await response.json();
+        } catch (error) {
+          return null;
+        }
+      }
+      async function timedFetch(path, timeoutMs = 2e4) {
+        const controller = typeof AbortController !== "undefined" ? new AbortController() : void 0;
+        const timer = controller === void 0 ? void 0 : setTimeout(() => controller.abort(), timeoutMs);
+        try {
+          return await fetch(apiUrl(path), {
+            headers: { accept: "application/json" },
+            cache: "no-store",
+            ...controller === void 0 ? {} : { signal: controller.signal }
+          });
+        } finally {
+          if (timer !== void 0) clearTimeout(timer);
+        }
+      }
+      async function fetchOverviewList({ force = false } = {}) {
+        let response;
+        try {
+          response = await timedFetch(`${HOST_OVERVIEW_ROUTE}?action=list${force ? "&force=1" : ""}`);
+        } catch (error) {
+          return { ok: false, error: "host-unreachable" };
+        }
+        const body = await readJson(response);
+        if (body === null || typeof body !== "object") return { ok: false, error: "host-unreachable" };
+        if (!response.ok) return { ok: false, error: body.error ?? `HTTP_${response.status}` };
+        return body;
+      }
+      async function fetchOverviewDetail({ repo, number, type }) {
+        const params = new URLSearchParams({
+          action: "detail",
+          repo: String(repo ?? ""),
+          number: String(number ?? ""),
+          type: type === "pr" ? "pr" : "issue"
+        });
+        let response;
+        try {
+          response = await timedFetch(`${HOST_OVERVIEW_ROUTE}?${params.toString()}`);
+        } catch (error) {
+          return { ok: false, error: "host-unreachable" };
+        }
+        const body = await readJson(response);
+        if (body === null || typeof body !== "object") return { ok: false, error: "host-unreachable" };
+        if (!response.ok) return { ok: false, error: body.error ?? `HTTP_${response.status}` };
+        return body;
+      }
+
+      // src/client/github-overview-logic.js
+      var REASON_PRIORITY = ["review_requested", "assigned", "authored", "replied", "mention", "involved", "new_issue"];
+      var CATEGORY_ORDER = ["all", ...REASON_PRIORITY];
+      var REASON_RANK = new Map(REASON_PRIORITY.map((reason, index) => [reason, index]));
+      function primaryReasonRank(item) {
+        let best = REASON_PRIORITY.length;
+        for (const reason of Array.isArray(item?.reasons) ? item.reasons : []) {
+          const rank = REASON_RANK.get(reason);
+          if (rank !== void 0 && rank < best) best = rank;
+        }
+        return best;
+      }
+      function sortItems(items) {
+        return [...Array.isArray(items) ? items : []].sort((left, right) => {
+          const rank = primaryReasonRank(left) - primaryReasonRank(right);
+          if (rank !== 0) return rank;
+          const updated = Date.parse(right?.updatedAt ?? "") - Date.parse(left?.updatedAt ?? "");
+          if (Number.isFinite(updated) && updated !== 0) return updated;
+          return String(left?.key ?? "").localeCompare(String(right?.key ?? ""));
+        });
+      }
+      function groupByRepo(items) {
+        const groups = /* @__PURE__ */ new Map();
+        for (const item of sortItems(items)) {
+          const repo = String(item?.repo ?? "");
+          if (repo === "") continue;
+          const group = groups.get(repo);
+          if (group === void 0) groups.set(repo, { repo, items: [item] });
+          else group.items.push(item);
+        }
+        return [...groups.values()].sort((left, right) => {
+          const rank = primaryReasonRank(left.items[0]) - primaryReasonRank(right.items[0]);
+          if (rank !== 0) return rank;
+          return left.repo.localeCompare(right.repo);
+        });
+      }
+      function readSetOf(readKeys) {
+        if (readKeys instanceof Set) return readKeys;
+        return new Set(Array.isArray(readKeys) ? readKeys : []);
+      }
+      function isUnreadItem(item, { readKeys, lastSeenAt } = {}) {
+        if (item === null || typeof item !== "object" || typeof item.key !== "string") return false;
+        if (readSetOf(readKeys).has(item.key)) return false;
+        if (item.unread === true) return true;
+        if (!Array.isArray(item.reasons) || !item.reasons.includes("new_issue")) return false;
+        const created = Date.parse(item.createdAt);
+        const seen = Date.parse(lastSeenAt);
+        return Number.isFinite(created) && Number.isFinite(seen) && created > seen;
+      }
+      function computeUnreadCount(items, options = {}) {
+        return (Array.isArray(items) ? items : []).filter((item) => isUnreadItem(item, options)).length;
+      }
+      function parseReadKeys(raw) {
+        if (typeof raw !== "string" || raw === "") return [];
+        try {
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed)) return [];
+          return [...new Set(parsed.filter((key) => typeof key === "string" && key !== ""))];
+        } catch (error) {
+          return [];
+        }
+      }
+      function formatRelativeTime(iso, now = Date.now(), lang = "zh") {
+        const time = Date.parse(iso);
+        if (!Number.isFinite(time)) return "";
+        const delta = Math.max(0, now - time);
+        const minute = 60 * 1e3;
+        const hour = 60 * minute;
+        const day = 24 * hour;
+        if (delta < minute) return lang === "zh" ? "\u521A\u521A" : "just now";
+        if (delta < hour) {
+          const value = Math.floor(delta / minute);
+          return lang === "zh" ? `${value} \u5206\u949F\u524D` : `${value}m ago`;
+        }
+        if (delta < day) {
+          const value = Math.floor(delta / hour);
+          return lang === "zh" ? `${value} \u5C0F\u65F6\u524D` : `${value}h ago`;
+        }
+        if (delta < 7 * day) {
+          const value = Math.floor(delta / day);
+          return lang === "zh" ? `${value} \u5929\u524D` : `${value}d ago`;
+        }
+        const date = new Date(time);
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const dayOfMonth = String(date.getDate()).padStart(2, "0");
+        return `${date.getFullYear()}-${month}-${dayOfMonth}`;
+      }
+      function buildHandoffText(item, body = "") {
+        const type = item?.type === "pr" ? "PR" : "issue";
+        const labels = Array.isArray(item?.labels) && item.labels.length > 0 ? item.labels.join(", ") : "\u65E0";
+        const summary = String(body ?? "").trim().slice(0, 1e3) || "\uFF08\u65E0\u6B63\u6587\uFF09";
+        return [
+          `\u8BF7\u5904\u7406\u8FD9\u4E2A GitHub ${type}\uFF1A`,
+          `- \u4ED3\u5E93\uFF1A${item?.repo ?? ""}`,
+          `- \u7F16\u53F7\uFF1A#${item?.number ?? ""}`,
+          `- \u6807\u9898\uFF1A${item?.title ?? ""}`,
+          `- \u94FE\u63A5\uFF1A${item?.url ?? ""}`,
+          `- \u72B6\u6001\uFF1A${item?.state ?? ""}`,
+          `- \u6807\u7B7E\uFF1A${labels}`,
+          `- \u6458\u8981\uFF1A${summary}`,
+          "",
+          "\u8BF7\u5148\u9605\u8BFB issue/PR \u5168\u6587\u548C\u4ED3\u5E93\u73B0\u72B6\uFF0C\u7ED9\u51FA\u5904\u7406\u65B9\u6848\uFF1B\u672A\u7ECF\u6211\u786E\u8BA4\u4E0D\u8981\u76F4\u63A5\u6539\u4EE3\u7801\u6216\u63D0\u4EA4\u3002"
+        ].join("\n");
+      }
+      function errorMessageKey(code) {
+        if (code === "rate-limit") return "githubOverviewRateLimit";
+        if (code === "timeout") return "githubOverviewTimeout";
+        if (code === "gh-auth" || code === "gh-unavailable") return "githubOverviewError";
+        if (code === "host-unreachable" || code === "HTTP_404") return "githubOverviewHostError";
+        return "githubOverviewError";
+      }
+      function repoName(repo) {
+        const parts = String(repo ?? "").split("/");
+        return parts.length === 2 ? parts[1] : "";
+      }
+
+      // src/client/github-overview.js
+      var h3 = import_react3.default.createElement;
+      var PANEL_KEY = "dsh-sundry-github";
+      var RIGHT_TAB_ID = "dsh-sundry.github-overview";
+      var RIGHT_TAB_KIND = "dsh-sundry-github";
+      var READ_STORAGE_KEY = "dsh-sundry:github-overview:read";
+      var LAST_SEEN_STORAGE_KEY = "dsh-sundry:github-overview:last-seen";
+      var IGNORED_STORAGE_KEY = "dsh-sundry:github-overview:ignored";
+      var NORMAL_INTERVAL_MS = 5 * 60 * 1e3;
+      var ERROR_INTERVAL_MS = 15 * 60 * 1e3;
+      var STYLE_ID = "dsh-sundry-github-style";
+      function readStorage(key) {
+        try {
+          return globalThis.localStorage?.getItem(key) ?? null;
+        } catch (error) {
+          return null;
+        }
+      }
+      function writeStorage(key, value) {
+        try {
+          globalThis.localStorage?.setItem(key, value);
+        } catch (error) {
+        }
+      }
+      function currentLang() {
+        try {
+          return /^zh/i.test(navigator.language || "") ? "zh" : "en";
+        } catch (error) {
+          return "en";
+        }
+      }
+      function format(template, vars) {
+        return String(template).replace(/\{(\w+)\}/g, (whole, key) => vars && Object.prototype.hasOwnProperty.call(vars, key) ? String(vars[key]) : whole);
+      }
+      function ensureStyles() {
+        if (typeof document === "undefined" || document.head == null) return;
+        if (document.getElementById(STYLE_ID) !== null) return;
+        const style = document.createElement("style");
+        style.id = STYLE_ID;
+        style.dataset.plugin = "dsh-sundry";
+        style.textContent = `
+      .dsu-gh-root{position:relative;height:100%;min-height:0;overflow:hidden;box-sizing:border-box;display:flex;flex-direction:column;padding:24px 28px 16px;color:var(--dsw-alias-label-primary);font-size:13px}
+      .dsu-gh-header{display:flex;align-items:center;gap:14px;margin-bottom:18px;min-width:0}
+      .dsu-gh-brand{width:44px;height:44px;border-radius:14px;flex:none;display:flex;align-items:center;justify-content:center;color:#4d6bfe;background:linear-gradient(145deg,rgba(77,107,254,.18),rgba(130,80,223,.10));border:1px solid rgba(77,107,254,.30);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+      .dsu-gh-brand svg{width:23px;height:23px;display:block}
+      .dsu-gh-heading{min-width:0}
+      .dsu-gh-title{font-size:22px;font-weight:650;line-height:1.25;margin:0;letter-spacing:.01em}
+      .dsu-gh-sub{font-size:12px;color:var(--dsw-alias-label-secondary);margin:5px 0 0;line-height:1.5}
+      .dsu-gh-actions{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+      .dsu-gh-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid rgba(128,128,128,.30);background:rgba(128,128,128,.10);color:inherit;border-radius:9px;padding:7px 13px;font:inherit;font-size:12px;font-weight:500;line-height:1.2;white-space:nowrap;cursor:pointer;transition:background .15s,border-color .15s,transform .15s,opacity .15s}
+      .dsu-gh-btn:hover:not(:disabled){background:rgba(128,128,128,.20);border-color:rgba(128,128,128,.48)}
+      .dsu-gh-btn:active:not(:disabled){transform:translateY(1px)}
+      .dsu-gh-btn:disabled{opacity:.48;cursor:default}
+      .dsu-gh-btn--primary{background:#4d6bfe;border-color:#4d6bfe;color:#fff;box-shadow:0 5px 14px rgba(77,107,254,.28)}
+      .dsu-gh-btn--primary:hover:not(:disabled){background:#5b77ff;border-color:#5b77ff}
+      .dsu-gh-btn--danger{border-color:rgba(224,82,82,.36);color:#e05252}
+      .dsu-gh-btn--danger:hover:not(:disabled){background:rgba(224,82,82,.10);border-color:rgba(224,82,82,.55)}
+      .dsu-gh-banner{display:flex;align-items:flex-start;gap:8px;padding:9px 13px;border-radius:10px;font-size:12px;line-height:1.5;background:rgba(224,82,82,.10);border:1px solid rgba(224,82,82,.36);margin-bottom:12px}
+      .dsu-gh-categories{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:-4px 0 14px}
+      .dsu-gh-chip{border:1px solid rgba(128,128,128,.24);background:transparent;color:var(--dsw-alias-label-secondary);border-radius:999px;padding:4px 10px;font:inherit;font-size:11.5px;line-height:1.2;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+      .dsu-gh-chip:hover{background:rgba(128,128,128,.12);border-color:rgba(128,128,128,.4)}
+      .dsu-gh-chip.is-active{background:rgba(77,107,254,.14);border-color:rgba(77,107,254,.48);color:var(--dsw-alias-label-primary);font-weight:600}
+      .dsu-gh-body{flex:1;min-height:0;display:flex;gap:18px}
+      .dsu-gh-list{flex:1;min-width:0;overflow:auto;display:flex;flex-direction:column;gap:18px;padding:2px 4px 10px 2px}
+      .dsu-gh-group{display:flex;flex-direction:column;gap:8px}
+      .dsu-gh-group-head{display:flex;align-items:center;gap:8px;padding:0 4px;font-size:12px;font-weight:600;color:var(--dsw-alias-label-secondary)}
+      .dsu-gh-repo-mark{width:7px;height:7px;border-radius:50%;background:#4d6bfe;box-shadow:0 0 0 3px rgba(77,107,254,.13);flex:none}
+      .dsu-gh-count{height:17px;line-height:17px;padding:0 7px;border-radius:9px;background:rgba(128,128,128,.13);font-size:10.5px;font-weight:500}
+      .dsu-gh-row{display:flex;gap:12px;align-items:flex-start;padding:13px 15px;border:1px solid var(--dsw-alias-border-l1);border-radius:13px;background:var(--dsw-alias-bg-layer-2);cursor:pointer;transition:border-color .15s,background .15s,transform .15s,box-shadow .15s}
+      .dsu-gh-row:hover{border-color:rgba(77,107,254,.42);background:rgba(77,107,254,.055);transform:translateY(-1px);box-shadow:0 8px 22px rgba(0,0,0,.13)}
+      .dsu-gh-row.is-selected{border-color:rgba(77,107,254,.58);background:rgba(77,107,254,.10)}
+      .dsu-gh-type{width:28px;height:28px;border-radius:9px;flex:none;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;letter-spacing:.02em;margin-top:1px}
+      .dsu-gh-type--issue{color:#2da44e;background:rgba(45,164,78,.14);border:1px solid rgba(45,164,78,.28)}
+      .dsu-gh-type--pr{color:#8250df;background:rgba(130,80,223,.14);border:1px solid rgba(130,80,223,.28)}
+      .dsu-gh-row-main{flex:1;min-width:0}
+      .dsu-gh-row-top{display:flex;align-items:baseline;gap:9px;min-width:0}
+      .dsu-gh-key{flex:none;font-size:11px;color:var(--dsw-alias-label-secondary);font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+      .dsu-gh-row-title{min-width:0;font-size:13.5px;font-weight:560;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .dsu-gh-meta{display:flex;align-items:center;gap:6px;margin-top:5px;flex-wrap:wrap}
+      .dsu-gh-tag{font-size:10.5px;line-height:16px;padding:1px 7px;border-radius:999px;background:rgba(128,128,128,.13);color:var(--dsw-alias-label-secondary)}
+      .dsu-gh-tag--review{background:rgba(130,80,223,.14);color:var(--dsw-alias-label-primary)}
+      .dsu-gh-tag--new{background:rgba(45,164,78,.13);color:var(--dsw-alias-label-primary)}
+      .dsu-gh-time{font-size:11px;color:var(--dsw-alias-label-secondary)}
+      .dsu-gh-unread{width:8px;height:8px;border-radius:50%;background:#4d6bfe;flex:none;margin-top:8px;box-shadow:0 0 0 3px rgba(77,107,254,.14)}
+      .dsu-gh-detail{position:relative;width:420px;height:100%;flex:none;max-height:100%;overflow:hidden;display:flex;flex-direction:column;gap:10px;padding:16px 18px;border:1px solid var(--dsw-alias-border-l1);border-radius:14px;background:var(--dsw-alias-bg-layer-2);box-shadow:0 12px 30px rgba(0,0,0,.12)}
+      .dsu-gh-detail-scroll{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:11px;padding-right:2px}
+      .dsu-gh-detail-head{display:flex;align-items:flex-start;gap:8px;flex:none}
+      .dsu-gh-detail-heading{min-width:0;flex:1}
+      .dsu-gh-back{flex:none;border:1px solid rgba(128,128,128,.26);background:rgba(128,128,128,.08);color:inherit;border-radius:8px;padding:5px 9px;font:inherit;font-size:11.5px;line-height:1.2;cursor:pointer;white-space:nowrap}
+      .dsu-gh-back:hover{background:rgba(128,128,128,.16);border-color:rgba(128,128,128,.4)}
+      .dsu-gh-detail-key{font-size:11.5px;color:var(--dsw-alias-label-secondary);font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+      .dsu-gh-detail-title{font-size:17px;font-weight:650;line-height:1.4;margin:3px 0 0}
+      .dsu-gh-detail-close{margin-left:auto;border:none;background:transparent;color:inherit;font-size:17px;line-height:1;cursor:pointer;padding:3px 5px;opacity:.65;border-radius:6px}
+      .dsu-gh-detail-close:hover{opacity:1;background:rgba(128,128,128,.14)}
+      .dsu-gh-meta-grid{display:grid;grid-template-columns:74px 1fr;gap:5px 10px;font-size:12px;line-height:1.5}
+      .dsu-gh-meta-label{color:var(--dsw-alias-label-secondary)}
+      .dsu-gh-section{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--dsw-alias-label-secondary);margin-top:5px}
+      .dsu-gh-pre{white-space:pre-wrap;word-break:break-word;font:inherit;font-size:12.5px;line-height:1.65;margin:0;padding:10px 12px;border-radius:10px;background:rgba(128,128,128,.08);max-height:300px;overflow:auto}
+      .dsu-gh-comments{display:flex;flex-direction:column;gap:8px}
+      .dsu-gh-comment{border-top:1px solid rgba(128,128,128,.16);padding-top:8px;display:flex;flex-direction:column;gap:3px}
+      .dsu-gh-comment-head{display:flex;gap:8px;align-items:baseline;font-size:11.5px;color:var(--dsw-alias-label-secondary)}
+      .dsu-gh-actions-bar{position:sticky;bottom:0;z-index:2;flex:none;margin-top:2px;padding:10px 0 2px;display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid rgba(128,128,128,.16);background:var(--dsw-alias-bg-layer-2)}
+      .dsu-gh-empty{flex:1;min-height:240px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;color:var(--dsw-alias-label-secondary);text-align:center}
+      .dsu-gh-empty-icon{width:58px;height:58px;border-radius:18px;display:flex;align-items:center;justify-content:center;color:#4d6bfe;background:linear-gradient(145deg,rgba(77,107,254,.14),rgba(130,80,223,.08));border:1px solid rgba(77,107,254,.24)}
+      .dsu-gh-empty-icon svg{width:28px;height:28px;display:block}
+      .dsu-gh-empty-title{font-size:14px;font-weight:600;color:var(--dsw-alias-label-primary)}
+      .dsu-gh-loading{padding:22px;color:var(--dsw-alias-label-secondary);font-size:12.5px}
+      .dsu-gh-notice{position:absolute;right:24px;bottom:18px;max-width:380px;padding:9px 13px;border-radius:10px;font-size:12px;line-height:1.5;background:rgba(45,164,78,.14);border:1px solid rgba(45,164,78,.42);color:var(--dsw-alias-label-primary);box-shadow:0 10px 28px rgba(0,0,0,.18);z-index:5;cursor:pointer}
+      .dsu-gh-notice.is-error{background:rgba(224,82,82,.12);border-color:rgba(224,82,82,.42)}
+      .dsu-gh-nav-icon{position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:100%;color:inherit}
+      .dsu-gh-nav-icon svg{display:block}
+      .dsu-gh-nav-dot{position:absolute;top:-1px;right:-1px;width:6px;height:6px;border-radius:50%;background:#4d6bfe;box-shadow:0 0 0 2px var(--dsw-alias-bg-layer-2)}
+      .dsu-gh-nav-badge{font-size:10px;line-height:16px;height:16px;min-width:16px;padding:0 5px;border-radius:9px;background:#4d6bfe;color:#fff;font-weight:600;text-align:center;box-sizing:border-box}
+      .dsu-gh-root--side{height:100%;max-height:100%;min-height:0;padding:16px 16px 10px}
+      .dsu-gh-root--side .dsu-gh-brand{width:34px;height:34px;border-radius:11px}
+      .dsu-gh-root--side .dsu-gh-title{font-size:18px}
+      .dsu-gh-root--side .dsu-gh-body{flex:1;min-height:0;overflow:hidden;flex-direction:column;gap:10px}
+      .dsu-gh-root--side .dsu-gh-list.is-hidden{display:none}
+      .dsu-gh-root--side .dsu-gh-detail{width:auto;flex:1;height:100%;min-height:0;border:none;box-shadow:none;background:transparent;padding:0}
+      .dsu-gh-root--side .dsu-gh-actions-bar{background:var(--dsw-alias-bg-layer-2);padding:10px 12px;display:flex;flex-wrap:wrap;gap:6px;position:sticky;bottom:0;border-radius:10px;margin:0 2px;box-sizing:border-box}
+      .dsu-gh-root--side .dsu-gh-actions-bar .dsu-gh-btn{width:auto;flex:0 0 auto;padding:5px 9px;font-size:11px;line-height:1.15;border-radius:7px}
+      @media (max-width:1100px){.dsu-gh-detail{width:360px}}
+      @media (max-width:900px){.dsu-gh-body{flex-direction:column}.dsu-gh-detail{width:auto;max-height:52%}}
+      `;
+        document.head.appendChild(style);
+      }
+      function GitHubMark({ size = 16, className }) {
+        return h3("svg", {
+          viewBox: "0 0 16 16",
+          "aria-hidden": true,
+          focusable: false,
+          className,
+          width: size,
+          height: size,
+          fill: "currentColor"
+        }, h3("path", {
+          d: "M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.03 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8Z"
+        }));
+      }
+      function reasonLabel(t, reason) {
+        if (reason === "review_requested") return t("githubOverviewReasonReview");
+        if (reason === "assigned") return t("githubOverviewReasonAssigned");
+        if (reason === "authored") return t("githubOverviewReasonAuthored");
+        if (reason === "replied") return t("githubOverviewReasonReplied");
+        if (reason === "involved") return t("githubOverviewReasonInvolved");
+        if (reason === "new_issue") return t("githubOverviewReasonNew");
+        return t("githubOverviewReasonMention");
+      }
+      function categoryLabel(t, category) {
+        if (category === "all") return t("githubOverviewCategoryAll");
+        if (category === "review_requested") return t("githubOverviewCategoryReview");
+        if (category === "assigned") return t("githubOverviewCategoryAssigned");
+        if (category === "authored") return t("githubOverviewCategoryAuthored");
+        if (category === "replied") return t("githubOverviewCategoryReplied");
+        if (category === "involved") return t("githubOverviewCategoryInvolved");
+        if (category === "new_issue") return t("githubOverviewCategoryNew");
+        if (category === "ignored") return t("githubOverviewCategoryIgnored");
+        return t("githubOverviewCategoryMention");
+      }
+      function useStore(store) {
+        return import_react3.default.useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
+      }
+      function createStore() {
+        let state = {
+          loading: false,
+          data: null,
+          error: null,
+          readKeys: /* @__PURE__ */ new Set(),
+          ignoredKeys: /* @__PURE__ */ new Set(),
+          lastSeenAt: null,
+          category: "all",
+          detail: { key: null, item: null, loading: false, error: null, data: null },
+          notice: null
+        };
+        const listeners = /* @__PURE__ */ new Set();
+        return {
+          getSnapshot: () => state,
+          subscribe(listener) {
+            listeners.add(listener);
+            return () => listeners.delete(listener);
+          },
+          set(patch) {
+            state = { ...state, ...patch };
+            for (const listener of listeners) listener();
+          }
+        };
+      }
+      function createGithubOverviewRuntime({ ctx, translate, getEnabled, getShowLeft = getEnabled, getShowRight = getEnabled }) {
+        ensureStyles();
+        const store = createStore();
+        const readKeys = new Set(parseReadKeys(readStorage(READ_STORAGE_KEY)));
+        const ignoredKeys = new Set(parseReadKeys(readStorage(IGNORED_STORAGE_KEY)));
+        let lastSeenAt = readStorage(LAST_SEEN_STORAGE_KEY);
+        store.set({ readKeys, ignoredKeys, lastSeenAt });
+        let active = false;
+        let disposed = false;
+        let timer = null;
+        let inflight = null;
+        let noticeTimer = null;
+        let slotDisposers = [];
+        function setNotice(key, ok = true, ms = 4e3) {
+          if (noticeTimer !== null) clearTimeout(noticeTimer);
+          store.set({ notice: { key, ok } });
+          noticeTimer = setTimeout(() => {
+            noticeTimer = null;
+            if (!disposed) store.set({ notice: null });
+          }, ms);
+        }
+        function persistReads(next) {
+          writeStorage(READ_STORAGE_KEY, JSON.stringify([...next]));
+        }
+        function markRead(key) {
+          if (typeof key !== "string" || key === "") return;
+          const current = store.getSnapshot().readKeys;
+          if (current.has(key)) return;
+          const next = new Set(current);
+          next.add(key);
+          const bounded = next.size > 2e3 ? new Set([...next].slice(-2e3)) : next;
+          persistReads(bounded);
+          store.set({ readKeys: bounded });
+        }
+        function markAllRead() {
+          const items = (store.getSnapshot().data?.items ?? []).filter((item) => !store.getSnapshot().ignoredKeys.has(item.key));
+          const next = new Set(store.getSnapshot().readKeys);
+          for (const item of items) if (typeof item?.key === "string") next.add(item.key);
+          persistReads(next);
+          lastSeenAt = (/* @__PURE__ */ new Date()).toISOString();
+          writeStorage(LAST_SEEN_STORAGE_KEY, lastSeenAt);
+          store.set({ readKeys: next, lastSeenAt });
+          setNotice("githubOverviewAllRead", true);
+        }
+        function persistIgnored(next) {
+          writeStorage(IGNORED_STORAGE_KEY, JSON.stringify([...next]));
+        }
+        function ignoreItem(item) {
+          if (item === null || typeof item !== "object" || typeof item.key !== "string") return;
+          const next = new Set(store.getSnapshot().ignoredKeys);
+          next.add(item.key);
+          const bounded = next.size > 2e3 ? new Set([...next].slice(-2e3)) : next;
+          persistIgnored(bounded);
+          store.set({ ignoredKeys: bounded });
+          closeDetail();
+          setNotice("githubOverviewIgnored", true);
+        }
+        function unignoreItem(item) {
+          if (item === null || typeof item !== "object" || typeof item.key !== "string") return;
+          const next = new Set(store.getSnapshot().ignoredKeys);
+          next.delete(item.key);
+          persistIgnored(next);
+          store.set({ ignoredKeys: next });
+          if (store.getSnapshot().category === "ignored") closeDetail();
+          setNotice("githubOverviewUnignored", true);
+        }
+        function arm(delay) {
+          if (timer !== null) clearTimeout(timer);
+          timer = setTimeout(() => {
+            timer = null;
+            if (!active || disposed) return;
+            if (typeof document !== "undefined" && document.hidden) return;
+            void refresh(false);
+          }, delay);
+        }
+        async function refresh(force) {
+          if (!getEnabled() || disposed) return null;
+          if (inflight !== null) return inflight;
+          store.set({ loading: true, error: null });
+          inflight = (async () => {
+            const body = await fetchOverviewList({ force });
+            if (disposed || !active) return body;
+            const ok = body?.ok === true;
+            store.set({
+              loading: false,
+              data: body?.items !== void 0 ? body : store.getSnapshot().data,
+              error: ok ? null : body?.error ?? "gh-unavailable"
+            });
+            arm(ok && body?.stale !== true ? NORMAL_INTERVAL_MS : ERROR_INTERVAL_MS);
+            return body;
+          })().finally(() => {
+            inflight = null;
+          });
+          return inflight;
+        }
+        async function loadDetail(item) {
+          if (item === null || typeof item !== "object") return null;
+          const previous = store.getSnapshot().detail;
+          if (previous.key === item.key && previous.data?.ok === true) return previous.data;
+          store.set({ detail: { key: item.key, item, loading: true, error: null, data: previous.key === item.key ? previous.data : null } });
+          const body = await fetchOverviewDetail({ repo: item.repo, number: item.number, type: item.type });
+          if (disposed) return body;
+          store.set({
+            detail: {
+              key: item.key,
+              item,
+              loading: false,
+              error: body?.ok === true ? null : body?.error ?? "gh-unavailable",
+              data: body?.ok === true ? body : null
+            }
+          });
+          return body;
+        }
+        function selectItem(item) {
+          markRead(item?.key);
+          void loadDetail(item);
+        }
+        function closeDetail() {
+          store.set({ detail: { key: null, item: null, loading: false, error: null, data: null } });
+        }
+        async function ensureDetail(item) {
+          const current = store.getSnapshot().detail;
+          if (current.key === item.key && current.data?.ok === true) return current.data;
+          const loaded = await loadDetail(item);
+          return loaded?.ok === true ? loaded : null;
+        }
+        function currentSessionSummary() {
+          try {
+            const list = ctx.sessions.list.getSnapshot();
+            return Object.values(list.byId ?? {}).find((row) => (row.retainedBy?.mainView ?? 0) > 0);
+          } catch (error) {
+            return void 0;
+          }
+        }
+        function pickWorkspace(item) {
+          let items = [];
+          try {
+            items = ctx.workspaces.list.getSnapshot().items ?? [];
+          } catch (error) {
+            return void 0;
+          }
+          if (items.length === 0) return void 0;
+          const current = currentSessionSummary();
+          const currentPath = current?.cwd;
+          if (typeof currentPath === "string" && currentPath !== "") {
+            const found = items.find((workspace) => workspace.path === currentPath);
+            if (found !== void 0) return found.workspaceId;
+          }
+          const name = repoName(item?.repo).toLowerCase();
+          if (name !== "") {
+            const found = items.find((workspace) => {
+              const title = String(workspace.title ?? "").toLowerCase();
+              const path = String(workspace.path ?? "").toLowerCase();
+              return title.includes(name) || path.endsWith("\\" + name) || path.endsWith("/" + name);
+            });
+            if (found !== void 0) return found.workspaceId;
+          }
+          let best = null;
+          let bestTime = Number.NEGATIVE_INFINITY;
+          try {
+            const sessions = ctx.sessions.list.getSnapshot().byId ?? {};
+            for (const workspace of items) {
+              let latest = Number.NEGATIVE_INFINITY;
+              for (const id of workspace.sessionIds ?? []) {
+                const row = sessions[id];
+                if (row !== void 0) latest = Math.max(latest, row.updatedAt ?? 0);
+              }
+              if (latest === Number.NEGATIVE_INFINITY) latest = Date.parse(workspace.createdAt ?? "") || 0;
+              if (latest > bestTime) {
+                bestTime = latest;
+                best = workspace;
+              }
+            }
+          } catch (error) {
+          }
+          return best?.workspaceId;
+        }
+        async function copyText(text) {
+          try {
+            if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+              await navigator.clipboard.writeText(text);
+              return true;
+            }
+          } catch (error) {
+          }
+          return false;
+        }
+        async function copyLink(item) {
+          if (item === null || typeof item !== "object" || typeof item.url !== "string" || item.url === "") return;
+          const copied = await copyText(item.url);
+          setNotice(copied ? "githubOverviewLinkCopied" : "githubOverviewCopyFailed", copied);
+        }
+        async function handoffCurrent(item) {
+          if (item === null || typeof item !== "object") return;
+          const detail = await ensureDetail(item);
+          const text = buildHandoffText(item, detail?.body ?? "");
+          let binding;
+          try {
+            const summary = currentSessionSummary();
+            if (summary !== void 0) binding = ctx.sessions.binding(summary.id);
+          } catch (error) {
+            binding = void 0;
+          }
+          if (binding !== void 0) {
+            try {
+              const input = ctx.conversation.input.for(binding.ctx);
+              let next = text;
+              try {
+                const existing = input.state.getSnapshot().draft;
+                if (typeof existing === "string" && existing.trim() !== "") next = `${existing}
+
+      ${text}`;
+              } catch (error) {
+              }
+              input.setDraft(next);
+              closePanel();
+              setTimeout(() => {
+                try {
+                  input.focus();
+                } catch (error) {
+                }
+              }, 60);
+              return;
+            } catch (error) {
+            }
+          }
+          const copied = await copyText(text);
+          setNotice(copied ? "githubOverviewCopied" : "githubOverviewCopyFailed", copied);
+        }
+        async function handoffNew(item) {
+          if (item === null || typeof item !== "object") return;
+          const detail = await ensureDetail(item);
+          const text = buildHandoffText(item, detail?.body ?? "");
+          const workspaceId = pickWorkspace(item);
+          if (workspaceId === void 0) {
+            const copied = await copyText(text);
+            setNotice(copied ? "githubOverviewNoWorkspace" : "githubOverviewCopyFailed", copied);
+            return;
+          }
+          try {
+            ctx.uiWorkspace.startSession(workspaceId, { prompt: text, whenDraftExists: "append" });
+            setNotice("githubOverviewHandoffNewDone", true);
+          } catch (error) {
+            const copied = await copyText(text);
+            setNotice(copied ? "githubOverviewCopied" : "githubOverviewCopyFailed", copied);
+          }
+        }
+        function openPanel() {
+          try {
+            ctx.layout.selectPanel(PANEL_KEY);
+          } catch (error) {
+            console.warn("[dsh-sundry] github overview panel unavailable:", error);
+          }
+        }
+        function closePanel() {
+          try {
+            ctx.layout.selectPanel(null);
+          } catch (error) {
+          }
+        }
+        function openRightTab() {
+          try {
+            ctx.layout.selectPanel(null);
+          } catch (error) {
+          }
+          setTimeout(() => {
+            try {
+              ctx.sidebarRight.openTab(RIGHT_TAB_KIND);
+            } catch (error) {
+            }
+          }, 0);
+        }
+        const SidebarIcon = (props) => {
+          const snapshot = useStore(store);
+          const visible = (snapshot.data?.items ?? []).filter((item) => !snapshot.ignoredKeys.has(item.key));
+          const count = computeUnreadCount(visible, {
+            readKeys: snapshot.readKeys,
+            lastSeenAt: snapshot.lastSeenAt
+          });
+          return h3("span", { className: "dsu-gh-nav-icon" }, [
+            h3(GitHubMark, { key: "mark", size: props?.size ?? 16 }),
+            count > 0 ? h3("span", { key: "dot", className: "dsu-gh-nav-dot" }) : null
+          ]);
+        };
+        const SidebarTrailing = (props) => {
+          const snapshot = useStore(store);
+          if (props?.wide !== true) return null;
+          const visible = (snapshot.data?.items ?? []).filter((item) => !snapshot.ignoredKeys.has(item.key));
+          const count = computeUnreadCount(visible, {
+            readKeys: snapshot.readKeys,
+            lastSeenAt: snapshot.lastSeenAt
+          });
+          if (count <= 0) return null;
+          return h3("span", { className: "dsu-gh-nav-badge" }, count > 99 ? "99+" : String(count));
+        };
+        function DetailPane({ t, snapshot, surface, onClose }) {
+          const detail = snapshot.detail;
+          const item = detail.data?.item ?? detail.item;
+          if (item === null || item === void 0) return null;
+          const body = detail.data?.body ?? "";
+          const comments = Array.isArray(detail.data?.comments) ? detail.data.comments : [];
+          const ignored = snapshot.ignoredKeys?.has(item.key) === true;
+          return h3("aside", { className: "dsu-gh-detail", style: { height: "100%", maxHeight: "100%", minHeight: 0, overflow: "hidden", display: "flex", flexDirection: "column" } }, [
+            h3("div", { key: "head", className: "dsu-gh-detail-head" }, [
+              h3("div", { key: "heading", className: "dsu-gh-detail-heading" }, [
+                h3("div", { key: "key", className: "dsu-gh-detail-key" }, `${item.repo}#${item.number}`),
+                h3("h3", { key: "title", className: "dsu-gh-detail-title" }, item.title)
+              ]),
+              surface === "right" ? null : h3("button", { key: "close", type: "button", className: "dsu-gh-detail-close", title: t("githubOverviewClose"), onClick: closeDetail }, "\xD7")
+            ]),
+            h3("div", { key: "scroll", className: "dsu-gh-detail-scroll", style: { flex: 1, minHeight: 0, overflowY: "auto" } }, [
+              h3("div", { key: "meta", className: "dsu-gh-meta-grid" }, [
+                h3("span", { key: "state-l", className: "dsu-gh-meta-label" }, t("githubOverviewState")),
+                h3("span", { key: "state-v" }, item.state || "open"),
+                h3("span", { key: "type-l", className: "dsu-gh-meta-label" }, t("githubOverviewType")),
+                h3("span", { key: "type-v" }, item.type === "pr" ? "PR" : "Issue"),
+                h3("span", { key: "author-l", className: "dsu-gh-meta-label" }, t("githubOverviewAuthor")),
+                h3("span", { key: "author-v" }, item.author || "\u2014"),
+                h3("span", { key: "labels-l", className: "dsu-gh-meta-label" }, t("githubOverviewLabels")),
+                h3("span", { key: "labels-v" }, item.labels?.length ? item.labels.join(", ") : "\u2014"),
+                h3("span", { key: "updated-l", className: "dsu-gh-meta-label" }, t("githubOverviewUpdated")),
+                h3("span", { key: "updated-v" }, formatRelativeTime(item.updatedAt, Date.now(), currentLang()) || "\u2014")
+              ]),
+              detail.loading && detail.data === null ? h3("p", { key: "loading", className: "dsu-gh-loading" }, t("githubOverviewDetailLoading")) : null,
+              detail.error !== null ? h3("p", { key: "error", className: "dsu-gh-banner", style: { marginBottom: 0 } }, t(errorMessageKey(detail.error))) : null,
+              h3("div", { key: "body", style: { display: "flex", flexDirection: "column", gap: "4px" } }, [
+                h3("div", { key: "label", className: "dsu-gh-section" }, t("githubOverviewBody")),
+                h3("pre", { key: "text", className: "dsu-gh-pre" }, body.trim() === "" ? t("githubOverviewNoBody") : body)
+              ]),
+              h3("div", { key: "comments", className: "dsu-gh-comments" }, [
+                h3("div", { key: "label", className: "dsu-gh-section" }, format(t("githubOverviewComments"), { n: comments.length })),
+                ...comments.length === 0 ? [h3("p", { key: "none", className: "dsu-gh-time", style: { margin: 0 } }, t("githubOverviewNoComments"))] : comments.map((comment, index) => h3("div", { key: `c-${index}`, className: "dsu-gh-comment" }, [
+                  h3("div", { key: "head", className: "dsu-gh-comment-head" }, [
+                    h3("strong", { key: "author" }, comment.author || "\u2014"),
+                    h3("span", { key: "time" }, formatRelativeTime(comment.createdAt, Date.now(), currentLang()))
+                  ]),
+                  h3("p", { key: "body", className: "dsu-gh-pre", style: { fontSize: "12px", padding: "6px 8px" } }, comment.body)
+                ]))
+              ])
+            ]),
+            h3("div", { key: "actions", className: "dsu-gh-actions-bar", style: { flex: "none", background: "var(--dsw-alias-bg-layer-2)" } }, [
+              ...surface === "right" ? [h3("button", { key: "back2", type: "button", className: "dsu-gh-btn", onClick: closeDetail }, t("githubOverviewBackToList"))] : [],
+              h3("button", { key: "current", type: "button", className: "dsu-gh-btn dsu-gh-btn--primary", onClick: () => {
+                void handoffCurrent(item);
+              } }, t("githubOverviewHandoffCurrent")),
+              h3("button", { key: "new", type: "button", className: "dsu-gh-btn", onClick: () => {
+                void handoffNew(item);
+              } }, t("githubOverviewHandoffNew")),
+              h3("a", { key: "open", href: item.url, target: "_blank", rel: "noreferrer", className: "dsu-gh-btn", style: { textDecoration: "none" } }, t("githubOverviewOpenGithub")),
+              h3("button", { key: "copy", type: "button", className: "dsu-gh-btn", onClick: () => {
+                void copyLink(item);
+              } }, t("githubOverviewCopyLink")),
+              h3("button", {
+                key: "ignore",
+                type: "button",
+                className: `dsu-gh-btn${ignored ? "" : " dsu-gh-btn--danger"}`,
+                onClick: () => {
+                  if (ignored) unignoreItem(item);
+                  else ignoreItem(item);
+                }
+              }, ignored ? t("githubOverviewUnignore") : t("githubOverviewIgnore"))
+            ])
+          ]);
+        }
+        const Page = (props) => {
+          const snapshot = useStore(store);
+          const t = typeof props?.t === "function" ? props.t : translate;
+          const surface = props?.surface === "right" ? "right" : "main";
+          const onClose = typeof props?.onClose === "function" ? props.onClose : closePanel;
+          import_react3.default.useEffect(() => {
+            void refresh(false);
+          }, []);
+          const items = snapshot.data?.items ?? [];
+          const ignoredKeys2 = snapshot.ignoredKeys ?? /* @__PURE__ */ new Set();
+          const nonIgnoredItems = items.filter((item) => !ignoredKeys2.has(item.key));
+          const activeCategory = snapshot.category ?? "all";
+          const visibleItems = activeCategory === "ignored" ? items.filter((item) => ignoredKeys2.has(item.key)) : activeCategory === "all" ? nonIgnoredItems : nonIgnoredItems.filter((item) => Array.isArray(item.reasons) && item.reasons.includes(activeCategory));
+          const groups = groupByRepo(visibleItems);
+          const categoryCount = (category) => {
+            if (category === "ignored") return items.length - nonIgnoredItems.length;
+            const source = category === "all" ? nonIgnoredItems : nonIgnoredItems.filter((item) => Array.isArray(item.reasons) && item.reasons.includes(category));
+            return source.length;
+          };
+          const lang = currentLang();
+          const unread = computeUnreadCount(nonIgnoredItems, { readKeys: snapshot.readKeys, lastSeenAt: snapshot.lastSeenAt });
+          const fetchedAt = snapshot.data?.fetchedAt;
+          const login = snapshot.data?.login;
+          const subtitleParts = [t("githubOverviewSubtitle")];
+          if (typeof login === "string" && login !== "") subtitleParts.push(format(t("githubOverviewLoginLabel"), { login }));
+          subtitleParts.push(fetchedAt ? format(t("githubOverviewLastUpdated"), { time: formatRelativeTime(fetchedAt, Date.now(), lang) }) : t("githubOverviewNever"));
+          const detailOpen = snapshot.detail.key !== null;
+          return h3("div", {
+            className: `dsu-gh-root${surface === "right" ? " dsu-gh-root--side" : ""}`,
+            style: { height: "100%", maxHeight: "100%", minHeight: 0, overflow: "hidden", display: "flex", flexDirection: "column" }
+          }, [
+            h3("div", { key: "header", className: "dsu-gh-header" }, [
+              h3("div", { key: "brand", className: "dsu-gh-brand" }, h3(GitHubMark)),
+              h3("div", { key: "titles", className: "dsu-gh-heading" }, [
+                h3("h2", { key: "title", className: "dsu-gh-title" }, t("githubOverviewTitle")),
+                h3("p", { key: "subtitle", className: "dsu-gh-sub" }, subtitleParts.join(" \xB7 "))
+              ]),
+              h3("div", { key: "actions", className: "dsu-gh-actions" }, [
+                h3("button", {
+                  key: "refresh",
+                  type: "button",
+                  className: "dsu-gh-btn",
+                  disabled: snapshot.loading,
+                  onClick: () => {
+                    void refresh(true);
+                  }
+                }, snapshot.loading ? t("githubOverviewRefreshing") : t("githubOverviewRefresh")),
+                h3("button", {
+                  key: "read",
+                  type: "button",
+                  className: "dsu-gh-btn",
+                  disabled: nonIgnoredItems.length === 0,
+                  onClick: markAllRead
+                }, unread > 0 ? format(t("githubOverviewMarkAllReadCount"), { n: unread }) : t("githubOverviewMarkAllRead")),
+                surface === "main" && nonIgnoredItems.length > 0 && getShowRight() ? h3("button", { key: "right", type: "button", className: "dsu-gh-btn", title: t("githubOverviewOpenRight"), onClick: openRightTab }, t("githubOverviewOpenRight")) : null,
+                surface === "main" ? h3("button", { key: "back", type: "button", className: "dsu-gh-btn", onClick: onClose }, t("githubOverviewBack")) : null
+              ])
+            ]),
+            h3("div", { key: "categories", className: "dsu-gh-categories" }, [...CATEGORY_ORDER, "ignored"].map((category) => h3("button", {
+              key: category,
+              type: "button",
+              className: `dsu-gh-chip${activeCategory === category ? " is-active" : ""}`,
+              onClick: () => store.set({ category })
+            }, `${categoryLabel(t, category)} ${categoryCount(category)}`))),
+            snapshot.error !== null ? h3("div", { key: "banner", className: "dsu-gh-banner" }, snapshot.data?.stale === true ? `${t("githubOverviewStale")} \xB7 ${t(errorMessageKey(snapshot.error))}` : t(errorMessageKey(snapshot.error))) : null,
+            h3("div", { key: "body", className: "dsu-gh-body", style: { flex: 1, minHeight: 0, overflow: "hidden" } }, [
+              h3(
+                "div",
+                { key: "list", className: `dsu-gh-list${surface === "right" && detailOpen ? " is-hidden" : ""}` },
+                visibleItems.length === 0 ? snapshot.loading ? h3("div", { key: "loading", className: "dsu-gh-loading" }, t("githubOverviewLoading")) : h3("div", { key: "empty", className: "dsu-gh-empty" }, [
+                  h3("div", { key: "icon", className: "dsu-gh-empty-icon" }, h3(GitHubMark, { size: 28 })),
+                  h3("div", { key: "title", className: "dsu-gh-empty-title" }, items.length === 0 ? t("githubOverviewEmpty") : t("githubOverviewCategoryEmpty")),
+                  h3("div", { key: "hint" }, t("githubOverviewEmptyHint"))
+                ]) : groups.map((group) => h3("section", { key: group.repo, className: "dsu-gh-group" }, [
+                  h3("div", { key: "head", className: "dsu-gh-group-head" }, [
+                    h3("span", { key: "mark", className: "dsu-gh-repo-mark" }),
+                    h3("span", { key: "name" }, group.repo),
+                    h3("span", { key: "count", className: "dsu-gh-count" }, String(group.items.length))
+                  ]),
+                  ...group.items.map((item) => {
+                    const selected = snapshot.detail.key === item.key;
+                    const unreadItem = isUnreadItem(item, { readKeys: snapshot.readKeys, lastSeenAt: snapshot.lastSeenAt });
+                    return h3("div", {
+                      key: item.key,
+                      className: `dsu-gh-row${selected ? " is-selected" : ""}`,
+                      role: "button",
+                      tabIndex: 0,
+                      onClick: () => selectItem(item),
+                      onKeyDown: (event) => {
+                        if (event.key === "Enter" || event.key === " ") {
+                          event.preventDefault();
+                          selectItem(item);
+                        }
+                      }
+                    }, [
+                      h3("div", { key: "icon", className: `dsu-gh-type dsu-gh-type--${item.type === "pr" ? "pr" : "issue"}` }, item.type === "pr" ? "PR" : "I"),
+                      h3("div", { key: "main", className: "dsu-gh-row-main" }, [
+                        h3("div", { key: "top", className: "dsu-gh-row-top" }, [
+                          h3("span", { key: "key", className: "dsu-gh-key" }, `${item.repo}#${item.number}`),
+                          h3("span", { key: "title", className: "dsu-gh-row-title" }, item.title)
+                        ]),
+                        h3("div", { key: "meta", className: "dsu-gh-meta" }, [
+                          ...(item.reasons ?? []).map((reason) => h3("span", {
+                            key: reason,
+                            className: `dsu-gh-tag${reason === "review_requested" ? " dsu-gh-tag--review" : reason === "new_issue" ? " dsu-gh-tag--new" : ""}`
+                          }, reasonLabel(t, reason))),
+                          h3("span", { key: "time", className: "dsu-gh-time" }, formatRelativeTime(item.updatedAt, Date.now(), lang))
+                        ])
+                      ]),
+                      unreadItem ? h3("span", { key: "dot", className: "dsu-gh-unread", title: t("githubOverviewUnread") }) : null
+                    ]);
+                  })
+                ]))
+              ),
+              detailOpen ? h3(DetailPane, { key: "detail", t, snapshot, surface, onClose }) : null
+            ]),
+            snapshot.notice !== null ? h3("div", { key: "notice", className: `dsu-gh-notice${snapshot.notice.ok ? "" : " is-error"}`, onClick: () => store.set({ notice: null }) }, t(snapshot.notice.key)) : null
+          ]);
+        };
+        const RightTabBody = (props) => {
+          const info = typeof props?.useTabInfo === "function" ? props.useTabInfo() : void 0;
+          const close = () => {
+            try {
+              info?.tab?.actions?.close();
+            } catch (error) {
+            }
+          };
+          return h3(Page, { ...props, surface: "right", onClose: close });
+        };
+        const GuideIcon = (props) => h3(GitHubMark, { size: props?.size ?? 16 });
+        function registerSlots() {
+          const disposers = [];
+          if (getShowLeft()) {
+            try {
+              disposers.push(ctx.slots.inject("main", () => ctx.slots.register({
+                name: "main",
+                key: PANEL_KEY,
+                locale: NS
+              }, Page)));
+            } catch (error) {
+              console.error("[dsh-sundry] github overview page registration failed:", error);
+            }
+            try {
+              disposers.push(ctx.slots.inject("sidebar.panellist", () => ctx.slots.register({
+                name: "sidebar.panellist",
+                id: PANEL_KEY,
+                order: 30,
+                label: () => translate("githubOverviewName"),
+                locale: NS
+              }, SidebarIcon)));
+            } catch (error) {
+              console.error("[dsh-sundry] github overview left sidebar registration failed:", error);
+            }
+            try {
+              disposers.push(ctx.slots.inject("sidebar.panellist.trailing", () => ctx.slots.register({
+                name: "sidebar.panellist.trailing",
+                id: PANEL_KEY,
+                locale: NS
+              }, SidebarTrailing)));
+            } catch (error) {
+              console.error("[dsh-sundry] github overview sidebar badge registration failed:", error);
+            }
+          }
+          if (getShowRight()) {
+            try {
+              disposers.push(ctx.sidebarRightTabs.register({
+                id: RIGHT_TAB_ID,
+                kind: RIGHT_TAB_KIND,
+                keepMounted: true,
+                title: () => translate("githubOverviewTitle"),
+                guide: [{
+                  id: "github-overview",
+                  order: 45,
+                  title: () => translate("githubOverviewName"),
+                  description: () => translate("githubOverviewNote"),
+                  icon: GuideIcon
+                }]
+              }));
+            } catch (error) {
+              console.error("[dsh-sundry] github overview right tab type registration failed:", error);
+            }
+            try {
+              disposers.push(ctx.slots.inject("sidebar.right.pane.tab", () => ctx.slots.register({
+                name: "sidebar.right.pane.tab",
+                key: RIGHT_TAB_ID,
+                locale: NS
+              }, RightTabBody)));
+            } catch (error) {
+              console.error("[dsh-sundry] github overview right tab body registration failed:", error);
+            }
+          }
+          return disposers;
+        }
+        function disposeSlots() {
+          for (const dispose2 of slotDisposers) {
+            try {
+              if (typeof dispose2 === "function") dispose2();
+            } catch (error) {
+            }
+          }
+          slotDisposers = [];
+        }
+        function stop() {
+          active = false;
+          if (timer !== null) {
+            clearTimeout(timer);
+            timer = null;
+          }
+          if (typeof document !== "undefined") document.removeEventListener("visibilitychange", onVisibility);
+          disposeSlots();
+          try {
+            if (ctx.layout.panelInfo.getSnapshot().activePanelId === PANEL_KEY) ctx.layout.selectPanel(null);
+          } catch (error) {
+          }
+        }
+        function onVisibility() {
+          if (typeof document !== "undefined" && document.hidden === false && active) void refresh(false);
+        }
+        function syncSlots() {
+          disposeSlots();
+          slotDisposers = registerSlots();
+          try {
+            if (!getShowLeft() && ctx.layout.panelInfo.getSnapshot().activePanelId === PANEL_KEY) {
+              ctx.layout.selectPanel(null);
+            }
+          } catch (error) {
+          }
+        }
+        function apply() {
+          if (!getEnabled()) {
+            stop();
+            return;
+          }
+          if (!active) {
+            active = true;
+            if (lastSeenAt === null) {
+              lastSeenAt = (/* @__PURE__ */ new Date()).toISOString();
+              writeStorage(LAST_SEEN_STORAGE_KEY, lastSeenAt);
+              store.set({ lastSeenAt });
+            }
+            if (typeof document !== "undefined") document.addEventListener("visibilitychange", onVisibility);
+            void refresh(false);
+          }
+          syncSlots();
+        }
+        function dispose() {
+          disposed = true;
+          stop();
+          if (noticeTimer !== null) {
+            clearTimeout(noticeTimer);
+            noticeTimer = null;
+          }
+        }
+        return { apply, dispose, store, refresh, markAllRead, selectItem, handoffCurrent, handoffNew, ignoreItem, unignoreItem };
+      }
+
       // src/client/settings.js
-      var import_react4 = __toESM(require("react"), 1);
+      var import_react5 = __toESM(require("react"), 1);
 
       // src/client/market-updater.js
-      var import_react3 = __toESM(require("react"), 1);
+      var import_react4 = __toESM(require("react"), 1);
 
       // src/client/market-logic.js
       var MARKET_API_BASE = "/dsh-market/api/v1";
       var HOST_MARKET_ROUTE = "/api/dsh-sundry/market-updates";
-      function resolveApiPath(path, baseUri) {
+      function resolveApiPath2(path, baseUri) {
         const relative = String(path).replace(/^\/+/, "");
         if (typeof baseUri !== "string" || baseUri === "") return "/" + relative;
         try {
@@ -1145,24 +2294,24 @@ window.__ModuleLoader__.load({
         "ROLLED_BACK": "marketErrFailed",
         "CANCELLED": "marketErrFailed"
       };
-      function format(template, vars) {
+      function format2(template, vars) {
         return String(template).replace(/\{(\w+)\}/g, (whole, key) => vars && Object.prototype.hasOwnProperty.call(vars, key) ? String(vars[key]) : whole);
       }
       var sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-      function apiUrl(path) {
+      function apiUrl2(path) {
         const base = typeof document !== "undefined" ? document.baseURI : void 0;
-        return resolveApiPath(path, base);
+        return resolveApiPath2(path, base);
       }
-      async function timedFetch(path, init, timeoutMs = 9e4) {
+      async function timedFetch2(path, init, timeoutMs = 9e4) {
         const controller = typeof AbortController !== "undefined" ? new AbortController() : void 0;
         const timer = controller === void 0 ? void 0 : setTimeout(() => controller.abort(), timeoutMs);
         try {
-          return await fetch(apiUrl(path), { ...init ?? {}, ...controller === void 0 ? {} : { signal: controller.signal } });
+          return await fetch(apiUrl2(path), { ...init ?? {}, ...controller === void 0 ? {} : { signal: controller.signal } });
         } finally {
           if (timer !== void 0) clearTimeout(timer);
         }
       }
-      async function readJson(response) {
+      async function readJson2(response) {
         try {
           return await response.json();
         } catch (error) {
@@ -1175,12 +2324,12 @@ window.__ModuleLoader__.load({
       async function loadMarket() {
         let response;
         try {
-          response = await timedFetch(`${MARKET_API_BASE}/capabilities`, { headers: { accept: "application/json" }, cache: "no-store" });
+          response = await timedFetch2(`${MARKET_API_BASE}/capabilities`, { headers: { accept: "application/json" }, cache: "no-store" });
         } catch (error) {
           throw marketError("MARKET_UNAVAILABLE", 0, error?.message);
         }
         if (!response.ok) throw marketError("MARKET_UNAVAILABLE", response.status, `HTTP ${response.status}`);
-        const caps = await readJson(response);
+        const caps = await readJson2(response);
         if (caps === null || typeof caps !== "object" || typeof caps.schema !== "string" || !caps.schema.startsWith("dsh-market/")) {
           throw marketError("MARKET_UNAVAILABLE", response.status, "unexpected response");
         }
@@ -1188,12 +2337,12 @@ window.__ModuleLoader__.load({
         const summaryPath = caps.endpoints?.updatesSummary ?? `${MARKET_API_BASE}/updates/summary`;
         let summaryResponse;
         try {
-          summaryResponse = await timedFetch(summaryPath, { headers: { accept: "application/json" }, cache: "no-store" });
+          summaryResponse = await timedFetch2(summaryPath, { headers: { accept: "application/json" }, cache: "no-store" });
         } catch (error) {
           throw marketError("MARKET_UNAVAILABLE", 0, error?.message);
         }
         if (!summaryResponse.ok) throw marketError("MARKET_UNAVAILABLE", summaryResponse.status, `HTTP ${summaryResponse.status}`);
-        const summary = await readJson(summaryResponse);
+        const summary = await readJson2(summaryResponse);
         if (summary === null || typeof summary !== "object" || !Array.isArray(summary.packages)) {
           throw marketError("MARKET_UNAVAILABLE", summaryResponse.status, "bad updates summary");
         }
@@ -1209,14 +2358,14 @@ window.__ModuleLoader__.load({
           polls += 1;
           let pollResponse;
           try {
-            pollResponse = await timedFetch(pollUrl(operationId), { headers: { accept: "application/json" }, cache: "no-store" });
+            pollResponse = await timedFetch2(pollUrl(operationId), { headers: { accept: "application/json" }, cache: "no-store" });
           } catch (error) {
             if (polls < 600) continue;
             return { failure: { state: "failed", code: "UPDATE_TIMEOUT", message: "" } };
           }
           if (pollResponse.status === 404) return { failure: { state: "failed", code: "OPERATION_LOST", message: "" } };
           if (!pollResponse.ok) continue;
-          const pollBody = await readJson(pollResponse);
+          const pollBody = await readJson2(pollResponse);
           if (pollBody?.operation) operation = pollBody.operation;
           if (typeof onProgress === "function") onProgress(operation?.progress?.percent ?? null);
         }
@@ -1228,7 +2377,7 @@ window.__ModuleLoader__.load({
         const operationsPath = endpoints.operations ?? `${MARKET_API_BASE}/operations`;
         let response;
         try {
-          response = await timedFetch(postPath, {
+          response = await timedFetch2(postPath, {
             method: "POST",
             headers: { accept: "application/json", "content-type": "application/json" },
             body: JSON.stringify({ packageName: name })
@@ -1236,7 +2385,7 @@ window.__ModuleLoader__.load({
         } catch (error) {
           return { state: "failed", code: "FETCH_FAILED", message: String(error?.message ?? error) };
         }
-        const body = await readJson(response);
+        const body = await readJson2(response);
         let operation = body?.operation ?? null;
         const operationId = operationIdOf(body);
         if (operation === null && operationId !== null) operation = { operationId, state: "running" };
@@ -1253,12 +2402,12 @@ window.__ModuleLoader__.load({
         }
         let response;
         try {
-          response = await timedFetch(`${HOST_MARKET_ROUTE}?action=check&lang=${encodeURIComponent(lang)}`, { headers: { accept: "application/json" }, cache: "no-store" }, 18e4);
+          response = await timedFetch2(`${HOST_MARKET_ROUTE}?action=check&lang=${encodeURIComponent(lang)}`, { headers: { accept: "application/json" }, cache: "no-store" }, 18e4);
         } catch (error) {
           return { useDirect: false, reason: "host-unreachable" };
         }
         if (!response.ok) return { useDirect: false, reason: "host-http-" + response.status };
-        const body = await readJson(response);
+        const body = await readJson2(response);
         if (body === null || typeof body !== "object" || body.ok !== true) return { useDirect: false, reason: body?.code ?? "host-refused" };
         const rawItems = Array.isArray(body.plugins) ? body.plugins : Array.isArray(body.packages) ? body.packages : [];
         const items = rawItems.map((pkg) => ({
@@ -1279,7 +2428,7 @@ window.__ModuleLoader__.load({
       async function updateOneHost(target, onProgress) {
         let response;
         try {
-          response = await timedFetch(`${HOST_MARKET_ROUTE}?action=update`, {
+          response = await timedFetch2(`${HOST_MARKET_ROUTE}?action=update`, {
             method: "POST",
             headers: { accept: "application/json", "content-type": "application/json" },
             body: JSON.stringify({
@@ -1293,7 +2442,7 @@ window.__ModuleLoader__.load({
         } catch (error) {
           return { state: "failed", code: "FETCH_FAILED", message: String(error?.message ?? error) };
         }
-        const body = await readJson(response);
+        const body = await readJson2(response);
         if (response.status !== 202 && response.status !== 200) {
           return { state: "failed", ...failureOfBody(body, response.status) };
         }
@@ -1351,7 +2500,7 @@ window.__ModuleLoader__.load({
       }
 
       // src/client/market-updater.js
-      var h3 = import_react3.default.createElement;
+      var h4 = import_react4.default.createElement;
       var C = {
         root: { display: "flex", flexDirection: "column", gap: "10px" },
         head: { display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" },
@@ -1447,7 +2596,7 @@ window.__ModuleLoader__.load({
           return t("marketUnavailable") + (error.status ? ` (HTTP ${error.status})` : "");
         }
         if (error.code === "MARKET_UNSUPPORTED") return t("marketUnsupported");
-        return format(t("marketError"), { msg: error.message || error.code });
+        return format2(t("marketError"), { msg: error.message || error.code });
       }
       function failureText(t, code, message) {
         const key = failureHintKey(code);
@@ -1464,48 +2613,48 @@ window.__ModuleLoader__.load({
       }
       function renderMeta(t, item) {
         const parts = [
-          h3("span", { key: "id" }, `${item.name} \xB7 v${item.installedVersion ?? "?"}`)
+          h4("span", { key: "id" }, `${item.name} \xB7 v${item.installedVersion ?? "?"}`)
         ];
         if (item.updateAvailable === true && item.latestVersion && item.state !== "done") {
-          parts.push(h3("span", { key: "arrow" }, " \u2192 "));
-          parts.push(h3("span", { key: "new", style: C.versionArrow }, `v${item.latestVersion}`));
+          parts.push(h4("span", { key: "arrow" }, " \u2192 "));
+          parts.push(h4("span", { key: "new", style: C.versionArrow }, `v${item.latestVersion}`));
         }
-        if (item.state === "done") parts.push(h3("span", { key: "done" }, ` \xB7 ${t("marketStateDone")}`));
+        if (item.state === "done") parts.push(h4("span", { key: "done" }, ` \xB7 ${t("marketStateDone")}`));
         if (item.status === "up-to-date" && typeof item.prereleaseVersion !== "string") {
-          parts.push(h3("span", { key: "latest" }, ` \xB7 ${t("marketStatusLatest")}`));
+          parts.push(h4("span", { key: "latest" }, ` \xB7 ${t("marketStatusLatest")}`));
         }
         if (typeof item.prereleaseVersion === "string" && item.updateAvailable !== true && item.state !== "done") {
-          parts.push(h3("span", { key: "pre" }, ` \xB7 ${format(t("marketStatusPrerelease"), { version: item.prereleaseVersion })}`));
+          parts.push(h4("span", { key: "pre" }, ` \xB7 ${format2(t("marketStatusPrerelease"), { version: item.prereleaseVersion })}`));
         }
-        if (item.status === "check-failed") parts.push(h3("span", { key: "checkfail" }, ` \xB7 ${t("marketStatusCheckFailed")}`));
-        if (item.status === "managed") parts.push(h3("span", { key: "managed" }, ` \xB7 ${t("marketStatusManaged")}`));
-        if (item.status === "not-updatable" && item.reason) parts.push(h3("span", { key: "why" }, ` \xB7 ${reasonText(t, item.reason)}`));
-        if (item.enabled === false && item.status !== "managed") parts.push(h3("span", { key: "disabled" }, ` \xB7 ${t("marketDisabled")}`));
+        if (item.status === "check-failed") parts.push(h4("span", { key: "checkfail" }, ` \xB7 ${t("marketStatusCheckFailed")}`));
+        if (item.status === "managed") parts.push(h4("span", { key: "managed" }, ` \xB7 ${t("marketStatusManaged")}`));
+        if (item.status === "not-updatable" && item.reason) parts.push(h4("span", { key: "why" }, ` \xB7 ${reasonText(t, item.reason)}`));
+        if (item.enabled === false && item.status !== "managed") parts.push(h4("span", { key: "disabled" }, ` \xB7 ${t("marketDisabled")}`));
         return parts;
       }
       function ItemIcon({ item }) {
         const icon = typeof item.icon === "string" && item.icon.startsWith("data:image/") ? item.icon : null;
-        return h3(
+        return h4(
           "div",
           { style: C.iconBox },
-          icon !== null ? h3("img", { src: icon, alt: "", style: C.iconImg }) : h3("span", { style: C.iconFallback }, String(item.title || item.name || "?").slice(0, 1).toUpperCase())
+          icon !== null ? h4("img", { src: icon, alt: "", style: C.iconImg }) : h4("span", { style: C.iconFallback }, String(item.title || item.name || "?").slice(0, 1).toUpperCase())
         );
       }
       function MarketUpdater({ t }) {
-        const [data, setData] = import_react3.default.useState(null);
-        const [items, setItems] = import_react3.default.useState([]);
-        const [caps, setCaps] = import_react3.default.useState(null);
-        const [loading, setLoading] = import_react3.default.useState(true);
-        const [error, setError] = import_react3.default.useState(null);
-        const [running, setRunning] = import_react3.default.useState(false);
-        const [current, setCurrent] = import_react3.default.useState(null);
-        const [notice, setNotice] = import_react3.default.useState(null);
-        const aliveRef = import_react3.default.useRef(true);
-        const runningRef = import_react3.default.useRef(false);
-        const loadedRef = import_react3.default.useRef(false);
-        const itemsRef = import_react3.default.useRef(items);
+        const [data, setData] = import_react4.default.useState(null);
+        const [items, setItems] = import_react4.default.useState([]);
+        const [caps, setCaps] = import_react4.default.useState(null);
+        const [loading, setLoading] = import_react4.default.useState(true);
+        const [error, setError] = import_react4.default.useState(null);
+        const [running, setRunning] = import_react4.default.useState(false);
+        const [current, setCurrent] = import_react4.default.useState(null);
+        const [notice, setNotice] = import_react4.default.useState(null);
+        const aliveRef = import_react4.default.useRef(true);
+        const runningRef = import_react4.default.useRef(false);
+        const loadedRef = import_react4.default.useRef(false);
+        const itemsRef = import_react4.default.useRef(items);
         itemsRef.current = items;
-        const capsRef = import_react3.default.useRef(caps);
+        const capsRef = import_react4.default.useRef(caps);
         capsRef.current = caps;
         const updateItem = (name, patch) => {
           setItems((prev) => prev.map((item) => item.name === name ? { ...item, ...patch } : item));
@@ -1531,7 +2680,7 @@ window.__ModuleLoader__.load({
             if (aliveRef.current) setLoading(false);
           }
         };
-        import_react3.default.useEffect(() => {
+        import_react4.default.useEffect(() => {
           aliveRef.current = true;
           if (!loadedRef.current) {
             loadedRef.current = true;
@@ -1601,12 +2750,12 @@ window.__ModuleLoader__.load({
         const checked = data !== null;
         const hasTargets = pendingCount > 0 || failedCount > 0;
         const canUpdateAll = checked && !running && !loading && hasTargets;
-        const updateAllLabel = !checked || remaining === 0 ? t("marketUpdateAllPlain") : pendingCount > 0 ? format(t("marketUpdateAll"), { n: remaining }) : format(t("marketRetryFailed"), { n: remaining });
+        const updateAllLabel = !checked || remaining === 0 ? t("marketUpdateAllPlain") : pendingCount > 0 ? format2(t("marketUpdateAll"), { n: remaining }) : format2(t("marketRetryFailed"), { n: remaining });
         const children = [];
-        children.push(h3("div", { key: "head", style: C.head }, [
-          h3("h3", { key: "title", style: C.title }, t("marketTitle")),
-          h3("span", { key: "spacer", style: C.spacer }),
-          h3("button", {
+        children.push(h4("div", { key: "head", style: C.head }, [
+          h4("h3", { key: "title", style: C.title }, t("marketTitle")),
+          h4("span", { key: "spacer", style: C.spacer }),
+          h4("button", {
             key: "update-all",
             type: "button",
             style: { ...C.primary, opacity: canUpdateAll ? 1 : 0.45, cursor: canUpdateAll ? "pointer" : "not-allowed" },
@@ -1616,7 +2765,7 @@ window.__ModuleLoader__.load({
               if (canUpdateAll) void runBatch();
             }
           }, updateAllLabel),
-          h3("button", {
+          h4("button", {
             key: "check",
             type: "button",
             style: C.ghost,
@@ -1626,27 +2775,27 @@ window.__ModuleLoader__.load({
             }
           }, loading ? t("marketChecking") : t("marketCheck"))
         ]));
-        children.push(h3("p", { key: "hint", style: C.hint }, t("marketHint")));
-        if (error !== null) children.push(h3("p", { key: "error", style: C.error }, errorText(t, error)));
+        children.push(h4("p", { key: "hint", style: C.hint }, t("marketHint")));
+        if (error !== null) children.push(h4("p", { key: "error", style: C.error }, errorText(t, error)));
         if (!checked && !loading && error === null) {
-          children.push(h3("p", { key: "not-checked", style: C.hint }, t("marketNotCheckedHint")));
+          children.push(h4("p", { key: "not-checked", style: C.hint }, t("marketNotCheckedHint")));
         }
         if (data !== null) {
-          children.push(h3("p", { key: "stats", style: C.stats }, updatable > 0 || checkFailedCount > 0 ? format(t("marketSummary"), { total, updatable }) : format(t("marketAllLatest"), { total })));
-          children.push(h3("p", { key: "source", style: C.hint }, t(data.source === "market" ? "marketSourceMarket" : "marketSourceDirect")));
+          children.push(h4("p", { key: "stats", style: C.stats }, updatable > 0 || checkFailedCount > 0 ? format2(t("marketSummary"), { total, updatable }) : format2(t("marketAllLatest"), { total })));
+          children.push(h4("p", { key: "source", style: C.hint }, t(data.source === "market" ? "marketSourceMarket" : "marketSourceDirect")));
           if (running && current !== null) {
-            children.push(h3("div", { key: "progress", style: C.progress }, typeof current.percent === "number" ? format(t("marketUpdatingPercent"), { i: current.index, total: current.total, name: current.name, percent: current.percent }) : format(t("marketUpdating"), { i: current.index, total: current.total, name: current.name })));
+            children.push(h4("div", { key: "progress", style: C.progress }, typeof current.percent === "number" ? format2(t("marketUpdatingPercent"), { i: current.index, total: current.total, name: current.name, percent: current.percent }) : format2(t("marketUpdating"), { i: current.index, total: current.total, name: current.name })));
           }
           if (notice !== null) {
-            const lines = [h3("p", { key: "done", style: C.noticeLine }, format(t("marketDone"), { ok: notice.ok, failed: notice.failed }))];
+            const lines = [h4("p", { key: "done", style: C.noticeLine }, format2(t("marketDone"), { ok: notice.ok, failed: notice.failed }))];
             if (notice.restartNeeded) {
-              lines.push(h3("div", { key: "restart", style: C.warn }, [
-                h3("span", { key: "text" }, t("marketRestartNeeded"))
+              lines.push(h4("div", { key: "restart", style: C.warn }, [
+                h4("span", { key: "text" }, t("marketRestartNeeded"))
               ]));
             } else if (notice.refreshNeeded) {
-              lines.push(h3("div", { key: "refresh", style: C.warn }, [
-                h3("span", { key: "text", style: { flex: 1 } }, t("marketRefreshNeeded")),
-                h3("button", {
+              lines.push(h4("div", { key: "refresh", style: C.warn }, [
+                h4("span", { key: "text", style: { flex: 1 } }, t("marketRefreshNeeded")),
+                h4("button", {
                   key: "refresh-btn",
                   type: "button",
                   style: C.primary,
@@ -1659,29 +2808,29 @@ window.__ModuleLoader__.load({
                 }, t("marketRefresh"))
               ]));
             }
-            children.push(h3("div", { key: "notice", style: C.notice }, lines));
+            children.push(h4("div", { key: "notice", style: C.notice }, lines));
           }
           if (items.length > 0) {
-            children.push(h3("div", { key: "list", style: C.list }, items.map((item) => {
+            children.push(h4("div", { key: "list", style: C.list }, items.map((item) => {
               const actionable = item.gate !== null && item.gate !== void 0 && (item.state === "pending" || item.state === "failed");
               const canUpdateOne = actionable && !running && !loading;
               const stateLabel = item.state === "updating" ? t("marketStateUpdating") : item.state === "done" ? t("marketStateDone") : item.state === "failed" ? t("marketStateFailed") : null;
               const actionStyle = item.state === "updating" ? C.stateUpdating : item.state === "done" ? C.stateDone : C.stateFailed;
-              return h3("div", { key: item.name, style: C.row }, [
-                h3(ItemIcon, { key: "icon", item }),
-                h3("div", { key: "main", style: C.rowMain }, [
-                  h3("div", { key: "name", style: C.pkgName }, item.title || item.name),
-                  item.description ? h3("div", { key: "desc", style: C.pkgDesc }, item.description) : null,
-                  h3("div", { key: "meta", style: C.pkgMeta }, renderMeta(t, item)),
-                  item.status === "managed" ? h3("div", { key: "note", style: C.pkgNote }, t(item.managedKind === "self" ? "marketManagedSelf" : "marketManagedOfficial")) : null,
-                  item.status === "check-failed" ? h3("div", { key: "checkerr", style: C.pkgError }, `${item.error ?? "check failed"}`) : null,
-                  item.state === "failed" ? h3("div", { key: "err", style: C.pkgError }, failureText(t, item.errorCode, item.errorMessage)) : null
+              return h4("div", { key: item.name, style: C.row }, [
+                h4(ItemIcon, { key: "icon", item }),
+                h4("div", { key: "main", style: C.rowMain }, [
+                  h4("div", { key: "name", style: C.pkgName }, item.title || item.name),
+                  item.description ? h4("div", { key: "desc", style: C.pkgDesc }, item.description) : null,
+                  h4("div", { key: "meta", style: C.pkgMeta }, renderMeta(t, item)),
+                  item.status === "managed" ? h4("div", { key: "note", style: C.pkgNote }, t(item.managedKind === "self" ? "marketManagedSelf" : "marketManagedOfficial")) : null,
+                  item.status === "check-failed" ? h4("div", { key: "checkerr", style: C.pkgError }, `${item.error ?? "check failed"}`) : null,
+                  item.state === "failed" ? h4("div", { key: "err", style: C.pkgError }, failureText(t, item.errorCode, item.errorMessage)) : null
                 ].filter(Boolean)),
-                h3("div", { key: "actions", style: C.rowActions }, [
-                  ...stateLabel !== null ? [h3("span", { key: "state", style: actionStyle }, stateLabel)] : [],
-                  ...item.status === "managed" ? [h3("span", { key: "state", style: C.stateIdle }, t("marketStatusManaged"))] : [],
-                  ...item.status === "not-updatable" ? [h3("span", { key: "state", style: C.stateIdle }, "")] : [],
-                  ...canUpdateOne ? [h3("button", {
+                h4("div", { key: "actions", style: C.rowActions }, [
+                  ...stateLabel !== null ? [h4("span", { key: "state", style: actionStyle }, stateLabel)] : [],
+                  ...item.status === "managed" ? [h4("span", { key: "state", style: C.stateIdle }, t("marketStatusManaged"))] : [],
+                  ...item.status === "not-updatable" ? [h4("span", { key: "state", style: C.stateIdle }, "")] : [],
+                  ...canUpdateOne ? [h4("button", {
                     key: "one",
                     type: "button",
                     style: C.mini,
@@ -1694,20 +2843,20 @@ window.__ModuleLoader__.load({
             })));
           }
         } else if (loading) {
-          children.push(h3("p", { key: "checking", style: C.hint }, t("marketChecking")));
+          children.push(h4("p", { key: "checking", style: C.hint }, t("marketChecking")));
         }
-        return h3("div", { style: C.root }, children);
+        return h4("div", { style: C.root }, children);
       }
 
       // src/client/settings.js
-      var h4 = import_react4.default.createElement;
+      var h5 = import_react5.default.createElement;
       var REPO_URL = "https://github.com/Slammingbang/dsh-sundry";
       var ISSUES_URL = "https://github.com/Slammingbang/dsh-sundry/issues";
-      var STYLE_ID = "dsh-sundry-ui-style";
+      var STYLE_ID2 = "dsh-sundry-ui-style";
       function createSettings({ features: features2, states, version }) {
-        if (typeof document !== "undefined" && document.getElementById?.(STYLE_ID) == null && document.head) {
+        if (typeof document !== "undefined" && document.getElementById?.(STYLE_ID2) == null && document.head) {
           const styleEl = document.createElement("style");
-          styleEl.id = STYLE_ID;
+          styleEl.id = STYLE_ID2;
           styleEl.dataset.plugin = "dsh-sundry";
           styleEl.textContent = [
             ".dsu-pill{ text-decoration:none; }",
@@ -1786,6 +2935,31 @@ window.__ModuleLoader__.load({
           rowMain: { flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: "3px" },
           rowName: { fontSize: "13px", fontWeight: 600 },
           rowNote: { fontSize: "11.5px", color: "var(--dsw-alias-label-secondary)", lineHeight: 1.45 },
+          subList: { display: "flex", flexDirection: "column", gap: "6px", marginTop: "8px" },
+          subRow: { display: "flex", alignItems: "center", gap: "8px" },
+          subLabel: { fontSize: "11.5px", color: "var(--dsw-alias-label-secondary)", minWidth: "72px" },
+          subSwitch: {
+            width: 30,
+            height: 18,
+            borderRadius: 9,
+            border: "none",
+            padding: 0,
+            position: "relative",
+            cursor: "pointer",
+            flexShrink: 0,
+            transition: "background 0.18s, opacity 0.18s"
+          },
+          subKnob: {
+            position: "absolute",
+            top: 2,
+            left: 0,
+            width: 14,
+            height: 14,
+            borderRadius: 7,
+            background: "#fff",
+            transition: "transform 0.18s",
+            display: "block"
+          },
           // Same switch geometry and colors as dsh-lazy-mount.
           switch: {
             width: 38,
@@ -1841,18 +3015,18 @@ window.__ModuleLoader__.load({
           tabPanel: { display: "flex", flexDirection: "column", minWidth: 0 }
         };
         function GitHubIcon() {
-          return h4("svg", {
+          return h5("svg", {
             viewBox: "0 0 16 16",
             "aria-hidden": true,
             focusable: false,
             style: S.pillIcon,
             fill: "currentColor"
-          }, h4("path", {
+          }, h5("path", {
             d: "M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.03 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8Z"
           }));
         }
         function FeedbackIcon() {
-          return h4("svg", {
+          return h5("svg", {
             viewBox: "0 0 16 16",
             "aria-hidden": true,
             focusable: false,
@@ -1863,18 +3037,40 @@ window.__ModuleLoader__.load({
             strokeLinecap: "round",
             strokeLinejoin: "round"
           }, [
-            h4("path", { key: "bubble", d: "M13.6 9.1a1.6 1.6 0 0 1-1.6 1.6H6.2L3.2 13v-2.3h-.4a1.6 1.6 0 0 1-1.6-1.6V4a1.6 1.6 0 0 1 1.6-1.6h9.2A1.6 1.6 0 0 1 13.6 4z" }),
-            h4("path", { key: "line", d: "M4.6 6.4h6.8" })
+            h5("path", { key: "bubble", d: "M13.6 9.1a1.6 1.6 0 0 1-1.6 1.6H6.2L3.2 13v-2.3h-.4a1.6 1.6 0 0 1-1.6-1.6V4a1.6 1.6 0 0 1 1.6-1.6h9.2A1.6 1.6 0 0 1 13.6 4z" }),
+            h5("path", { key: "line", d: "M4.6 6.4h6.8" })
           ]);
         }
-        function FeatureRow({ t, feature, enabled, onToggle }) {
+        function FeatureRow({ t, feature, enabled, onToggle, subSwitches }) {
           const titleKey = enabled ? feature.toggleTitleKeys?.[0] ?? "toggleOnTitle" : feature.toggleTitleKeys?.[1] ?? "toggleOffTitle";
-          return h4("div", { style: S.row }, [
-            h4("div", { key: "main", style: S.rowMain }, [
-              h4("span", { key: "name", style: S.rowName }, t(feature.titleKey)),
-              h4("span", { key: "note", style: S.rowNote }, t(feature.noteKey))
+          return h5("div", { style: S.row }, [
+            h5("div", { key: "main", style: S.rowMain }, [
+              h5("span", { key: "name", style: S.rowName }, t(feature.titleKey)),
+              h5("span", { key: "note", style: S.rowNote }, t(feature.noteKey)),
+              subSwitches?.length ? h5("div", { key: "subs", style: S.subList }, subSwitches.map((sub) => h5("div", {
+                key: sub.id,
+                style: S.subRow
+              }, [
+                h5("span", { key: "label", style: S.subLabel }, t(sub.labelKey)),
+                h5("button", {
+                  key: "switch",
+                  type: "button",
+                  role: "switch",
+                  "aria-checked": sub.enabled,
+                  "aria-label": t(sub.labelKey),
+                  disabled: !enabled,
+                  onClick: sub.onToggle,
+                  style: {
+                    ...S.subSwitch,
+                    background: sub.enabled ? "#4d6bfe" : "rgba(128,128,128,0.35)",
+                    opacity: enabled ? 1 : 0.45
+                  }
+                }, h5("span", {
+                  style: { ...S.subKnob, transform: sub.enabled ? "translateX(14px)" : "translateX(2px)" }
+                }))
+              ]))) : null
             ]),
-            h4("button", {
+            h5("button", {
               key: "switch",
               type: "button",
               role: "switch",
@@ -1883,25 +3079,32 @@ window.__ModuleLoader__.load({
               title: t(titleKey),
               onClick: onToggle,
               style: { ...S.switch, background: enabled ? "#4d6bfe" : "rgba(128,128,128,0.35)" }
-            }, h4("span", {
+            }, h5("span", {
               style: { ...S.knob, transform: enabled ? "translateX(18px)" : "translateX(2px)" }
             }))
           ]);
         }
         function SundryPanel({ t }) {
-          const [keepalive, setKeepalive] = import_react4.default.useState(() => states.keepalive.enabled());
-          const [quickActions, setQuickActions] = import_react4.default.useState(() => states.quickActions.enabled());
-          const [addToChat, setAddToChat] = import_react4.default.useState(() => states.addToChat.enabled());
-          const [betterAdd, setBetterAdd] = import_react4.default.useState(() => states.betterSidebar.enabled());
-          const [tab, setTab] = import_react4.default.useState("features");
-          import_react4.default.useEffect(() => states.keepalive.subscribe(() => setKeepalive(states.keepalive.enabled())), []);
-          import_react4.default.useEffect(() => states.quickActions.subscribe(() => setQuickActions(states.quickActions.enabled())), []);
-          import_react4.default.useEffect(() => states.addToChat.subscribe(() => setAddToChat(states.addToChat.enabled())), []);
-          import_react4.default.useEffect(() => states.betterSidebar.subscribe(() => setBetterAdd(states.betterSidebar.enabled())), []);
+          const [keepalive, setKeepalive] = import_react5.default.useState(() => states.keepalive.enabled());
+          const [quickActions, setQuickActions] = import_react5.default.useState(() => states.quickActions.enabled());
+          const [addToChat, setAddToChat] = import_react5.default.useState(() => states.addToChat.enabled());
+          const [betterAdd, setBetterAdd] = import_react5.default.useState(() => states.betterSidebar.enabled());
+          const [githubOverview2, setGithubOverview] = import_react5.default.useState(() => states.githubOverview.enabled());
+          const [githubLeft, setGithubLeft] = import_react5.default.useState(() => states.githubLeft.enabled());
+          const [githubRight, setGithubRight] = import_react5.default.useState(() => states.githubRight.enabled());
+          const [tab, setTab] = import_react5.default.useState("features");
+          import_react5.default.useEffect(() => states.keepalive.subscribe(() => setKeepalive(states.keepalive.enabled())), []);
+          import_react5.default.useEffect(() => states.quickActions.subscribe(() => setQuickActions(states.quickActions.enabled())), []);
+          import_react5.default.useEffect(() => states.addToChat.subscribe(() => setAddToChat(states.addToChat.enabled())), []);
+          import_react5.default.useEffect(() => states.betterSidebar.subscribe(() => setBetterAdd(states.betterSidebar.enabled())), []);
+          import_react5.default.useEffect(() => states.githubOverview.subscribe(() => setGithubOverview(states.githubOverview.enabled())), []);
+          import_react5.default.useEffect(() => states.githubLeft.subscribe(() => setGithubLeft(states.githubLeft.enabled())), []);
+          import_react5.default.useEffect(() => states.githubRight.subscribe(() => setGithubRight(states.githubRight.enabled())), []);
           const switchOf = (feature) => {
             if (feature.id === "desktop-quick-actions") return [quickActions, states.quickActions.setEnabled];
             if (feature.id === "add-to-chat") return [addToChat, states.addToChat.setEnabled];
             if (feature.id === "better-sidebar-add-to-chat") return [betterAdd, states.betterSidebar.setEnabled];
+            if (feature.id === "github-overview") return [githubOverview2, states.githubOverview.setEnabled];
             return [keepalive, states.keepalive.setEnabled];
           };
           const isEnabled = (feature) => Boolean(switchOf(feature)[0]);
@@ -1909,12 +3112,16 @@ window.__ModuleLoader__.load({
             const [value, set] = switchOf(feature);
             set(!value);
           };
-          return h4("div", { style: S.root }, [
-            h4("div", { key: "head", style: S.head }, [
-              h4("h2", { key: "title", style: S.title }, t("pluginName")),
-              h4("span", { key: "version", style: S.version }, `${t("version")} ${version}`),
-              h4("span", { key: "links", style: S.headerRight }, [
-                h4("a", {
+          const githubSubSwitches = [
+            { id: "left", labelKey: "githubOverviewLeftShort", enabled: githubLeft, onToggle: () => setGithubLeft(states.githubLeft.setEnabled(!githubLeft)) },
+            { id: "right", labelKey: "githubOverviewRightShort", enabled: githubRight, onToggle: () => setGithubRight(states.githubRight.setEnabled(!githubRight)) }
+          ];
+          return h5("div", { style: S.root }, [
+            h5("div", { key: "head", style: S.head }, [
+              h5("h2", { key: "title", style: S.title }, t("pluginName")),
+              h5("span", { key: "version", style: S.version }, `${t("version")} ${version}`),
+              h5("span", { key: "links", style: S.headerRight }, [
+                h5("a", {
                   key: "github",
                   className: "dsu-pill",
                   style: S.pill,
@@ -1922,8 +3129,8 @@ window.__ModuleLoader__.load({
                   target: "_blank",
                   rel: "noreferrer",
                   title: t("githubTitle")
-                }, [h4(GitHubIcon, { key: "icon" }), "GitHub"]),
-                h4("a", {
+                }, [h5(GitHubIcon, { key: "icon" }), "GitHub"]),
+                h5("a", {
                   key: "feedback",
                   className: "dsu-pill",
                   style: S.pill,
@@ -1931,11 +3138,11 @@ window.__ModuleLoader__.load({
                   target: "_blank",
                   rel: "noreferrer",
                   title: t("feedbackTitle")
-                }, [h4(FeedbackIcon, { key: "icon" }), t("feedbackLabel")])
+                }, [h5(FeedbackIcon, { key: "icon" }), t("feedbackLabel")])
               ])
             ]),
-            h4("div", { key: "tabs", style: S.tabs, role: "tablist" }, [
-              h4("button", {
+            h5("div", { key: "tabs", style: S.tabs, role: "tablist" }, [
+              h5("button", {
                 key: "features-tab",
                 type: "button",
                 role: "tab",
@@ -1943,7 +3150,7 @@ window.__ModuleLoader__.load({
                 style: tab === "features" ? S.tabActive : S.tab,
                 onClick: () => setTab("features")
               }, `${t("features")} (${features2.length})`),
-              h4("button", {
+              h5("button", {
                 key: "updates-tab",
                 type: "button",
                 role: "tab",
@@ -1952,30 +3159,31 @@ window.__ModuleLoader__.load({
                 onClick: () => setTab("updates")
               }, t("tabUpdates"))
             ]),
-            tab === "features" ? h4("div", { key: "features", style: { ...S.section, ...S.tabPanel }, role: "tabpanel" }, [
-              h4("p", { key: "heading", style: S.heading }, `${t("features")} \xB7 ${features2.length}`),
-              features2.length === 0 ? h4("div", { key: "empty", style: S.empty }, [
-                h4("p", { key: "title", style: S.emptyTitle }, t("emptyTitle")),
-                h4("p", { key: "body", style: S.emptyBody }, t("emptyBody"))
-              ]) : h4("div", { key: "list", style: S.list }, features2.map((feature) => h4(FeatureRow, {
+            tab === "features" ? h5("div", { key: "features", style: { ...S.section, ...S.tabPanel }, role: "tabpanel" }, [
+              h5("p", { key: "heading", style: S.heading }, `${t("features")} \xB7 ${features2.length}`),
+              features2.length === 0 ? h5("div", { key: "empty", style: S.empty }, [
+                h5("p", { key: "title", style: S.emptyTitle }, t("emptyTitle")),
+                h5("p", { key: "body", style: S.emptyBody }, t("emptyBody"))
+              ]) : h5("div", { key: "list", style: S.list }, features2.map((feature) => h5(FeatureRow, {
                 key: feature.id,
                 t,
                 feature,
                 enabled: isEnabled(feature),
-                onToggle: () => toggle(feature)
+                onToggle: () => toggle(feature),
+                subSwitches: feature.id === "github-overview" ? githubSubSwitches : void 0
               })))
             ]) : null,
             // Always mounted: opening this plugin's settings page starts the update check,
             // even while the 功能 tab is shown; switching tabs keeps the result.
-            h4("div", {
+            h5("div", {
               key: "updates",
               style: { ...S.tabPanel, display: tab === "updates" ? "flex" : "none" },
               role: "tabpanel",
               "aria-hidden": tab !== "updates"
             }, [
-              h4(MarketUpdater, { key: "market-updater", t })
+              h5(MarketUpdater, { key: "market-updater", t })
             ]),
-            h4("p", { key: "footer", style: S.footer }, t("footer"))
+            h5("p", { key: "footer", style: S.footer }, t("footer"))
           ]);
         }
         function fallbackTranslate() {
@@ -1989,7 +3197,7 @@ window.__ModuleLoader__.load({
         }
         function SundrySection2(props) {
           const t = typeof props.t === "function" ? props.t : fallbackTranslate();
-          return h4(SundryPanel, { t });
+          return h5(SundryPanel, { t });
         }
         return SundrySection2;
       }
@@ -1999,6 +3207,9 @@ window.__ModuleLoader__.load({
       var QUICK_ACTIONS_STORAGE_KEY = "dsh-sundry:desktop-quick-actions";
       var ADD_TO_CHAT_STORAGE_KEY = "dsh-sundry:add-to-chat-menu";
       var BETTER_ADD_TO_CHAT_STORAGE_KEY = "dsh-sundry:better-sidebar-add-to-chat";
+      var GITHUB_OVERVIEW_STORAGE_KEY = "dsh-sundry:github-overview";
+      var GITHUB_OVERVIEW_LEFT_STORAGE_KEY = "dsh-sundry:github-overview:left";
+      var GITHUB_OVERVIEW_RIGHT_STORAGE_KEY = "dsh-sundry:github-overview:right";
       function readKeepaliveEnabled() {
         try {
           const stored = globalThis.localStorage?.getItem(KEEPALIVE_STORAGE_KEY);
@@ -2096,6 +3307,96 @@ window.__ModuleLoader__.load({
         } catch (error) {
         }
         for (const listener of betterSidebarAddListeners) listener();
+      }
+      function readGithubOverviewEnabled() {
+        try {
+          const stored = globalThis.localStorage?.getItem(GITHUB_OVERVIEW_STORAGE_KEY);
+          if (stored === "1") return true;
+          if (stored === "0") return false;
+        } catch (error) {
+        }
+        return false;
+      }
+      function readGithubOverviewLeftEnabled() {
+        try {
+          const stored = globalThis.localStorage?.getItem(GITHUB_OVERVIEW_LEFT_STORAGE_KEY);
+          if (stored === "1") return true;
+          if (stored === "0") return false;
+        } catch (error) {
+        }
+        return true;
+      }
+      function readGithubOverviewRightEnabled() {
+        try {
+          const stored = globalThis.localStorage?.getItem(GITHUB_OVERVIEW_RIGHT_STORAGE_KEY);
+          if (stored === "1") return true;
+          if (stored === "0") return false;
+        } catch (error) {
+        }
+        return true;
+      }
+      var githubOverviewEnabled = readGithubOverviewEnabled();
+      var githubOverviewLeftEnabled = readGithubOverviewLeftEnabled();
+      var githubOverviewRightEnabled = readGithubOverviewRightEnabled();
+      var githubOverviewListeners = /* @__PURE__ */ new Set();
+      var githubOverviewRuntime = null;
+      var githubOverviewRuntimeUsers = 0;
+      function subscribeGithubOverview(listener) {
+        githubOverviewListeners.add(listener);
+        return () => githubOverviewListeners.delete(listener);
+      }
+      function writeGithubOverviewSides() {
+        try {
+          globalThis.localStorage?.setItem(GITHUB_OVERVIEW_LEFT_STORAGE_KEY, githubOverviewLeftEnabled ? "1" : "0");
+          globalThis.localStorage?.setItem(GITHUB_OVERVIEW_RIGHT_STORAGE_KEY, githubOverviewRightEnabled ? "1" : "0");
+        } catch (error) {
+        }
+      }
+      function setGithubOverviewEnabled(next) {
+        githubOverviewEnabled = next === true;
+        try {
+          globalThis.localStorage?.setItem(GITHUB_OVERVIEW_STORAGE_KEY, githubOverviewEnabled ? "1" : "0");
+        } catch (error) {
+        }
+        if (githubOverviewEnabled) {
+          githubOverviewLeftEnabled = true;
+          githubOverviewRightEnabled = true;
+          writeGithubOverviewSides();
+        }
+        githubOverviewRuntime?.apply();
+        for (const listener of githubOverviewListeners) listener();
+      }
+      function setGithubOverviewLeftEnabled(next) {
+        githubOverviewLeftEnabled = next === true;
+        writeGithubOverviewSides();
+        githubOverviewRuntime?.apply();
+        for (const listener of githubOverviewListeners) listener();
+      }
+      function setGithubOverviewRightEnabled(next) {
+        githubOverviewRightEnabled = next === true;
+        writeGithubOverviewSides();
+        githubOverviewRuntime?.apply();
+        for (const listener of githubOverviewListeners) listener();
+      }
+      function acquireGithubOverviewRuntime(ctx, translate) {
+        if (githubOverviewRuntime === null) {
+          githubOverviewRuntime = createGithubOverviewRuntime({
+            ctx,
+            translate,
+            getEnabled: () => githubOverviewEnabled && (githubOverviewLeftEnabled || githubOverviewRightEnabled),
+            getShowLeft: () => githubOverviewEnabled && githubOverviewLeftEnabled,
+            getShowRight: () => githubOverviewEnabled && githubOverviewRightEnabled
+          });
+        }
+        githubOverviewRuntimeUsers += 1;
+        return githubOverviewRuntime;
+      }
+      function releaseGithubOverviewRuntime(runtime) {
+        githubOverviewRuntimeUsers = Math.max(0, githubOverviewRuntimeUsers - 1);
+        if (githubOverviewRuntimeUsers === 0 && githubOverviewRuntime === runtime) {
+          runtime.dispose();
+          githubOverviewRuntime = null;
+        }
       }
       var terminalKeepalive = {
         id: "terminal-keepalive",
@@ -2220,6 +3521,23 @@ window.__ModuleLoader__.load({
           };
         }
       };
+      var githubOverview = {
+        id: "github-overview",
+        titleKey: "githubOverviewName",
+        noteKey: "githubOverviewNote",
+        toggleTitleKeys: ["githubOverviewToggleOn", "githubOverviewToggleOff"],
+        enabled: () => githubOverviewEnabled,
+        subscribe: subscribeGithubOverview,
+        setEnabled: setGithubOverviewEnabled,
+        settingsRow: true,
+        install(ctx, translate) {
+          const runtime = acquireGithubOverviewRuntime(ctx, translate);
+          runtime.apply();
+          return () => {
+            releaseGithubOverviewRuntime(runtime);
+          };
+        }
+      };
       var desktopQuickActions = {
         id: "desktop-quick-actions",
         titleKey: "quickActionsName",
@@ -2244,16 +3562,19 @@ window.__ModuleLoader__.load({
         },
         settingsRow: true
       };
-      var features = [terminalKeepalive, desktopQuickActions, addToChatMenu, betterSidebarAddToChat];
+      var features = [terminalKeepalive, desktopQuickActions, addToChatMenu, betterSidebarAddToChat, githubOverview];
       var settingsStates = {
         keepalive: { enabled: () => keepaliveEnabled, subscribe: subscribeKeepalive, setEnabled: setKeepaliveEnabled },
         quickActions: { enabled: () => quickActionsEnabled, subscribe: subscribeQuickActions, setEnabled: setQuickActionsEnabled },
         addToChat: { enabled: () => addToChatEnabled, subscribe: subscribeAddToChat, setEnabled: setAddToChatEnabled },
-        betterSidebar: { enabled: () => betterSidebarAddEnabled, subscribe: subscribeBetterSidebarAdd, setEnabled: setBetterSidebarAddEnabled }
+        betterSidebar: { enabled: () => betterSidebarAddEnabled, subscribe: subscribeBetterSidebarAdd, setEnabled: setBetterSidebarAddEnabled },
+        githubOverview: { enabled: () => githubOverviewEnabled, subscribe: subscribeGithubOverview, setEnabled: setGithubOverviewEnabled },
+        githubLeft: { enabled: () => githubOverviewLeftEnabled, subscribe: subscribeGithubOverview, setEnabled: setGithubOverviewLeftEnabled },
+        githubRight: { enabled: () => githubOverviewRightEnabled, subscribe: subscribeGithubOverview, setEnabled: setGithubOverviewRightEnabled }
       };
       var SundrySection = createSettings({ features, states: settingsStates, version: VERSION });
       var plugin = {
-        inject: ["locale", "slots", "sidebarRightTabs", "contextMenus", "conversation", "sessions"],
+        inject: ["locale", "slots", "sidebarRightTabs", "sidebarRight", "contextMenus", "conversation", "sessions", "layout", "uiWorkspace", "workspaces"],
         apply(ctx) {
           let t = (key) => dictionaries.zh[key] ?? dictionaries.en[key] ?? key;
           ctx.effect(() => ctx.locale.register(NS, dictionaries), "dsh-sundry: locale");

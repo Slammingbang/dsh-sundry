@@ -7,6 +7,7 @@
  */
 import { DESKTOP_ROUTE, createDesktopHandler } from './restart.js'
 import { MARKET_HOST_ROUTE, createMarketHandler } from './market-host.js'
+import { GITHUB_OVERVIEW_ROUTE, createGithubOverviewHandler } from './github-overview-host.js'
 
 export const name = 'dsh-sundry'
 
@@ -109,4 +110,11 @@ export function apply(ctx) {
     auth: 'required',
     handler: withAdmission(ctx, marketHandler),
   }), 'dsh-sundry: market updater route')
+  const githubOverviewHandler = createGithubOverviewHandler()
+  ctx.effect(() => ctx.webServer.register({
+    kind: 'exact',
+    path: GITHUB_OVERVIEW_ROUTE,
+    auth: 'required',
+    handler: withAdmission(ctx, githubOverviewHandler),
+  }), 'dsh-sundry: github overview route')
 }

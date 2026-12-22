@@ -65,6 +65,17 @@ export function createSettings({ features, states, version }) {
       rowMain: { flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '3px' },
       rowName: { fontSize: '13px', fontWeight: 600 },
       rowNote: { fontSize: '11.5px', color: 'var(--dsw-alias-label-secondary)', lineHeight: 1.45 },
+      subList: { display: 'flex', flexDirection: 'column', gap: '6px', marginTop: '8px' },
+      subRow: { display: 'flex', alignItems: 'center', gap: '8px' },
+      subLabel: { fontSize: '11.5px', color: 'var(--dsw-alias-label-secondary)', minWidth: '72px' },
+      subSwitch: {
+        width: 30, height: 18, borderRadius: 9, border: 'none', padding: 0,
+        position: 'relative', cursor: 'pointer', flexShrink: 0, transition: 'background 0.18s, opacity 0.18s',
+      },
+      subKnob: {
+        position: 'absolute', top: 2, left: 0, width: 14, height: 14, borderRadius: 7,
+        background: '#fff', transition: 'transform 0.18s', display: 'block',
+      },
       // Same switch geometry and colors as dsh-lazy-mount.
       switch: {
         width: 38,
@@ -125,7 +136,7 @@ export function createSettings({ features, states, version }) {
       ])
     }
 
-    function FeatureRow({ t, feature, enabled, onToggle }) {
+    function FeatureRow({ t, feature, enabled, onToggle, subSwitches }) {
       const titleKey = enabled
         ? (feature.toggleTitleKeys?.[0] ?? 'toggleOnTitle')
         : (feature.toggleTitleKeys?.[1] ?? 'toggleOffTitle')
@@ -133,6 +144,29 @@ export function createSettings({ features, states, version }) {
         h('div', { key: 'main', style: S.rowMain }, [
           h('span', { key: 'name', style: S.rowName }, t(feature.titleKey)),
           h('span', { key: 'note', style: S.rowNote }, t(feature.noteKey)),
+          subSwitches?.length
+            ? h('div', { key: 'subs', style: S.subList }, subSwitches.map((sub) => h('div', {
+                key: sub.id, style: S.subRow,
+              }, [
+                h('span', { key: 'label', style: S.subLabel }, t(sub.labelKey)),
+                h('button', {
+                  key: 'switch',
+                  type: 'button',
+                  role: 'switch',
+                  'aria-checked': sub.enabled,
+                  'aria-label': t(sub.labelKey),
+                  disabled: !enabled,
+                  onClick: sub.onToggle,
+                  style: {
+                    ...S.subSwitch,
+                    background: sub.enabled ? '#4d6bfe' : 'rgba(128,128,128,0.35)',
+                    opacity: enabled ? 1 : 0.45,
+                  },
+                }, h('span', {
+                  style: { ...S.subKnob, transform: sub.enabled ? 'translateX(14px)' : 'translateX(2px)' },
+                })),
+              ])))
+            : null,
         ]),
         h('button', {
           key: 'switch',
@@ -154,15 +188,22 @@ export function createSettings({ features, states, version }) {
       const [quickActions, setQuickActions] = React.useState(() => states.quickActions.enabled())
       const [addToChat, setAddToChat] = React.useState(() => states.addToChat.enabled())
       const [betterAdd, setBetterAdd] = React.useState(() => states.betterSidebar.enabled())
+      const [githubOverview, setGithubOverview] = React.useState(() => states.githubOverview.enabled())
+      const [githubLeft, setGithubLeft] = React.useState(() => states.githubLeft.enabled())
+      const [githubRight, setGithubRight] = React.useState(() => states.githubRight.enabled())
       const [tab, setTab] = React.useState('features')
       React.useEffect(() => states.keepalive.subscribe(() => setKeepalive(states.keepalive.enabled())), [])
       React.useEffect(() => states.quickActions.subscribe(() => setQuickActions(states.quickActions.enabled())), [])
       React.useEffect(() => states.addToChat.subscribe(() => setAddToChat(states.addToChat.enabled())), [])
       React.useEffect(() => states.betterSidebar.subscribe(() => setBetterAdd(states.betterSidebar.enabled())), [])
+      React.useEffect(() => states.githubOverview.subscribe(() => setGithubOverview(states.githubOverview.enabled())), [])
+      React.useEffect(() => states.githubLeft.subscribe(() => setGithubLeft(states.githubLeft.enabled())), [])
+      React.useEffect(() => states.githubRight.subscribe(() => setGithubRight(states.githubRight.enabled())), [])
       const switchOf = (feature) => {
         if (feature.id === 'desktop-quick-actions') return [quickActions, states.quickActions.setEnabled]
         if (feature.id === 'add-to-chat') return [addToChat, states.addToChat.setEnabled]
         if (feature.id === 'better-sidebar-add-to-chat') return [betterAdd, states.betterSidebar.setEnabled]
+        if (feature.id === 'github-overview') return [githubOverview, states.githubOverview.setEnabled]
         return [keepalive, states.keepalive.setEnabled]
       }
       const isEnabled = (feature) => Boolean(switchOf(feature)[0])
@@ -170,6 +211,10 @@ export function createSettings({ features, states, version }) {
         const [value, set] = switchOf(feature)
         set(!value)
       }
+      const githubSubSwitches = [
+        { id: 'left', labelKey: 'githubOverviewLeftShort', enabled: githubLeft, onToggle: () => setGithubLeft(states.githubLeft.setEnabled(!githubLeft)) },
+        { id: 'right', labelKey: 'githubOverviewRightShort', enabled: githubRight, onToggle: () => setGithubRight(states.githubRight.setEnabled(!githubRight)) },
+      ]
       return h('div', { style: S.root }, [
         h('div', { key: 'head', style: S.head }, [
           h('h2', { key: 'title', style: S.title }, t('pluginName')),
@@ -211,6 +256,7 @@ export function createSettings({ features, states, version }) {
                     feature,
                     enabled: isEnabled(feature),
                     onToggle: () => toggle(feature),
+                    subSwitches: feature.id === 'github-overview' ? githubSubSwitches : undefined,
                   }))),
             ])
           : null,
