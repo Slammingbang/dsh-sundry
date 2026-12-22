@@ -1513,7 +1513,7 @@ window.__ModuleLoader__.load({
       .dsu-gh-root--side .dsu-gh-body{flex:1;min-height:0;overflow:hidden;flex-direction:column;gap:10px}
       .dsu-gh-root--side .dsu-gh-list.is-hidden{display:none}
       .dsu-gh-root--side .dsu-gh-detail{width:auto;flex:1;height:100%;min-height:0;border:none;box-shadow:none;background:transparent;padding:0}
-      .dsu-gh-root--side .dsu-gh-actions-bar{background:var(--dsw-alias-bg-layer-2);padding-bottom:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;position:sticky;bottom:0}
+      .dsu-gh-root--side .dsu-gh-actions-bar{background:var(--dsw-alias-bg-layer-2);padding:10px 12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;position:sticky;bottom:0;border-radius:10px;margin:0 2px;box-sizing:border-box}
       .dsu-gh-root--side .dsu-gh-actions-bar .dsu-gh-btn{width:100%;box-sizing:border-box;padding-left:6px;padding-right:6px}
       @media (max-width:1100px){.dsu-gh-detail{width:360px}}
       @media (max-width:900px){.dsu-gh-body{flex-direction:column}.dsu-gh-detail{width:auto;max-height:52%}}
