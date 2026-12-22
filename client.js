@@ -1681,11 +1681,13 @@ window.__ModuleLoader__.load({
           const previous = store.getSnapshot().detail;
           if (previous.key === item.key && previous.data?.ok === true) return previous.data;
           store.set({ detail: { key: item.key, item, loading: true, error: null, data: previous.key === item.key ? previous.data : null } });
+          const requestedKey = item.key;
           const body = await fetchOverviewDetail({ repo: item.repo, number: item.number, type: item.type });
           if (disposed) return body;
+          if (store.getSnapshot().detail.key !== requestedKey) return body;
           store.set({
             detail: {
-              key: item.key,
+              key: requestedKey,
               item,
               loading: false,
               error: body?.ok === true ? null : body?.error ?? "gh-unavailable",
@@ -1972,11 +1974,12 @@ window.__ModuleLoader__.load({
           if (typeof login === "string" && login !== "") subtitleParts.push(format(t("githubOverviewLoginLabel"), { login }));
           subtitleParts.push(fetchedAt ? format(t("githubOverviewLastUpdated"), { time: formatRelativeTime(fetchedAt, Date.now(), lang) }) : t("githubOverviewNever"));
           const detailOpen = snapshot.detail.key !== null;
+          const detailOnly = surface === "right" && detailOpen;
           return h3("div", {
             className: `dsu-gh-root${surface === "right" ? " dsu-gh-root--side" : ""}`,
             style: { height: "100%", maxHeight: "100%", minHeight: 0, overflow: "hidden", display: "flex", flexDirection: "column" }
           }, [
-            h3("div", { key: "header", className: "dsu-gh-header" }, [
+            detailOnly ? null : h3("div", { key: "header", className: "dsu-gh-header" }, [
               h3("div", { key: "brand", className: "dsu-gh-brand" }, h3(GitHubMark)),
               h3("div", { key: "titles", className: "dsu-gh-heading" }, [
                 h3("h2", { key: "title", className: "dsu-gh-title" }, t("githubOverviewTitle")),
@@ -2003,13 +2006,13 @@ window.__ModuleLoader__.load({
                 surface === "main" ? h3("button", { key: "back", type: "button", className: "dsu-gh-btn", onClick: onClose }, t("githubOverviewBack")) : null
               ])
             ]),
-            h3("div", { key: "categories", className: "dsu-gh-categories" }, [...CATEGORY_ORDER, "ignored"].map((category) => h3("button", {
+            detailOnly ? null : h3("div", { key: "categories", className: "dsu-gh-categories" }, [...CATEGORY_ORDER, "ignored"].map((category) => h3("button", {
               key: category,
               type: "button",
               className: `dsu-gh-chip${activeCategory === category ? " is-active" : ""}`,
               onClick: () => store.set({ category })
             }, `${categoryLabel(t, category)} ${categoryCount(category)}`))),
-            snapshot.error !== null ? h3("div", { key: "banner", className: "dsu-gh-banner" }, snapshot.data?.stale === true ? `${t("githubOverviewStale")} \xB7 ${t(errorMessageKey(snapshot.error))}` : t(errorMessageKey(snapshot.error))) : null,
+            detailOnly || snapshot.error === null ? null : h3("div", { key: "banner", className: "dsu-gh-banner" }, snapshot.data?.stale === true ? `${t("githubOverviewStale")} \xB7 ${t(errorMessageKey(snapshot.error))}` : t(errorMessageKey(snapshot.error))),
             h3("div", { key: "body", className: "dsu-gh-body", style: { flex: 1, minHeight: 0, overflow: "hidden" } }, [
               h3(
                 "div",
