@@ -225,8 +225,8 @@ export function createSettings({ features, states, version }) {
         set(!value)
       }
       const githubSubSwitches = [
-        { id: 'left', labelKey: 'githubOverviewLeftShort', enabled: githubLeft, onToggle: () => setGithubLeft(states.githubLeft.setEnabled(!githubLeft)) },
-        { id: 'right', labelKey: 'githubOverviewRightShort', enabled: githubRight, onToggle: () => setGithubRight(states.githubRight.setEnabled(!githubRight)) },
+        { id: 'left', labelKey: 'githubOverviewLeftShort', enabled: githubLeft, onToggle: () => states.githubLeft.setEnabled(!githubLeft) },
+        { id: 'right', labelKey: 'githubOverviewRightShort', enabled: githubRight, onToggle: () => states.githubRight.setEnabled(!githubRight) },
       ]
       return h('div', { style: S.root }, [
         h('div', { key: 'head', style: S.head }, [
