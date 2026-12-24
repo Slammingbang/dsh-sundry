@@ -3,7 +3,8 @@
     export const NS = 'dshPersonal'
 
     /** Keep in step with package.json when releasing. */
-    export const VERSION = '1.6.2'
+    // Replaced at build time from package.json by scripts/build-client.mjs.
+    export const VERSION = typeof __DSH_SUNDRY_VERSION__ === 'string' ? __DSH_SUNDRY_VERSION__ : '0.0.0-dev'
 
     export const dictionaries = {
       zh: {

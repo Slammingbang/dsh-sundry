@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.4 — 2026-12-24
+
+- 修复：设置页标题显示的插件版本号写死在 `locales.js`，发版时不会跟着 `package.json` 走（界面仍显示 1.6.2）。改为构建时由 `scripts/build-client.mjs` 从 `package.json` 注入 `__DSH_SUNDRY_VERSION__`，以后发版只改一个地方。
+
 ## 1.6.3 — 2026-12-24
 
 - 设置页新增「兼容性」标签：读取 profile 里全部已安装插件声明的 DSH 兼容范围（优先 `engines.dsh`，否则 `@deepseek-ai/dsh*` 的 peer 范围），对照当前或手输的目标 DSH 版本给出兼容/不兼容/未声明；升级 DSH 前可先填新版本预判哪些插件会被拦。Host 新增 `GET /api/dsh-sundry/compat?dsh=<version>`，与其他路由一样走宿主准入。

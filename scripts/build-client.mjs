@@ -9,6 +9,7 @@ import { dirname, join } from 'node:path'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const root = join(here, '..')
+const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
 
 const result = await build({
   entryPoints: [join(root, 'src/client/plugin.js')],
@@ -21,6 +22,9 @@ const result = await build({
   minify: true,
   legalComments: 'none',
   logLevel: 'warning',
+  define: {
+    __DSH_SUNDRY_VERSION__: JSON.stringify(pkg.version),
+  },
 })
 
 const code = result.outputFiles[0].text
