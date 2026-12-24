@@ -96,6 +96,30 @@ function sendJson(response, status, payload) {
   response.end(body)
 }
 
+const DSH_PACKAGE = '@deepseek-ai/dsh'
+let versionCache = { at: 0, tags: {}, versions: [] }
+
+/** 读取 npm 上 DSH 的已发布版本，缓存 10 分钟；失败返回空列表由调用方兜底。 */
+async function loadDshVersions() {
+  const now = Date.now()
+  if (now - versionCache.at < 10 * 60_000 && versionCache.versions.length > 0) return versionCache
+  try {
+    const response = await fetch(`https://registry.npmjs.org/${encodeURIComponent(DSH_PACKAGE)}`, {
+      headers: { accept: 'application/json', 'user-agent': 'dsh-sundry' },
+      signal: AbortSignal.timeout(6000),
+    })
+    if (!response.ok) throw new Error(`HTTP ${response.status}`)
+    const doc = await response.json()
+    const tags = doc?.['dist-tags'] ?? {}
+    const versions = Object.keys(doc?.versions ?? {}).filter((v) => semver.valid(v) !== null)
+    versions.sort((a, b) => semver.rcompare(a, b))
+    versionCache = { at: now, tags, versions }
+    return versionCache
+  } catch {
+    return { at: now, tags: {}, versions: [] }
+  }
+}
+
 /** @returns {(request: import('node:http').IncomingMessage, response: import('node:http').ServerResponse) => Promise<void>} */
 export function createCompatHandler() {
   return async function handler(request, response) {
@@ -106,6 +130,18 @@ export function createCompatHandler() {
       return sendJson(response, 400, { ok: false, error: 'bad request url' })
     }
     if (request.method !== 'GET') return sendJson(response, 405, { ok: false, error: 'method not allowed' })
+    if (url.searchParams.get('action') === 'versions') {
+      const current = url.searchParams.get('current') ?? ''
+      const loaded = await loadDshVersions()
+      const versions = new Set(loaded.versions.slice(0, 15))
+      if (semver.valid(current) !== null) versions.add(current)
+      return sendJson(response, 200, {
+        ok: true,
+        current,
+        tags: loaded.tags,
+        versions: [...versions].sort((a, b) => semver.rcompare(a, b)),
+      })
+    }
     const target = url.searchParams.get('dsh') ?? ''
     if (semver.valid(target) === null) return sendJson(response, 400, { ok: false, error: 'invalid dsh version' })
 

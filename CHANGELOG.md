@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.6.6 — 2026-12-24
+
+- 修复：dsh-better-sidebar 文件树右键的「添加到对话（@引用）」只注册给文件（`dirs: false`），文件夹行看不到该条目。现在文件和文件夹都可使用，文件夹按 `@文件夹/` 语法插入带文件夹外观的引用 chip。
+- 修复：该功能运行所需的 `sessions` / `conversation` 服务没有加入 better-sidebar 的注入列表，点击时会报 `cannot get property 'sessions' without inject`；现已补上。
+
+## 1.6.5 — 2026-12-24
+
+- 调整：兼容性检查并入「插件更新」标签页顶部，不再单独占一个标签；更新前先看兼容性，顺手。
+- 目标 DSH 版本改为下拉选择：选项来自 npm 上已发布的 DSH 版本（当前运行版本始终在列表里），切换即重新判定。
+- 每个插件行直接显示兼容结论（兼容/不兼容/未声明），不再需要单独列表。
+
 ## 1.6.4 — 2026-12-24
 
 - 修复：设置页标题显示的插件版本号写死在 `locales.js`，发版时不会跟着 `package.json` 走（界面仍显示 1.6.2）。改为构建时由 `scripts/build-client.mjs` 从 `package.json` 注入 `__DSH_SUNDRY_VERSION__`，以后发版只改一个地方。

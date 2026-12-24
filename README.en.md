@@ -2,7 +2,7 @@
 
 English ｜ [简体中文](README.md)
 
-> Small everyday DSH tweaks in one bundle: an experimental built-in terminal keepalive, a Tools menu in the Windows desktop title bar, "Add to chat (@ reference)" file context actions (native file tabs + dsh-better-sidebar), a cross-repository GitHub overview, and plugin updates in Settings (npm / GitHub first, dshmarket fallback).
+> Small everyday DSH tweaks in one bundle: an experimental built-in terminal keepalive, a Tools menu in the Windows desktop title bar, "Add to chat (@ reference)" file/folder context actions (native file tabs + dsh-better-sidebar), a cross-repository GitHub overview, and plugin updates in Settings (npm / GitHub first, dshmarket fallback).
 
 ## Screenshots
 
@@ -42,10 +42,10 @@ Enabled by default; turn it off in Settings → Sundry plugins to remove the Too
 
 ### Add to chat (@ reference) in context menus
 
-Both entry points insert the file as a real `@file` reference into the draft of the Session that owns the file: existing text is kept, nothing is sent, and focus returns to the composer. They appear for files only and are disabled while the draft cannot take references.
+Both entry points insert the file or folder as a real `@` reference into the draft of the Session that owns it: existing text is kept, nothing is sent, and focus returns to the composer. They are disabled while the draft cannot take references.
 
-- **Native file tab**: the right-sidebar file tab context menu has an "Add to chat" row at the bottom (default on, own switch).
-- **dsh-better-sidebar**: contributes an "Add to chat (@ reference)" row to its file tree menu through its public `registerFileAction` API, with its own switch; it is registered only when dsh-better-sidebar is installed. better-sidebar's own plain-text "Add to chat" stays untouched.
+- **Native file tab**: the right-sidebar file tab context menu has an "Add to chat" row at the bottom (default on, own switch; a file tab itself only ever shows files).
+- **dsh-better-sidebar**: contributes an "Add to chat (@ reference)" row to its file tree menu through its public `registerFileAction` API, available for both files and folders, with its own switch; it is registered only when dsh-better-sidebar is installed. better-sidebar's own plain-text "Add to chat" stays untouched.
 
 ### GitHub overview
 

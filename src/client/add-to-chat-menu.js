@@ -1,4 +1,5 @@
 // Native file-tab context-menu contribution that inserts an @file reference.
+// This target only ever represents files; folder support lives in the better-sidebar action.
 import { parseFileAddress, absoluteFilePath, formatFileMention, fileBaseName, AtGlyph } from './file-reference.js'
 
     export function registerAddToChatMenu(ctx, translate) {

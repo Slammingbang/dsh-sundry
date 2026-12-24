@@ -56,6 +56,39 @@ const C = {
     background: 'transparent', color: 'var(--dsw-alias-label-primary)', cursor: 'pointer',
   },
   progress: { fontSize: '12px', color: 'var(--dsw-alias-label-secondary)' },
+  compatBar: {
+    display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap',
+    padding: '8px 10px', borderRadius: '8px',
+    border: '1px solid rgba(128,128,128,0.18)', background: 'rgba(128,128,128,0.06)',
+  },
+  compatLabel: { fontSize: '12.5px', fontWeight: 600 },
+  compatSelect: {
+    padding: '4px 8px', borderRadius: '7px', fontSize: '12px', maxWidth: '220px',
+    border: '1px solid rgba(128,128,128,0.32)', background: 'transparent', color: 'inherit', fontFamily: 'inherit',
+  },
+  pickerWrap: { position: 'relative', display: 'inline-flex' },
+  pickerButton: {
+    display: 'inline-flex', alignItems: 'center', gap: '8px', minWidth: '150px',
+    padding: '4px 8px', borderRadius: '7px', fontSize: '12px',
+    border: '1px solid rgba(128,128,128,0.32)', background: 'transparent', color: 'inherit',
+    fontFamily: 'inherit', cursor: 'pointer', textAlign: 'left',
+  },
+  pickerCaret: { marginLeft: 'auto', opacity: 0.6, fontSize: '10px' },
+  pickerMenu: {
+    position: 'absolute', top: 'calc(100% + 4px)', left: 0, minWidth: '180px',
+    maxHeight: '260px', overflowY: 'auto', padding: '4px', zIndex: 60,
+    background: 'var(--dsw-alias-bg-layer-1, #1f1f1f)',
+    border: '1px solid var(--dsw-alias-border-l1, rgba(128,128,128,0.32))',
+    borderRadius: '8px', boxShadow: '0 6px 20px rgba(0,0,0,0.35)',
+  },
+  pickerItem: {
+    display: 'block', width: '100%', textAlign: 'left', padding: '5px 8px',
+    border: 'none', background: 'transparent', color: 'inherit',
+    fontFamily: 'inherit', fontSize: '12px', borderRadius: '5px', cursor: 'pointer', whiteSpace: 'nowrap',
+  },
+  pickerItemActive: { background: 'rgba(77,107,254,0.18)', color: '#4d6bfe' },
+  compatSummary: { fontSize: '11.5px', color: 'var(--dsw-alias-label-secondary)' },
+  compatNote: { fontSize: '11.5px', marginTop: 2 },
   notice: { display: 'flex', flexDirection: 'column', gap: '6px' },
   noticeLine: { fontSize: '12.5px', margin: 0, color: 'var(--dsw-alias-label-primary)' },
   warn: {
@@ -74,6 +107,14 @@ function errorText(t, error) {
   }
   if (error.code === 'MARKET_UNSUPPORTED') return t('marketUnsupported')
   return format(t('marketError'), { msg: error.message || error.code })
+}
+
+function bootVersion() {
+  try {
+    return globalThis.__DSH_BOOT__?.release?.version ?? ''
+  } catch {
+    return ''
+  }
 }
 
 function failureText(t, code, message) {
@@ -121,6 +162,34 @@ function ItemIcon({ item }) {
       : h('span', { style: C.iconFallback }, String(item.title || item.name || '?').slice(0, 1).toUpperCase()))
 }
 
+function VersionPicker({ t, value, versions, onChange }) {
+  const [open, setOpen] = React.useState(false)
+  const wrapRef = React.useRef(null)
+  React.useEffect(() => {
+    if (!open) return undefined
+    const close = (event) => {
+      if (wrapRef.current !== null && !wrapRef.current.contains(event.target)) setOpen(false)
+    }
+    document.addEventListener('mousedown', close)
+    return () => document.removeEventListener('mousedown', close)
+  }, [open])
+  const label = (version) => (version === bootVersion() ? `${version} · ${t('compatCurrentTag')}` : version)
+  return h('div', { ref: wrapRef, style: C.pickerWrap }, [
+    h('button', {
+      key: 'button', type: 'button', style: C.pickerButton,
+      onClick: () => setOpen((value) => !value),
+    }, [
+      h('span', { key: 'text' }, label(value) || '…'),
+      h('span', { key: 'caret', style: C.pickerCaret }, '▼'),
+    ]),
+    open ? h('div', { key: 'menu', style: C.pickerMenu }, versions.map((version) => h('button', {
+      key: version, type: 'button',
+      style: { ...C.pickerItem, ...(version === value ? C.pickerItemActive : {}) },
+      onClick: () => { setOpen(false); onChange(version) },
+    }, label(version)))) : null,
+  ])
+}
+
 /**
  * @param {{ t: (key: string) => string }} props
  */
@@ -133,6 +202,11 @@ export function MarketUpdater({ t }) {
   const [running, setRunning] = React.useState(false)
   const [current, setCurrent] = React.useState(null)
   const [notice, setNotice] = React.useState(null)
+  const [compatVersions, setCompatVersions] = React.useState([])
+  const [compatTarget, setCompatTarget] = React.useState(() => bootVersion())
+  const [compat, setCompat] = React.useState(null)
+  const [compatLoading, setCompatLoading] = React.useState(false)
+  const [compatError, setCompatError] = React.useState(null)
 
   const aliveRef = React.useRef(true)
   const runningRef = React.useRef(false)
@@ -145,6 +219,27 @@ export function MarketUpdater({ t }) {
   const updateItem = (name, patch) => {
     setItems((prev) => prev.map((item) => (item.name === name ? { ...item, ...patch } : item)))
   }
+
+  const loadCompat = React.useCallback(async (version) => {
+    if (typeof version !== 'string' || version === '') return
+    setCompatLoading(true)
+    setCompatError(null)
+    try {
+      const response = await fetch(`/api/dsh-sundry/compat?dsh=${encodeURIComponent(version)}`, {
+        headers: { accept: 'application/json' }, cache: 'no-store',
+      })
+      const body = await response.json().catch(() => null)
+      if (!response.ok || body?.ok !== true) throw new Error(body?.error ?? `HTTP ${response.status}`)
+      if (aliveRef.current) setCompat(body)
+    } catch (err) {
+      if (aliveRef.current) {
+        setCompat(null)
+        setCompatError(String(err?.message ?? err))
+      }
+    } finally {
+      if (aliveRef.current) setCompatLoading(false)
+    }
+  }, [])
 
   const check = async (force = false) => {
     if (runningRef.current) return
@@ -174,6 +269,22 @@ export function MarketUpdater({ t }) {
       loadedRef.current = true
       void check()
     }
+    const current = bootVersion()
+    if (current !== '') void loadCompat(current)
+    ;(async () => {
+      try {
+        const response = await fetch(`/api/dsh-sundry/compat?action=versions&current=${encodeURIComponent(current)}`, {
+          headers: { accept: 'application/json' }, cache: 'no-store',
+        })
+        const body = await response.json().catch(() => null)
+        if (aliveRef.current && body?.ok === true && Array.isArray(body.versions)) {
+          setCompatVersions(body.versions)
+          if (body.versions.length > 0) setCompatTarget((value) => value || body.versions[0])
+        }
+      } catch {
+        // Version list is optional; the current version still works.
+      }
+    })()
     return () => { aliveRef.current = false }
   }, [])
 
@@ -263,6 +374,23 @@ export function MarketUpdater({ t }) {
     }, loading ? t('marketChecking') : t('marketCheck')),
   ]))
   children.push(h('p', { key: 'hint', style: C.hint }, t('marketHint')))
+  const compatText = (status) => t(`compatStatus${status[0].toUpperCase()}${status.slice(1)}`)
+  const compatNames = new Map((compat?.plugins ?? []).map((plugin) => [plugin.name, plugin]))
+  const compatChoices = compatVersions.length > 0 ? compatVersions : [compatTarget].filter((value) => value !== '')
+  children.push(h('div', { key: 'compat', style: C.compatBar }, [
+    h('span', { key: 'label', style: C.compatLabel }, t('compatTitle')),
+    h(VersionPicker, {
+      key: 'select', t, value: compatTarget, versions: compatChoices,
+      onChange: (next) => { setCompatTarget(next); void loadCompat(next) },
+    }),
+    h('button', {
+      key: 'run', type: 'button', style: C.ghost, disabled: compatLoading,
+      onClick: () => { void loadCompat(compatTarget) },
+    }, compatLoading ? t('compatChecking') : t('compatCheck')),
+    compat === null ? null : h('span', { key: 'sum', style: C.compatSummary },
+      `${t('compatSummary')} ${compat.total} · ${t('compatStatusOk')} ${compat.counts.ok} · ${t('compatStatusBad')} ${compat.counts.bad} · ${t('compatStatusUndeclared')} ${compat.counts.undeclared}`),
+    compatError === null ? null : h('span', { key: 'err', style: C.error }, compatError),
+  ]))
 
   if (error !== null) children.push(h('p', { key: 'error', style: C.error }, errorText(t, error)))
 
@@ -316,6 +444,16 @@ export function MarketUpdater({ t }) {
             h('div', { key: 'name', style: C.pkgName }, item.title || item.name),
             item.description ? h('div', { key: 'desc', style: C.pkgDesc }, item.description) : null,
             h('div', { key: 'meta', style: C.pkgMeta }, renderMeta(t, item)),
+            compatNames.has(item.name)
+              ? h('div', {
+                  key: 'compat',
+                  style: {
+                    ...C.compatNote,
+                    color: compatNames.get(item.name).status === 'bad' ? '#e05252'
+                      : compatNames.get(item.name).status === 'undeclared' ? '#c98a1b' : undefined,
+                  },
+                }, `${t('compatTitle')}：${compatText(compatNames.get(item.name).status)}${compatNames.get(item.name).note ? `（${compatNames.get(item.name).note}）` : ''}`)
+              : null,
             item.status === 'managed'
               ? h('div', { key: 'note', style: C.pkgNote }, t(item.managedKind === 'self' ? 'marketManagedSelf' : 'marketManagedOfficial'))
               : null,

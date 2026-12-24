@@ -372,7 +372,7 @@ import { createSettings } from './settings.js'
         let disposed = false
         let stopWait
         try {
-          stopWait = ctx.inject(['betterSidebar'], (betterCtx) => {
+          stopWait = ctx.inject(['betterSidebar', 'sessions', 'conversation'], (betterCtx) => {
             if (disposed) return
             try {
               offAction = registerBetterSidebarAction(betterCtx, translate, () => betterSidebarAddEnabled)

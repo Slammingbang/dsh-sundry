@@ -59,11 +59,12 @@ const h = React.createElement
       return directory.replace(/\\/g, '/').replace(/\/+$/, '') + '/' + normalized.replace(/^(?:\.\/)+/, '')
     }
 
-    /** `@path` text, quoted when the path has whitespace; undefined when unrepresentable. */
-    export function formatFileMention(path) {
+    /** `@path` text for a file or directory, quoted when needed; undefined when unrepresentable. */
+    export function formatFileMention(path, kind = 'file') {
       if (typeof path !== 'string' || path === '') return undefined
-      if (/[\u0000-\u001f\u007f-\u009f"]/u.test(path)) return undefined
-      return /\s/u.test(path) ? `@"${path}"` : `@${path}`
+      const target = kind === 'directory' ? `${path.replace(/[\\/]+$/, '')}/` : path
+      if (/[\u0000-\u001f\u007f-\u009f"]/u.test(target)) return undefined
+      return /\s/u.test(target) ? `@"${target}"` : `@${target}`
     }
 
     /** The last path segment, used as the reference chip label. */
@@ -86,22 +87,22 @@ const h = React.createElement
     }
 
     /**
-     * Add a 添加到对话 row to the native context menu of every open file tab,
-     * mirroring the built-in file-menu reference insertion: it inserts an
-     * `@file` reference chip into that Session's draft without sending.
+     * Insert a file or folder as an `@` reference chip into its Session draft
+     * without sending, mirroring the built-in file-menu reference insertion.
      */
 
-    export function insertFileReference(ctx, sessionId, rawPath) {
+    export function insertFileReference(ctx, sessionId, rawPath, isDirectory = false) {
       const path = String(rawPath).replace(/\\/g, '/')
-      const mention = formatFileMention(path)
+      const mention = formatFileMention(path, isDirectory ? 'directory' : 'file')
       if (mention === undefined) throw new Error('path cannot be written as an @ reference')
       const binding = ctx.sessions.binding(sessionId)
       if (binding === undefined) throw new Error('session is not open')
       const input = ctx.conversation.input.for(binding.ctx)
       if (!input.canInsertReferences()) throw new Error('the draft cannot take references right now')
       if (!input.addReferences([{
-        source: 'reference', ref: mention, label: fileBaseName(path),
-        appearance: 'file', clipboardText: mention,
+        source: 'reference', ref: mention,
+        label: isDirectory ? `${fileBaseName(path)}/` : fileBaseName(path),
+        appearance: isDirectory ? 'folder' : 'file', clipboardText: mention,
       }])) throw new Error('the editor refused the reference')
       input.focus()
     }

@@ -2,7 +2,7 @@
 
 [English](README.en.md) ｜ 简体中文
 
-> 日常 DSH 小改动的合集：实验性内置终端保活、Windows 桌面端顶部「工具」菜单、文件右键「添加到对话（@引用）」（原生标签页 + dsh-better-sidebar）、跨仓库 GitHub 总览，以及设置页里的插件更新（npm / GitHub 优先，dshmarket 回退）。
+> 日常 DSH 小改动的合集：实验性内置终端保活、Windows 桌面端顶部「工具」菜单、文件/文件夹右键「添加到对话（@引用）」（原生标签页 + dsh-better-sidebar）、跨仓库 GitHub 总览，以及设置页里的插件更新（npm / GitHub 优先，dshmarket 回退）。
 
 ## 界面预览
 
@@ -42,10 +42,10 @@
 
 ### 右键添加到对话（@引用）
 
-两条入口都会把文件作为真正的 `@文件` 引用插入**该文件所属会话**的输入框：保留原草稿、不发送、焦点回到输入框；只对文件出现，草稿不可编辑时不可用。
+两条入口都会把文件或文件夹作为真正的 `@引用` 插入**该项所属会话**的输入框：保留原草稿、不发送、焦点回到输入框；草稿不可编辑时不可用。
 
-- **原生文件标签页**：DSH 右侧栏打开的文件标签页右键菜单底部有「添加到对话」，默认开启，有自己的开关。
-- **dsh-better-sidebar**：在它的文件树右键菜单贡献一条「添加到对话（@引用）」（`icon` 为 `@`，通过它的 `registerFileAction` 扩展点），独立开关；仅在安装了 dsh-better-sidebar 时注册。better-sidebar 自带的纯文本「添加到对话」保持不变。
+- **原生文件标签页**：DSH 右侧栏打开的文件标签页右键菜单底部有「添加到对话」，默认开启，有自己的开关（文件标签页本身只有文件）。
+- **dsh-better-sidebar**：在它的文件树右键菜单贡献一条「添加到对话（@引用）」（`icon` 为 `@`，通过它的 `registerFileAction` 扩展点），文件和文件夹都可用，独立开关；仅在安装了 dsh-better-sidebar 时注册。better-sidebar 自带的纯文本「添加到对话」保持不变。
 
 ### GitHub 总览
 
@@ -72,11 +72,11 @@
 
 ### 兼容性
 
-在「设置 → 小插件合集 → 兼容性」标签页：
+在「设置 → 小插件合集 → 插件更新」标签页顶部的「DSH 兼容性检查」区域：
 
-- 列出 profile 里全部已安装插件，显示已装版本与它声明的 DSH 兼容范围（优先 `engines.dsh`，没有则取 `@deepseek-ai/dsh*` 的 peer 范围）。
-- 顶部可填**目标 DSH 版本**（默认当前运行版本），点「检查」按该版本重新判定：兼容 / 不兼容 / 未声明。
-- 升级 DSH 前先填新版本号，能提前看出哪些插件会被宿主拒绝、哪些没声明范围只能实测。
+- 目标 DSH 版本用**下拉框选择**（当前运行版本 + npm 上已发布的 DSH 版本），切换后立即按该版本判定。
+- 每个已安装插件行显示兼容结论：兼容 / 不兼容 / 未声明；判断依据优先 `engines.dsh`，没有则取 `@deepseek-ai/dsh*` 的 peer 范围。
+- 升级 DSH 前选一个新版本号，就能提前看出哪些插件会被宿主拒绝、哪些没声明范围只能实测。
 - Host 路由：`GET /api/dsh-sundry/compat?dsh=<version>`，与其他路由一样走宿主准入。
 
 ### 标题行入口
@@ -141,7 +141,7 @@ dsh-sundry/
     desktop-menu.js          Windows 顶栏「工具」菜单
     file-reference.js        @引用工具函数
     add-to-chat-menu.js      原生文件标签页右键「添加到对话」
-    better-sidebar-action.js better-sidebar 文件右键「添加到对话（@引用）」
+    better-sidebar-action.js better-sidebar 文件/文件夹右键「添加到对话（@引用）」
   scripts/build-client.mjs   esbuild 打包脚本
   cordis.patch.yml           bundle patch
   locale/zh.json

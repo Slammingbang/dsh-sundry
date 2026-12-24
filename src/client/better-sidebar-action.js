@@ -1,4 +1,4 @@
-// dsh-better-sidebar file-tree action that inserts an @file reference.
+// dsh-better-sidebar file-tree action that inserts an @file or @folder reference.
 import React from 'react'
 import { insertFileReference, AtGlyph } from './file-reference.js'
 
@@ -12,12 +12,12 @@ export function registerBetterSidebarAction(ctx, translate, when) {
     label: () => translate('addToChatRef'),
     icon: (size) => h(AtGlyph, { size }),
     order: 30,
-    dirs: false,
+    dirs: true,
     when,
-    run: ({ path, sessionId, fail }) => {
+    run: ({ path, sessionId, isDir, fail }) => {
       try {
         if (sessionId === undefined) throw new Error(translate('addToChatNoSession'))
-        insertFileReference(ctx, sessionId, path)
+        insertFileReference(ctx, sessionId, path, isDir)
       } catch (error) {
         fail(error instanceof Error ? error.message : String(error))
       }
