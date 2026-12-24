@@ -2,6 +2,7 @@
 import React from 'react'
 import { dictionaries } from './locales.js'
 import { MarketUpdater } from './market-updater.js'
+import { CompatPanel } from './compat.js'
 
 const h = React.createElement
 const REPO_URL = 'https://github.com/Slammingbang/dsh-sundry'
@@ -254,6 +255,11 @@ export function createSettings({ features, states, version }) {
             style: tab === 'updates' ? S.tabActive : S.tab,
             onClick: () => setTab('updates'),
           }, t('tabUpdates')),
+          h('button', {
+            key: 'compat-tab', type: 'button', role: 'tab', 'aria-selected': tab === 'compat',
+            style: tab === 'compat' ? S.tabActive : S.tab,
+            onClick: () => setTab('compat'),
+          }, t('tabCompat')),
         ]),
         tab === 'features'
           ? h('div', { key: 'features', style: { ...S.section, ...S.tabPanel }, role: 'tabpanel' }, [
@@ -271,6 +277,11 @@ export function createSettings({ features, states, version }) {
                     onToggle: () => toggle(feature),
                     subSwitches: feature.id === 'github-overview' ? githubSubSwitches : undefined,
                   }))),
+            ])
+          : null,
+        tab === 'compat'
+          ? h('div', { key: 'compat', style: { ...S.section, ...S.tabPanel }, role: 'tabpanel' }, [
+              h(CompatPanel, { key: 'compat-panel', t }),
             ])
           : null,
         // Always mounted: opening this plugin's settings page starts the update check,

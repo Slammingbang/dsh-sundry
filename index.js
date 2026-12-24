@@ -8,6 +8,7 @@
 import { DESKTOP_ROUTE, createDesktopHandler } from './restart.js'
 import { MARKET_HOST_ROUTE, createMarketHandler } from './market-host.js'
 import { GITHUB_OVERVIEW_ROUTE, createGithubOverviewHandler } from './github-overview-host.js'
+import { COMPAT_ROUTE, createCompatHandler } from './compat-host.js'
 
 export const name = 'dsh-sundry'
 
@@ -117,4 +118,11 @@ export function apply(ctx) {
     auth: 'required',
     handler: withAdmission(ctx, githubOverviewHandler),
   }), 'dsh-sundry: github overview route')
+  const compatHandler = createCompatHandler()
+  ctx.effect(() => ctx.webServer.register({
+    kind: 'exact',
+    path: COMPAT_ROUTE,
+    auth: 'required',
+    handler: withAdmission(ctx, compatHandler),
+  }), 'dsh-sundry: compatibility route')
 }

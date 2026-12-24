@@ -1,6 +1,6 @@
 {
   "name": "dsh-sundry",
-  "version": "1.6.2",
+  "version": "1.6.3",
   "icon": "./icon.svg",
   "type": "module",
   "description": "Small everyday DeepSeek Harness tweaks in one bundle. Ships an experimental terminal keepalive, desktop titlebar Reload/Restart quick actions, and a cross-repository GitHub overview.",
@@ -42,6 +42,7 @@
     "restart.js",
     "market-host.js",
     "github-overview-host.js",
+    "compat-host.js",
     "cordis.patch.yml",
     "locale/*.json",
     "icon.svg",
@@ -73,5 +74,8 @@
   },
   "devDependencies": {
     "esbuild": "^0.28.2"
+  },
+  "dependencies": {
+    "semver": "^7.8.6"
   }
 }
