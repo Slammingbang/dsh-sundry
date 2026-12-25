@@ -67,6 +67,7 @@ In Settings → Sundry plugins → **Updates** tab:
 - **Source priority**: checks and updates through **npm / GitHub** first, using DSH's own `PluginManager.updateBundle` (npm packages from the configured registry; GitHub-installed updatable packages via a new pinned commit). `dshmarket`'s public update API v1 is used only when both npm and GitHub are unreachable (or the Host route is unavailable); the panel shows the current source or that it fell back to dshmarket.
 - **Every installed plugin is listed**: icon, title, description, `package · vcurrent`; updatable rows show `→ vnew`, up-to-date rows say "up to date", official/built-in/local (link/file) plugins show why they cannot be auto-updated, failed checks show the error, and disabled plugins are marked.
 - **Updating**: "Update all" sits beside "Check for updates" in the top-right corner. Updating stays disabled until the check finishes; afterwards "Update all (N)" or per-row "Update / Retry" are available. Progress is shown, and each row ends as updated or with a readable failure reason.
+- **Background batch**: closing the settings panel does not stop an update; reopening the Updates tab reattaches to the running batch and shows live progress and the final result, without re-checking or starting a duplicate update.
 - **Restart / refresh notice**: after updating, the panel says whether a page refresh or a DSH restart is needed; refresh offers a button, restart points to Tools → Restart DSH at the top or reopening the app.
 - Official/built-in plugins are not offered as updates, so `not-removable` style errors do not appear.
 
@@ -101,7 +102,7 @@ D:\项目\dsh工具\dsh-sundry
 Open Settings → Sundry plugins: the header shows the name, version and GitHub / Feedback links; below it are two tabs:
 
 - **`Features (5)`**: Built-in terminal keepalive, Desktop quick actions, Add to chat on native tabs, better-sidebar Add to chat (@ reference), and GitHub overview (the parent switch with left-sidebar and right-sidebar child switches); each has its own switch (state in localStorage).
-- **`Updates`**: the plugin update list and controls described above.
+- **`Updates`**: the plugin update list and controls described above, plus the DSH compatibility check at the top.
 
 ## How it works
 

@@ -9,6 +9,38 @@ import { failureHintKey, format, invalidateMarketCheckCache, loadMarketCompat, u
 
 const h = React.createElement
 
+/**
+ * Update progress lives outside the component so closing the settings panel
+ * does not lose a running batch. The component unmounts; this store and the
+ * async loop keep going, and the next mount reattaches to the same state.
+ */
+const updateStore = {
+  running: false,
+  total: 0,
+  current: null,
+  items: null,
+  notice: null,
+  listeners: new Set(),
+  subscribe(listener) {
+    updateStore.listeners.add(listener)
+    return () => updateStore.listeners.delete(listener)
+  },
+  emit() {
+    for (const listener of [...updateStore.listeners]) {
+      try { listener() } catch { /* keep other listeners alive */ }
+    }
+  },
+  patch(next) {
+    Object.assign(updateStore, next)
+    updateStore.emit()
+  },
+  setItem(name, patch) {
+    if (updateStore.items === null) return
+    updateStore.items = updateStore.items.map((item) => (item.name === name ? { ...item, ...patch } : item))
+    updateStore.emit()
+  },
+}
+
 const C = {
   root: { display: 'flex', flexDirection: 'column', gap: '10px' },
   head: { display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' },
@@ -216,10 +248,6 @@ export function MarketUpdater({ t }) {
   const capsRef = React.useRef(caps)
   capsRef.current = caps
 
-  const updateItem = (name, patch) => {
-    setItems((prev) => prev.map((item) => (item.name === name ? { ...item, ...patch } : item)))
-  }
-
   const loadCompat = React.useCallback(async (version) => {
     if (typeof version !== 'string' || version === '') return
     setCompatLoading(true)
@@ -243,6 +271,7 @@ export function MarketUpdater({ t }) {
 
   const check = async (force = false) => {
     if (runningRef.current) return
+    updateStore.patch({ items: null, notice: null })
     setLoading(true)
     setError(null)
     setNotice(null)
@@ -265,9 +294,25 @@ export function MarketUpdater({ t }) {
 
   React.useEffect(() => {
     aliveRef.current = true
-    if (!loadedRef.current) {
+    const sync = () => {
+      if (updateStore.items !== null) {
+        setItems(updateStore.items)
+        setData((current) => current ?? { total: updateStore.items.length, source: 'direct' })
+        setLoading(false)
+      }
+      setRunning(updateStore.running)
+      setCurrent(updateStore.current)
+      setNotice(updateStore.notice)
+    }
+    sync()
+    const unsubscribe = updateStore.subscribe(sync)
+    // A batch that started before this mount keeps priority: reattach to it
+    // instead of re-checking and resetting the list.
+    if (!updateStore.running && updateStore.notice === null && !loadedRef.current) {
       loadedRef.current = true
       void check()
+    } else {
+      loadedRef.current = true
     }
     const current = bootVersion()
     if (current !== '') void loadCompat(current)
@@ -285,11 +330,14 @@ export function MarketUpdater({ t }) {
         // Version list is optional; the current version still works.
       }
     })()
-    return () => { aliveRef.current = false }
+    return () => {
+      unsubscribe()
+      aliveRef.current = false
+    }
   }, [])
 
   const runBatch = async (onlyNames) => {
-    if (runningRef.current) return
+    if (runningRef.current || updateStore.running) return
     if (data === null) return
     const wanted = Array.isArray(onlyNames) ? new Set(onlyNames) : null
     const queue = itemsRef.current.filter((item) => {
@@ -299,21 +347,26 @@ export function MarketUpdater({ t }) {
     }).map((item) => item.name)
     if (queue.length === 0 || (capsRef.current === null && itemsRef.current.find((item) => item.name === queue[0])?.gate !== 'host')) return
     runningRef.current = true
-    setRunning(true)
-    setNotice(null)
+    const totalCount = queue.length
+    updateStore.patch({
+      running: true,
+      total: totalCount,
+      current: null,
+      notice: null,
+      items: itemsRef.current.map((item) => ({ ...item })),
+    })
     let ok = 0
     let failed = 0
     let restartNeeded = false
     let refreshNeeded = false
-    const totalCount = queue.length
     for (let index = 0; index < queue.length; index++) {
       const name = queue[index]
-      const target = itemsRef.current.find((item) => item.name === name)
-      updateItem(name, { state: 'updating', errorCode: null, errorMessage: null })
-      if (aliveRef.current) setCurrent({ index: index + 1, total: totalCount, name, percent: null })
+      const target = (updateStore.items ?? []).find((item) => item.name === name)
+      if (target === undefined) continue
+      updateStore.setItem(name, { state: 'updating', errorCode: null, errorMessage: null })
+      updateStore.patch({ current: { index: index + 1, total: totalCount, name, percent: null } })
       const onProgress = (percent) => {
-        if (!aliveRef.current) return
-        setCurrent((cur) => (cur !== null && cur.name === name ? { ...cur, percent } : cur))
+        updateStore.patch({ current: { index: index + 1, total: totalCount, name, percent } })
       }
       let result
       try {
@@ -325,19 +378,16 @@ export function MarketUpdater({ t }) {
         ok += 1
         if (result.restartRequired) restartNeeded = true
         if (result.refreshRequired) refreshNeeded = true
-        updateItem(name, { state: 'done', installedVersion: result.installedVersion || target.latestVersion })
+        updateStore.setItem(name, { state: 'done', installedVersion: result.installedVersion || target.latestVersion })
       } else {
         failed += 1
-        updateItem(name, { state: 'failed', errorCode: result.code ?? 'UPDATE_FAILED', errorMessage: result.message ?? '' })
+        updateStore.setItem(name, { state: 'failed', errorCode: result.code ?? 'UPDATE_FAILED', errorMessage: result.message ?? '' })
       }
     }
     if (ok > 0) invalidateMarketCheckCache()
     if (ok > 0 && !restartNeeded && !refreshNeeded) refreshNeeded = true
     runningRef.current = false
-    if (!aliveRef.current) return
-    setCurrent(null)
-    setRunning(false)
-    setNotice({ ok, failed, restartNeeded, refreshNeeded })
+    updateStore.patch({ running: false, current: null, notice: { ok, failed, restartNeeded, refreshNeeded } })
   }
 
   const total = data?.total ?? 0
