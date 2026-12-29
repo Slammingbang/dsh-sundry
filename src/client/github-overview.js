@@ -3,8 +3,8 @@ import React from 'react'
 import { NS } from './locales.js'
 import { fetchOverviewDetail, fetchOverviewList } from './github-overview-api.js'
 import {
-  buildHandoffText, CATEGORY_ORDER, computeUnreadCount, errorMessageKey, formatRelativeTime,
-  groupByRepo, isUnreadItem, parseReadKeys, repoName,
+  buildHandoffText, CATEGORY_ORDER, computeUnreadCount, errorMessageKey, filterCompletedItems, formatRelativeTime,
+  groupByRepo, isUnreadItem, parseReadKeys, repoName, sortByDateDesc,
 } from './github-overview-logic.js'
 
 const h = React.createElement
@@ -17,6 +17,18 @@ const IGNORED_STORAGE_KEY = 'dsh-sundry:github-overview:ignored'
 const NORMAL_INTERVAL_MS = 5 * 60 * 1000
 const ERROR_INTERVAL_MS = 15 * 60 * 1000
 const DETAIL_CACHE_TTL_MS = 2 * 60 * 1000
+const LIST_PAGE_SIZE = 40
+const COMPLETED_TYPE_OPTIONS = [
+  ['all', 'githubOverviewFilterAll'],
+  ['pr', 'githubOverviewFilterPr'],
+  ['issue', 'githubOverviewFilterIssue'],
+]
+const COMPLETED_DATE_OPTIONS = [
+  ['all', 'githubOverviewFilterAll'],
+  ['7d', 'githubOverviewFilter7d'],
+  ['30d', 'githubOverviewFilter30d'],
+  ['90d', 'githubOverviewFilter90d'],
+]
 const STYLE_ID = 'dsh-sundry-github-style'
 
 function readStorage(key) {
@@ -65,13 +77,20 @@ function ensureStyles() {
 .dsu-gh-chip{border:1px solid rgba(128,128,128,.24);background:transparent;color:var(--dsw-alias-label-secondary);border-radius:999px;padding:4px 10px;font:inherit;font-size:11.5px;line-height:1.2;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
 .dsu-gh-chip:hover{background:rgba(128,128,128,.12);border-color:rgba(128,128,128,.4)}
 .dsu-gh-chip.is-active{background:rgba(77,107,254,.14);border-color:rgba(77,107,254,.48);color:var(--dsw-alias-label-primary);font-weight:600}
+.dsu-gh-filters{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:-6px 0 12px;font-size:11.5px}
+.dsu-gh-filter-label{color:var(--dsw-alias-label-secondary);margin-left:4px}
+.dsu-gh-filter-label:first-child{margin-left:0}
+.dsu-gh-filter-count{color:var(--dsw-alias-label-secondary);margin-left:auto}
+.dsu-gh-filters .dsu-gh-chip{padding:3px 8px;font-size:11px}
 .dsu-gh-body{flex:1;min-height:0;display:flex;gap:18px}
 .dsu-gh-list{flex:1;min-width:0;overflow:auto;display:flex;flex-direction:column;gap:18px;padding:2px 4px 10px 2px}
 .dsu-gh-group{display:flex;flex-direction:column;gap:8px}
 .dsu-gh-group-head{display:flex;align-items:center;gap:8px;padding:0 4px;font-size:12px;font-weight:600;color:var(--dsw-alias-label-secondary)}
 .dsu-gh-repo-mark{width:7px;height:7px;border-radius:50%;background:#4d6bfe;box-shadow:0 0 0 3px rgba(77,107,254,.13);flex:none}
 .dsu-gh-count{height:17px;line-height:17px;padding:0 7px;border-radius:9px;background:rgba(128,128,128,.13);font-size:10.5px;font-weight:500}
-.dsu-gh-row{display:flex;gap:12px;align-items:flex-start;padding:13px 15px;border:1px solid var(--dsw-alias-border-l1);border-radius:13px;background:var(--dsw-alias-bg-layer-2);cursor:pointer;transition:border-color .15s,background .15s,transform .15s,box-shadow .15s}
+.dsu-gh-row{display:flex;gap:12px;align-items:flex-start;padding:13px 15px;border:1px solid var(--dsw-alias-border-l1);border-radius:13px;background:var(--dsw-alias-bg-layer-2);cursor:pointer;transition:border-color .15s,background .15s,transform .15s,box-shadow .15s;content-visibility:auto;contain-intrinsic-size:auto 62px}
+.dsu-gh-more{align-self:center;border:1px solid rgba(128,128,128,.3);background:rgba(128,128,128,.1);color:inherit;border-radius:9px;padding:7px 14px;font:inherit;font-size:12px;line-height:1.2;cursor:pointer}
+.dsu-gh-more:hover{background:rgba(128,128,128,.2);border-color:rgba(128,128,128,.48)}
 .dsu-gh-row:hover{border-color:rgba(77,107,254,.42);background:rgba(77,107,254,.055);transform:translateY(-1px);box-shadow:0 8px 22px rgba(0,0,0,.13)}
 .dsu-gh-row.is-selected{border-color:rgba(77,107,254,.58);background:rgba(77,107,254,.10)}
 .dsu-gh-type{width:28px;height:28px;border-radius:9px;flex:none;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;letter-spacing:.02em;margin-top:1px}
@@ -146,6 +165,7 @@ function reasonLabel(t, reason) {
   if (reason === 'replied') return t('githubOverviewReasonReplied')
   if (reason === 'involved') return t('githubOverviewReasonInvolved')
   if (reason === 'new_issue') return t('githubOverviewReasonNew')
+  if (reason === 'completed') return t('githubOverviewReasonCompleted')
   return t('githubOverviewReasonMention')
 }
 
@@ -157,6 +177,7 @@ function categoryLabel(t, category) {
   if (category === 'replied') return t('githubOverviewCategoryReplied')
   if (category === 'involved') return t('githubOverviewCategoryInvolved')
   if (category === 'new_issue') return t('githubOverviewCategoryNew')
+  if (category === 'completed') return t('githubOverviewCategoryCompleted')
   if (category === 'ignored') return t('githubOverviewCategoryIgnored')
   return t('githubOverviewCategoryMention')
 }
@@ -242,7 +263,10 @@ export function createGithubOverviewRuntime({ ctx, translate, getEnabled, getSho
 
   function markAllRead() {
     const snapshot = store.getSnapshot()
-    const items = (snapshot.data?.items ?? []).filter(item => !snapshot.ignoredKeys.has(item.key))
+    const items = (snapshot.data?.items ?? []).filter(item => (
+      !snapshot.ignoredKeys.has(item.key)
+      && !(Array.isArray(item.reasons) && item.reasons.includes('completed'))
+    ))
     const next = new Set(snapshot.readKeys)
     for (const item of items) if (typeof item?.key === 'string') next.add(item.key)
     persistReads(next)
@@ -576,13 +600,21 @@ export function createGithubOverviewRuntime({ ctx, translate, getEnabled, getSho
     const t = typeof props?.t === 'function' ? props.t : translate
     const surface = props?.surface === 'right' ? 'right' : 'main'
     const onClose = typeof props?.onClose === 'function' ? props.onClose : closePanel
+    const [visibleLimit, setVisibleLimit] = React.useState(LIST_PAGE_SIZE)
+    const [completedType, setCompletedType] = React.useState('all')
+    const [completedRange, setCompletedRange] = React.useState('7d')
+    const activeCategory = snapshot.category ?? 'all'
     React.useEffect(() => {
       void refresh(false)
     }, [])
+    React.useEffect(() => {
+      setVisibleLimit(LIST_PAGE_SIZE)
+    }, [activeCategory, completedType, completedRange])
     const derived = React.useMemo(() => {
       const items = snapshot.data?.items ?? []
       const ignoredKeys = snapshot.ignoredKeys ?? new Set()
       const nonIgnoredItems = []
+      const completedItems = []
       const categoryCounts = Object.create(null)
       let ignoredCount = 0
       for (const item of items) {
@@ -590,30 +622,79 @@ export function createGithubOverviewRuntime({ ctx, translate, getEnabled, getSho
           ignoredCount += 1
           continue
         }
+        const reasons = Array.isArray(item.reasons) ? item.reasons : []
+        if (reasons.includes('completed')) {
+          completedItems.push(item)
+          continue
+        }
         nonIgnoredItems.push(item)
         categoryCounts.all = (categoryCounts.all ?? 0) + 1
-        for (const reason of Array.isArray(item.reasons) ? item.reasons : []) {
+        for (const reason of reasons) {
           categoryCounts[reason] = (categoryCounts[reason] ?? 0) + 1
         }
       }
+      categoryCounts.completed = completedItems.length
       categoryCounts.ignored = ignoredCount
-      const activeCategory = snapshot.category ?? 'all'
+      const completedList = sortByDateDesc(completedItems)
+      const completedFiltered = filterCompletedItems(completedList, completedType, completedRange)
       const visibleItems = activeCategory === 'ignored'
         ? items.filter(item => ignoredKeys.has(item.key))
-        : (activeCategory === 'all'
-            ? nonIgnoredItems
-            : nonIgnoredItems.filter(item => Array.isArray(item.reasons) && item.reasons.includes(activeCategory)))
+        : activeCategory === 'completed'
+          ? completedFiltered
+          : (activeCategory === 'all'
+              ? nonIgnoredItems
+              : nonIgnoredItems.filter(item => Array.isArray(item.reasons) && item.reasons.includes(activeCategory)))
       return {
-        items, ignoredKeys, nonIgnoredItems, activeCategory, visibleItems,
-        groups: groupByRepo(visibleItems),
+        items, ignoredKeys, nonIgnoredItems, completedItems, activeCategory, visibleItems,
+        groups: activeCategory === 'completed' ? [] : groupByRepo(visibleItems),
         categoryCounts,
         unread: computeUnreadCount(nonIgnoredItems, {
           readKeys: snapshot.readKeys, lastSeenAt: snapshot.lastSeenAt,
         }),
       }
-    }, [snapshot.data, snapshot.ignoredKeys, snapshot.category, snapshot.readKeys, snapshot.lastSeenAt])
-    const { items, ignoredKeys, nonIgnoredItems, activeCategory, visibleItems, groups, categoryCounts, unread } = derived
+    }, [snapshot.data, snapshot.ignoredKeys, snapshot.category, snapshot.readKeys, snapshot.lastSeenAt, completedType, completedRange])
+    const { items, ignoredKeys, nonIgnoredItems, completedItems, visibleItems, groups, categoryCounts, unread } = derived
+    const shownGroups = React.useMemo(() => {
+      if (activeCategory === 'completed') return []
+      let remaining = visibleLimit
+      const out = []
+      for (const group of groups) {
+        if (remaining <= 0) break
+        const slice = group.items.slice(0, remaining)
+        out.push({ repo: group.repo, total: group.items.length, items: slice })
+        remaining -= slice.length
+      }
+      return out
+    }, [activeCategory, groups, visibleLimit])
     const lang = currentLang()
+    const renderRow = (item) => {
+      const selected = snapshot.detail.key === item.key
+      const unreadItem = isUnreadItem(item, { readKeys: snapshot.readKeys, lastSeenAt: snapshot.lastSeenAt })
+      return h('div', {
+        key: item.key,
+        className: `dsu-gh-row${selected ? ' is-selected' : ''}`,
+        role: 'button',
+        tabIndex: 0,
+        onClick: () => selectItem(item),
+        onKeyDown: (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); selectItem(item) } },
+      }, [
+        h('div', { key: 'icon', className: `dsu-gh-type dsu-gh-type--${item.type === 'pr' ? 'pr' : 'issue'}` }, item.type === 'pr' ? 'PR' : 'I'),
+        h('div', { key: 'main', className: 'dsu-gh-row-main' }, [
+          h('div', { key: 'top', className: 'dsu-gh-row-top' }, [
+            h('span', { key: 'key', className: 'dsu-gh-key' }, `${item.repo}#${item.number}`),
+            h('span', { key: 'title', className: 'dsu-gh-row-title' }, item.title),
+          ]),
+          h('div', { key: 'meta', className: 'dsu-gh-meta' }, [
+            ...(item.reasons ?? []).map(reason => h('span', {
+              key: reason,
+              className: `dsu-gh-tag${reason === 'review_requested' ? ' dsu-gh-tag--review' : reason === 'new_issue' ? ' dsu-gh-tag--new' : ''}`,
+            }, reasonLabel(t, reason))),
+            h('span', { key: 'time', className: 'dsu-gh-time' }, formatRelativeTime(item.updatedAt, Date.now(), lang)),
+          ]),
+        ]),
+        unreadItem ? h('span', { key: 'dot', className: 'dsu-gh-unread', title: t('githubOverviewUnread') }) : null,
+      ])
+    }
     const fetchedAt = snapshot.data?.fetchedAt
     const login = snapshot.data?.login
     const subtitleParts = [t('githubOverviewSubtitle')]
@@ -645,7 +726,7 @@ export function createGithubOverviewRuntime({ ctx, translate, getEnabled, getSho
             disabled: nonIgnoredItems.length === 0,
             onClick: markAllRead,
           }, unread > 0 ? format(t('githubOverviewMarkAllReadCount'), { n: unread }) : t('githubOverviewMarkAllRead')),
-          surface === 'main' && nonIgnoredItems.length > 0 && getShowRight()
+          surface === 'main' && (nonIgnoredItems.length > 0 || completedItems.length > 0) && getShowRight()
             ? h('button', { key: 'right', type: 'button', className: 'dsu-gh-btn', title: t('githubOverviewOpenRight'), onClick: openRightTab }, t('githubOverviewOpenRight'))
             : null,
           surface === 'main'
@@ -657,7 +738,24 @@ export function createGithubOverviewRuntime({ ctx, translate, getEnabled, getSho
         key: category, type: 'button',
         className: `dsu-gh-chip${activeCategory === category ? ' is-active' : ''}`,
         onClick: () => store.set({ category }),
-      }, `${categoryLabel(t, category)} ${categoryCounts[category] ?? 0}`))),
+      }, category === 'completed' ? categoryLabel(t, category) : `${categoryLabel(t, category)} ${categoryCounts[category] ?? 0}`))),
+      detailOnly || activeCategory !== 'completed'
+        ? null
+        : h('div', { key: 'completed-filters', className: 'dsu-gh-filters' }, [
+            h('span', { key: 'type-label', className: 'dsu-gh-filter-label' }, t('githubOverviewFilterType')),
+            ...COMPLETED_TYPE_OPTIONS.map(([value, labelKey]) => h('button', {
+              key: `type-${value}`, type: 'button',
+              className: `dsu-gh-chip${completedType === value ? ' is-active' : ''}`,
+              onClick: () => setCompletedType(value),
+            }, t(labelKey))),
+            h('span', { key: 'date-label', className: 'dsu-gh-filter-label' }, t('githubOverviewFilterDate')),
+            ...COMPLETED_DATE_OPTIONS.map(([value, labelKey]) => h('button', {
+              key: `date-${value}`, type: 'button',
+              className: `dsu-gh-chip${completedRange === value ? ' is-active' : ''}`,
+              onClick: () => setCompletedRange(value),
+            }, t(labelKey))),
+            h('span', { key: 'count', className: 'dsu-gh-filter-count' }, format(t('githubOverviewFilterCount'), { n: visibleItems.length })),
+          ]),
       detailOnly || snapshot.error === null
         ? null
         : h('div', { key: 'banner', className: 'dsu-gh-banner' }, snapshot.data?.stale === true
@@ -670,44 +768,27 @@ export function createGithubOverviewRuntime({ ctx, translate, getEnabled, getSho
                 ? h('div', { key: 'loading', className: 'dsu-gh-loading' }, t('githubOverviewLoading'))
                 : h('div', { key: 'empty', className: 'dsu-gh-empty' }, [
                     h('div', { key: 'icon', className: 'dsu-gh-empty-icon' }, h(GitHubMark, { size: 28 })),
-                    h('div', { key: 'title', className: 'dsu-gh-empty-title' }, items.length === 0 ? t('githubOverviewEmpty') : t('githubOverviewCategoryEmpty')),
+                    h('div', { key: 'title', className: 'dsu-gh-empty-title' }, items.length === 0 ? t('githubOverviewEmpty') : activeCategory === 'completed' && completedItems.length > 0 ? t('githubOverviewFilterEmpty') : t('githubOverviewCategoryEmpty')),
                     h('div', { key: 'hint' }, t('githubOverviewEmptyHint')),
                   ]))
-            : groups.map(group => h('section', { key: group.repo, className: 'dsu-gh-group' }, [
-                h('div', { key: 'head', className: 'dsu-gh-group-head' }, [
-                  h('span', { key: 'mark', className: 'dsu-gh-repo-mark' }),
-                  h('span', { key: 'name' }, group.repo),
-                  h('span', { key: 'count', className: 'dsu-gh-count' }, String(group.items.length)),
-                ]),
-                ...group.items.map(item => {
-                  const selected = snapshot.detail.key === item.key
-                  const unreadItem = isUnreadItem(item, { readKeys: snapshot.readKeys, lastSeenAt: snapshot.lastSeenAt })
-                  return h('div', {
-                    key: item.key,
-                    className: `dsu-gh-row${selected ? ' is-selected' : ''}`,
-                    role: 'button',
-                    tabIndex: 0,
-                    onClick: () => selectItem(item),
-                    onKeyDown: (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); selectItem(item) } },
-                  }, [
-                    h('div', { key: 'icon', className: `dsu-gh-type dsu-gh-type--${item.type === 'pr' ? 'pr' : 'issue'}` }, item.type === 'pr' ? 'PR' : 'I'),
-                    h('div', { key: 'main', className: 'dsu-gh-row-main' }, [
-                      h('div', { key: 'top', className: 'dsu-gh-row-top' }, [
-                        h('span', { key: 'key', className: 'dsu-gh-key' }, `${item.repo}#${item.number}`),
-                        h('span', { key: 'title', className: 'dsu-gh-row-title' }, item.title),
+            : [
+                activeCategory === 'completed'
+                  ? h('section', { key: 'completed', className: 'dsu-gh-group' }, visibleItems.slice(0, visibleLimit).map(renderRow))
+                  : shownGroups.map(group => h('section', { key: group.repo, className: 'dsu-gh-group' }, [
+                      h('div', { key: 'head', className: 'dsu-gh-group-head' }, [
+                        h('span', { key: 'mark', className: 'dsu-gh-repo-mark' }),
+                        h('span', { key: 'name' }, group.repo),
+                        h('span', { key: 'count', className: 'dsu-gh-count' }, String(group.total)),
                       ]),
-                      h('div', { key: 'meta', className: 'dsu-gh-meta' }, [
-                        ...(item.reasons ?? []).map(reason => h('span', {
-                          key: reason,
-                          className: `dsu-gh-tag${reason === 'review_requested' ? ' dsu-gh-tag--review' : reason === 'new_issue' ? ' dsu-gh-tag--new' : ''}`,
-                        }, reasonLabel(t, reason))),
-                        h('span', { key: 'time', className: 'dsu-gh-time' }, formatRelativeTime(item.updatedAt, Date.now(), lang)),
-                      ]),
-                    ]),
-                    unreadItem ? h('span', { key: 'dot', className: 'dsu-gh-unread', title: t('githubOverviewUnread') }) : null,
-                  ])
-                }),
-              ]))),
+                      ...group.items.map(renderRow),
+                    ])),
+                visibleItems.length > visibleLimit
+                  ? h('button', {
+                      key: 'more', type: 'button', className: 'dsu-gh-more',
+                      onClick: () => setVisibleLimit(limit => limit + LIST_PAGE_SIZE),
+                    }, format(t('githubOverviewLoadMore'), { n: visibleItems.length - visibleLimit }))
+                  : null,
+              ]),
         detailOpen ? h(DetailPane, { key: 'detail', t, snapshot, surface, onClose }) : null,
       ]),
       snapshot.notice !== null

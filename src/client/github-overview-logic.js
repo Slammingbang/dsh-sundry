@@ -1,7 +1,7 @@
 // Pure helpers for the GitHub overview: grouping, ordering, unread state and handoff text.
 // Kept free of React and DOM so they can be unit-tested with plain Node.
 
-export const REASON_PRIORITY = ['review_requested', 'assigned', 'authored', 'replied', 'mention', 'involved', 'new_issue']
+export const REASON_PRIORITY = ['review_requested', 'assigned', 'authored', 'replied', 'mention', 'involved', 'new_issue', 'completed']
 
 export const CATEGORY_ORDER = ['all', ...REASON_PRIORITY]
 
@@ -28,6 +28,38 @@ export function sortItems(items) {
   decorated.sort((left, right) => {
     const rank = left.rank - right.rank
     if (rank !== 0) return rank
+    if (Number.isFinite(left.time) && Number.isFinite(right.time)) {
+      const updated = right.time - left.time
+      if (updated !== 0) return updated
+    }
+    return left.key.localeCompare(right.key)
+  })
+  return decorated.map((entry) => entry.item)
+}
+
+/** Filter the Completed view by item type ('all' | 'pr' | 'issue') and relative age. */
+export function filterCompletedItems(items, type = 'all', range = 'all', now = Date.now()) {
+  const days = range === '7d' ? 7 : range === '30d' ? 30 : range === '90d' ? 90 : null
+  const cutoff = days === null ? null : now - days * 24 * 60 * 60 * 1000
+  return (Array.isArray(items) ? items : []).filter((item) => {
+    if (type === 'pr' && item?.type !== 'pr') return false
+    if (type === 'issue' && item?.type !== 'issue') return false
+    if (cutoff !== null) {
+      const time = Date.parse(item?.updatedAt ?? '')
+      if (!Number.isFinite(time) || time < cutoff) return false
+    }
+    return true
+  })
+}
+
+/** Date-descending order (updatedAt newest first), used by the Completed view. */
+export function sortByDateDesc(items) {
+  const decorated = (Array.isArray(items) ? items : []).map((item) => ({
+    item,
+    time: Date.parse(item?.updatedAt ?? ''),
+    key: String(item?.key ?? ''),
+  }))
+  decorated.sort((left, right) => {
     if (Number.isFinite(left.time) && Number.isFinite(right.time)) {
       const updated = right.time - left.time
       if (updated !== 0) return updated
@@ -70,6 +102,7 @@ function readSetOf(readKeys) {
 export function isUnreadItem(item, { readKeys, lastSeenAt } = {}) {
   if (item === null || typeof item !== 'object' || typeof item.key !== 'string') return false
   if (readSetOf(readKeys).has(item.key)) return false
+  if (Array.isArray(item.reasons) && item.reasons.includes('completed')) return false
   if (item.unread === true) return true
   if (!Array.isArray(item.reasons) || !item.reasons.includes('new_issue')) return false
   const created = Date.parse(item.createdAt)

@@ -51,8 +51,8 @@
 
 在左侧栏加一个 GitHub 入口（带未读角标），右侧栏加一个 GitHub 总览 tab，点开是跨仓库的待处理事项总览：
 
-- **汇总来源**：指派给我的 issue、请求我评审的 PR、我发出的 issue/PR、回复我的通知、提到我的通知、我参与过的 issue/PR、我拥有仓库里新开的 issue；按仓库分组，同一 issue/PR 只出现一次，原因标签合并。
-- **分类筛选**：页面上方有「全部 / 待评审 / 指派给我 / 我发出的 / 回复我的 / 提到我 / 我参与的 / 新 issue」分类条，点击即可只看对应分类。
+- **汇总来源**：指派给我的 issue、请求我评审的 PR、我发出的 issue/PR、回复我的通知、提到我的通知、我参与过的 issue/PR、我拥有仓库里新开的 issue，以及我参与且已关闭/已合并的 issue/PR（已完成）；按仓库分组，同一 issue/PR 只出现一次，原因标签合并。
+- **分类筛选**：页面上方有「全部 / 待评审 / 指派给我 / 我发出的 / 回复我的 / 提到我 / 我参与的 / 新 issue / 已完成」分类条，点击即可只看对应分类。已完成项只在「已完成」分类里展示，不计入「全部」和未读角标；该分类不显示数量，按更新时间倒序平铺（不按仓库分组），点开同样能看正文和评论，了解作者最后回复了什么。该分类下方还有二级筛选：类型（全部 / PR / Issue）和日期（全部 / 近 7 天 / 近 30 天 / 近 90 天，默认近 7 天），右侧显示当前条数。列表分批渲染（每次 40 条，底部「加载更多」），并对每行启用 `content-visibility`，条目多时也不容易卡。
 - **未读角标**：GitHub notifications 中未读的线程，加上本机上次查看后新出现的 issue；已读状态只保存在本机 localStorage，不改 GitHub 通知状态，支持「全部已读」。
 - **详情与交接**：点条目加载正文和最近评论；底部固定操作栏含「返回列表」「交给当前会话」「新建会话」「在 GitHub 打开」「复制链接」「忽略」，正文在中间区域独立滚动。忽略只写本机 localStorage，可从「已忽略」分类恢复。
 - **低打扰**：默认关闭；「设置 → 小插件合集 → GitHub 总览」是一个父开关，下面是左侧栏 / 右侧栏两个子开关，父开关打开时默认两个子开关都开启，左右也可单独关闭。任一入口开启后才开始拉取数据，每 5 分钟一次，页面打开时立即刷新，同一时间只跑一个刷新。不会主动开模型回合、不自动发送、不写 GitHub。
@@ -118,7 +118,7 @@ D:\项目\dsh工具\dsh-sundry
 - **内置终端保活**：内置终端 tab 类型注册时没有 `keepMounted`。侧边栏只保留 `keepMounted === true` 的正文；本功能在客户端启动时把该字段置为 `true`，并订阅注册表兜住注册顺序。
 - **桌面快捷操作**：不依赖官方扩展点，监听 `[data-windows-menu]` 的 open shadow root 并向其 menubar 末尾追加「工具」按钮，官方两个按钮及其原生菜单保持不变。
 - **右键添加到对话**：原生标签页用公开的 `contextMenus.register({ target: 'tab' })` 加菜单项，并通过 `ctx.conversation.input.for(binding.ctx).addReferences()` 插入引用；better-sidebar 用其公开的 `ctx.betterSidebar.registerFileAction()`，同样走 `addReferences`。
-- **GitHub 总览**：Host 半新增只读路由 `GET /api/dsh-sundry/github-overview`（`action=list|detail|status`，同源、需登录）。列表优先用一条 `gh api graphql` 查询包含五组 search（author/involves 的 issue 与 PR 各合并为一组），失败时回退到五条 `gh api` search 查询加 `/notifications`，`Promise.allSettled` 汇总、按 `<owner>/<repo>#<number>` 去重；查询覆盖指派、待评审、我发出的 issue/PR、involves、仓库新 issue。详情按需拉 issue/PR 与最近评论，三个请求并行发出；详情缓存 2 分钟，正文与评论各限制长度。左侧栏入口走 `sidebar.panellist`，右侧栏 tab 走 `ctx.sidebarRightTabs.register()` + `sidebar.right.pane.tab`，页面仍注册在 `main` 键 `dsh-sundry-github`；交接走 `ctx.conversation.input.for(binding.ctx).setDraft()` 与 `ctx.uiWorkspace.startSession({ prompt })`，均不自动发送。
+- **GitHub 总览**：Host 半新增只读路由 `GET /api/dsh-sundry/github-overview`（`action=list|detail|status`，同源、需登录）。列表优先用一条 `gh api graphql` 查询包含六组 search（author/involves 的 issue 与 PR 各合并为一组），失败时回退到六条 `gh api` search 查询加 `/notifications`，`Promise.allSettled` 汇总、按 `<owner>/<repo>#<number>` 去重；查询覆盖指派、待评审、我发出的 issue/PR、involves、仓库新 issue，以及 `is:closed involves:@me` 的已完成项。详情按需拉 issue/PR 与最近评论，三个请求并行发出；详情缓存 2 分钟，正文与评论各限制长度。左侧栏入口走 `sidebar.panellist`，右侧栏 tab 走 `ctx.sidebarRightTabs.register()` + `sidebar.right.pane.tab`，页面仍注册在 `main` 键 `dsh-sundry-github`；交接走 `ctx.conversation.input.for(binding.ctx).setDraft()` 与 `ctx.uiWorkspace.startSession({ prompt })`，均不自动发送。
 - **插件更新**：Host 半新增 `GET /api/dsh-sundry/market-updates?action=check&lang=…`（只读检查）、`POST ?action=update`（启动一次更新，立即返回 operationId）、`GET ?action=operation&id=…`（轮询结果），均为同源、需登录的 Host 路由。检查时读取 `PluginManager.listBundles()` 得到已安装插件，npm 来源优先请求 registry（及其 fallback）的精简 `/-/package/<name>/dist-tags`，不支持时回退到缩写 packument，GitHub 来源读取最新 commit 与 `package.json`；更新调用 `PluginManager.updateBundle()`，返回 `applied`（需刷新页面）或 `restart-required`（需重启）。客户端仅在这条直连路径不可用时回退到 dshmarket API v1。
 
 ## 文件结构

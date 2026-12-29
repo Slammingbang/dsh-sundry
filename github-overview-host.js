@@ -16,7 +16,7 @@ const GH_TIMEOUT_MS = 15 * 1000
 const MAX_BUFFER = 8 * 1024 * 1024
 const MAX_DETAIL_BODY_CHARS = 64 * 1024
 const MAX_COMMENT_CHARS = 8 * 1024
-const REASON_PRIORITY = ['review_requested', 'assigned', 'authored', 'replied', 'mention', 'involved', 'new_issue']
+const REASON_PRIORITY = ['review_requested', 'assigned', 'authored', 'replied', 'mention', 'involved', 'new_issue', 'completed']
 
 /** Repo shape plus no `.`/`..` path segments; the regex alone would accept `../x`. */
 export function isValidRepo(value) {
@@ -114,6 +114,7 @@ export function buildOverviewQuery(login) {
     ${overviewSearchBlock('authored', 'is:open author:@me sort:updated-desc', 100)}
     ${overviewSearchBlock('involved', 'is:open involves:@me sort:updated-desc', 100)}
     ${overviewSearchBlock('newIssue', `is:issue is:open user:${login} sort:created-desc`, 50)}
+    ${overviewSearchBlock('completed', 'is:closed involves:@me sort:updated-desc', 50)}
   }`
 }
 
@@ -123,6 +124,7 @@ const GRAPHQL_REASON_FIELDS = [
   ['authored', 'authored'],
   ['involved', 'involved'],
   ['newIssue', 'new_issue'],
+  ['completed', 'completed'],
 ]
 
 function repoFromApiUrl(url) {
@@ -326,6 +328,7 @@ export async function collectOverviewRest({ execFileImpl, timeoutMs, login: cach
     ['authored', searchArgs('is:open author:@me sort:updated-desc', 100)],
     ['involved', searchArgs('is:open involves:@me sort:updated-desc', 100)],
     ['new_issue', searchArgs(`is:issue is:open user:${login} sort:created-desc`)],
+    ['completed', searchArgs('is:closed involves:@me sort:updated-desc', 50)],
   ]
 
   const [searchOutcomes, notificationResult] = await Promise.all([
