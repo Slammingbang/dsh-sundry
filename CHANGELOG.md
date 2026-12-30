@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.6.10 — 2026-12-30
+
+- 修复：不兼容插件的直装回退之前调用 PATH 里的 `pnpm`，可能与 DSH 桌面端内置 pnpm 版本不同（如 12.30.1 对 11.28.5），把 profile 的 `node_modules/.modules.yaml` 写成另一版本，导致 DSH 后续更新时 pnpm 重新链接全部包并撞上 Windows 文件锁（`ERR_PNPM_EPERM`）失败。现在直装统一使用 DSH 内置 pnpm（优先取 `DSH_PRIMARY_RUNTIME`，其次从启动参数里的 `pnpm.mjs` 定位），并使用与桌面端相同的 `ELECTRON_RUN_AS_NODE` 环境。
+- 修复：`dsh-cost-meter` 更新失败后残留的「安装缺失 / 已停用」状态已通过 DSH 内置 pnpm 修复，并重新启用。
+
+## 1.6.9 — 2026-12-30
+
+- 修复：插件更新页无法更新 DSH 官方对齐预发布版（如 `@deepseek-ai/dsh-client-ui-sidechat` 0.4.1-alpha.1）：官方包（`@deepseek-ai/dsh*`）的预发布版只要与当前运行的 DSH 版本完全一致，就直接作为可更新项显示并纳入「一键更新全部」；其他预发布版仍只提示、不自动跨版本线。
+- 修复：旧版本已与本机 DSH 不兼容的已装插件（`listBundles` 会丢掉 `source`/`update`，`PluginManager.updateBundle` 也拒绝替换）现在仍能检查出更新；更新前先按当前 DSH 版本校验目标版本清单，再在 profile 目录用 `pnpm add <包>@<版本> --save-exact` 直接安装，成功后提示重启 DSH，并自动刷新兼容性检查结果。
+
 ## 1.6.8 — 2026-12-29
 
 - 新增：GitHub 总览新增「已完成」分类，抓取我参与且已关闭/已合并的 issue 与 PR（`is:closed involves:@me`）；该分类不显示数量，按更新时间倒序平铺，不计入「全部」和未读角标，点开可看正文和评论。

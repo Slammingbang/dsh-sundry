@@ -9,6 +9,12 @@
  * falls back to dshmarket's public API only when this check reports that both
  * npm and GitHub are unreachable.
  */
+import { spawn } from 'node:child_process'
+import fs from 'node:fs'
+import path from 'node:path'
+import semver from 'semver'
+import { findProfileDir } from './compat-host.js'
+
 export const MARKET_HOST_ROUTE = '/api/dsh-sundry/market-updates'
 
 const SEMVER = /^v?(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?(?:\+[0-9A-Za-z.-]+)?$/
@@ -17,6 +23,20 @@ const PACKAGE_NAME = /^(?:@[a-z0-9~][a-z0-9._~-]*\/)?[a-z0-9~][a-z0-9._~-]*$/i
 const VERSION_ARG = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/
 /** Tags DSH's own packages (and other prerelease lines) publish under. */
 const PRERELEASE_TAGS = ['next', 'alpha', 'beta', 'canary']
+const OFFICIAL_DSH_PACKAGE = /^@deepseek-ai\/dsh(?:-|$)/
+
+export function isDshOfficialPackage(name) {
+  return typeof name === 'string' && OFFICIAL_DSH_PACKAGE.test(name)
+}
+
+/** A profile dependency that pnpm resolves from a registry under the package's own name. */
+export function isRegistryDependencySpec(spec) {
+  if (typeof spec !== 'string') return false
+  const value = spec.trim()
+  if (value === '') return false
+  if (/^(?:link:|file:|git\+|github:|gitlab:|bitbucket:|https?:|ssh:|npm:|workspace:|portal:)/i.test(value)) return false
+  return semver.validRange(value, { loose: true }) !== null
+}
 
 export function parseSemver(value) {
   const match = SEMVER.exec(String(value ?? '').trim())
@@ -189,7 +209,7 @@ export function newestPrereleaseTag(tags, installed) {
 }
 
 /** Ask npm registries for the package's latest dist-tag and compare it with the installed version. */
-export async function checkRegistryPackage({ manager, registries, name, installed, fetchImpl, timeoutMs = 9000 }) {
+export async function checkRegistryPackage({ manager, registries, name, installed, fetchImpl, timeoutMs = 9000, runtimeVersion = '' }) {
   if (registries === undefined) {
     try { registries = typeof manager.registries === 'function' ? await manager.registries() : null } catch (error) { registries = null }
   }
@@ -224,6 +244,25 @@ export async function checkRegistryPackage({ manager, registries, name, installe
     if (typeof latest !== 'string' || parseSemver(latest) === null) { lastError = 'no latest tag'; continue }
     const updateAvailable = compareSemver(latest, installed) > 0
     const prerelease = updateAvailable ? null : newestPrereleaseTag(tags, installed)
+    // A DSH official package whose newest prerelease equals the running DSH
+    // version is the host-aligned build (DSH 0.4.1-alpha.1 + sidechat
+    // 0.4.1-alpha.1). Offer it as a real update; other prereleases stay a hint.
+    const aligned = !updateAvailable && prerelease !== null
+      && isDshOfficialPackage(name)
+      && parseSemver(runtimeVersion) !== null
+      && prerelease.version === runtimeVersion
+    if (aligned) {
+      return {
+        answered: true,
+        latestVersion: prerelease.version,
+        updateAvailable: true,
+        updateType: 'registry',
+        registry,
+        alignedRuntime: true,
+        prereleaseVersion: prerelease.version,
+        prereleaseTag: prerelease.tag,
+      }
+    }
     return {
       answered: true,
       latestVersion: latest,
@@ -316,14 +355,33 @@ const STATUS_RANK = { 'update-available': 0, 'check-failed': 1, 'up-to-date': 2,
  * can list them like a normal plugin page (description, current version, latest).
  * @returns {{ ok: boolean, total?: number, checked?: number, plugins?: object[], failures?: object[], code?: string, message?: string }}
  */
-export async function checkDirect(manager, fetchImpl, timeoutMs = 9000, lang = 'en') {
+export async function checkDirect(manager, fetchImpl, timeoutMs = 9000, lang = 'en', runtimeVersion = '') {
   if (manager === undefined || manager === null) return { ok: false, code: 'HOST_UNAVAILABLE', message: 'pluginManager service is unavailable' }
   let bundles
   try { bundles = await manager.listBundles() } catch (error) {
     return { ok: false, code: 'HOST_UNAVAILABLE', message: String(error?.message ?? error) }
   }
   const installed = bundles.filter((bundle) => bundle.installed === true)
-  const eligible = installed.filter((bundle) => (bundle.update === 'registry' || bundle.update === 'git') && typeof bundle.version === 'string' && typeof bundle.name === 'string')
+  const profileDir = findProfileDir()
+  let dependencies = {}
+  if (profileDir !== null) {
+    try { dependencies = JSON.parse(fs.readFileSync(path.join(profileDir, 'package.json'), 'utf8')).dependencies ?? {} } catch { dependencies = {} }
+  }
+  // A bundle refused as incompatible loses its source and update kind in
+  // listBundles, which also makes updateBundle refuse it. Recover the kind
+  // from the profile dependency so the update page can still offer it.
+  const recoveredKind = new Map()
+  const kindOf = (bundle) => {
+    if (bundle.update === 'registry' || bundle.update === 'git') return bundle.update
+    if (recoveredKind.has(bundle.name)) return recoveredKind.get(bundle.name)
+    const spec = dependencies[bundle.name]
+    if (bundle.error?.code === 'incompatible-version' && typeof spec === 'string') {
+      if (parsePinnedGithubSpec(spec) !== null) { recoveredKind.set(bundle.name, 'git'); return 'git' }
+      if (isRegistryDependencySpec(spec)) { recoveredKind.set(bundle.name, 'registry'); return 'registry' }
+    }
+    return undefined
+  }
+  const eligible = installed.filter((bundle) => kindOf(bundle) !== undefined && typeof bundle.version === 'string' && typeof bundle.name === 'string')
   let registries = null
   try {
     registries = typeof manager.registries === 'function'
@@ -334,10 +392,10 @@ export async function checkDirect(manager, fetchImpl, timeoutMs = 9000, lang = '
   if (eligible.length > 0) {
     outcomes = await mapLimit(eligible, 4, async (bundle) => {
       let result
-      if (bundle.update === 'git') {
-        result = await checkGithubPackage({ name: bundle.name, installed: bundle.version, source: bundle.source ?? '', fetchImpl, timeoutMs })
+      if (kindOf(bundle) === 'git') {
+        result = await checkGithubPackage({ name: bundle.name, installed: bundle.version, source: bundle.source ?? dependencies[bundle.name] ?? '', fetchImpl, timeoutMs })
       } else {
-        result = await checkRegistryPackage({ manager, registries, name: bundle.name, installed: bundle.version, fetchImpl, timeoutMs })
+        result = await checkRegistryPackage({ manager, registries, name: bundle.name, installed: bundle.version, fetchImpl, timeoutMs, runtimeVersion })
       }
       return { bundle, result }
     })
@@ -373,7 +431,8 @@ export async function checkDirect(manager, fetchImpl, timeoutMs = 9000, lang = '
       availability: bundle.availability ?? 'profile',
       ...(typeof meta.icon === 'string' && meta.icon !== '' ? { icon: meta.icon } : {}),
     }
-    if (bundle.update === 'registry' || bundle.update === 'git') {
+    const kind = kindOf(bundle)
+    if (kind === 'registry' || kind === 'git') {
       const result = outcomeByName.get(bundle.name)
       if (result?.answered === true) {
         plugin.updateType = result.updateType
@@ -383,6 +442,7 @@ export async function checkDirect(manager, fetchImpl, timeoutMs = 9000, lang = '
           plugin.latestVersion = result.latestVersion
           if (result.registry !== undefined) plugin.registry = result.registry
           if (result.spec !== undefined) plugin.spec = result.spec
+          if (result.alignedRuntime === true) plugin.alignedRuntime = true
         } else {
           plugin.status = 'up-to-date'
           plugin.updateAvailable = false
@@ -393,7 +453,7 @@ export async function checkDirect(manager, fetchImpl, timeoutMs = 9000, lang = '
       } else {
         plugin.status = 'check-failed'
         plugin.updateAvailable = false
-        plugin.updateType = bundle.update
+        plugin.updateType = kind
         plugin.error = result?.error ?? 'check failed'
       }
     } else {
@@ -436,6 +496,162 @@ function failureRecord(code, message) {
   }
 }
 
+const PNPM_OUTPUT_LIMIT = 16000
+
+/**
+ * Locate the pnpm DSH Desktop uses for profile operations (bundled pnpm next to
+ * its runtime). Falling back to a `pnpm` from PATH can pick a different major
+ * version and rewrite node_modules metadata, making DSH's own pnpm relink every
+ * package on the next update.
+ */
+export function resolvePnpmLauncher(env = process.env, argv = process.argv) {
+  const candidates = []
+  if (typeof env.DSH_PRIMARY_RUNTIME === 'string' && env.DSH_PRIMARY_RUNTIME !== '') {
+    candidates.push(path.join(env.DSH_PRIMARY_RUNTIME, 'dependencies', 'pnpm', 'bin', 'pnpm.mjs'))
+  }
+  for (const arg of Array.isArray(argv) ? argv : []) {
+    if (typeof arg === 'string' && /pnpm[\\/]bin[\\/]pnpm\.m?js$/i.test(arg)) candidates.push(arg)
+  }
+  for (const script of candidates) {
+    if (!fs.existsSync(script)) continue
+    const executable = env.DSH_DESKTOP_NODE_EXECUTABLE || env.DSH_NODE_EXECUTABLE || process.execPath
+    const primaryRuntime = path.resolve(path.dirname(script), '..', '..', '..')
+    const runtimeBin = path.join(path.dirname(primaryRuntime), 'bin')
+    const childEnv = { ...env, ELECTRON_RUN_AS_NODE: '1', DSH_DESKTOP_NODE_EXECUTABLE: executable }
+    const pathKey = Object.keys(childEnv).find((key) => key.toLowerCase() === 'path') ?? 'PATH'
+    childEnv[pathKey] = [runtimeBin, env[pathKey] ?? ''].filter(Boolean).join(path.delimiter)
+    return { command: executable, args: ['--expose-internals', script], env: childEnv }
+  }
+  return null
+}
+
+function rangeAccepts(version, range) {
+  if (typeof range !== 'string' || range.trim() === '') return false
+  if (semver.validRange(range, { loose: true }) === null) return false
+  try {
+    return semver.satisfies(version, range, { includePrerelease: true, loose: true })
+  } catch {
+    return false
+  }
+}
+
+/**
+ * Check a registry target manifest the way DSH decides compatibility:
+ * `engines.dsh` alone when present, otherwise every `@deepseek-ai/dsh*` peer.
+ * @returns An empty string when compatible, otherwise the reason.
+ */
+export function evaluateTargetManifest(manifest, runtimeVersion) {
+  if (manifest === null || typeof manifest !== 'object') return 'target manifest is unavailable'
+  if (parseSemver(runtimeVersion) === null) return 'running DSH version is unknown'
+  if (manifest.dsh?.bundle === undefined) return 'target declares no DSH bundle'
+  const engines = manifest.engines?.dsh
+  if (typeof engines === 'string' && engines.trim() !== '') {
+    return rangeAccepts(runtimeVersion, engines) ? '' : `engines.dsh ${engines} rejects DSH ${runtimeVersion}`
+  }
+  for (const [peer, range] of Object.entries(manifest.peerDependencies ?? {})) {
+    if (!peer.startsWith('@deepseek-ai/dsh')) continue
+    if (!rangeAccepts(runtimeVersion, String(range))) return `peer ${peer}@${String(range)} rejects DSH ${runtimeVersion}`
+  }
+  return ''
+}
+
+/** Fetch one exact version manifest from a registry without downloading its version history. */
+export async function fetchTargetManifest(fetchImpl, registry, name, version, timeoutMs = 9000) {
+  const base = typeof registry === 'string' && /^https?:\/\//i.test(registry) ? registry.replace(/\/+$/, '') : 'https://registry.npmjs.org'
+  const url = `${base}/${String(name).replace('/', '%2f')}/${encodeURIComponent(version)}`
+  try {
+    const response = await fetchWithTimeout(fetchImpl, url, { headers: { accept: 'application/json', 'user-agent': 'dsh-sundry' } }, timeoutMs)
+    if (!response.ok) return { ok: false, error: `HTTP ${response.status}` }
+    const data = await response.json()
+    const manifest = data?.versions?.[version] ?? data
+    if (manifest === null || typeof manifest !== 'object') return { ok: false, error: 'invalid registry response' }
+    return { ok: true, manifest }
+  } catch (error) {
+    return { ok: false, error: error?.name === 'AbortError' ? 'timeout' : String(error?.message ?? error) }
+  }
+}
+
+/** Run `pnpm add <name>@<version> --save-exact` inside the profile directory. */
+export function runPnpmAdd(profileDir, spec, options = {}) {
+  const timeoutMs = options.timeoutMs ?? 240000
+  // name@version and the optional registry were validated before this call;
+  // keep the registry to characters a cmd/POSIX shell cannot interpret.
+  const registry = typeof options.registry === 'string' && /^https?:\/\/[^\s"'<>|&^%()]+$/i.test(options.registry)
+    ? options.registry
+    : ''
+  const argv = ['add', spec, '--save-exact', ...(registry === '' ? [] : [`--registry=${registry}`])]
+  return new Promise((resolve) => {
+    let output = ''
+    let settled = false
+    const launcher = resolvePnpmLauncher()
+    const command = launcher !== null ? launcher.command : (process.platform === 'win32' ? (process.env.ComSpec || 'cmd.exe') : 'pnpm')
+    const args = launcher !== null ? [...launcher.args, ...argv] : (process.platform === 'win32' ? ['/d', '/s', '/c', `pnpm.cmd ${argv.join(' ')}`] : argv)
+    let child
+    try {
+      child = spawn(command, args, {
+        cwd: profileDir, env: launcher !== null ? launcher.env : process.env, windowsHide: true,
+        stdio: ['ignore', 'pipe', 'pipe'],
+      })
+    } catch (error) {
+      resolve({ ok: false, output: String(error?.message ?? error), code: 'SPAWN_FAILED' })
+      return
+    }
+    const finish = (result) => {
+      if (settled) return
+      settled = true
+      clearTimeout(timer)
+      resolve(result)
+    }
+    const timer = setTimeout(() => {
+      try { child.kill() } catch { /* already gone */ }
+      finish({ ok: false, output: `${output}\npnpm add timed out`, code: 'UPDATE_TIMEOUT' })
+    }, timeoutMs)
+    const collect = (chunk) => { output = (output + String(chunk)).slice(-PNPM_OUTPUT_LIMIT) }
+    child.stdout?.on('data', collect)
+    child.stderr?.on('data', collect)
+    child.on('error', (error) => finish({ ok: false, output: String(error?.message ?? error), code: 'UPDATE_FAILED' }))
+    child.on('close', (code) => finish({ ok: code === 0, output, code: code === 0 ? '' : 'UPDATE_FAILED' }))
+  })
+}
+
+/**
+ * Replace an installed bundle that `PluginManager.updateBundle` refuses because
+ * its current version is incompatible. The target manifest is checked against
+ * the running DSH version first, then installed directly into the profile.
+ * The running process still needs a restart to load the new files.
+ */
+export async function directProfileUpdate({ manager, fetchImpl, timeoutMs = 9000, name, version, registry, runtimeVersion }) {
+  const profileDir = findProfileDir()
+  if (profileDir === null) return { ok: false, code: 'UPDATE_FAILED', message: 'profile directory not found' }
+  let chosen = registry
+  if (typeof chosen !== 'string' || !/^https?:\/\//i.test(chosen)) {
+    try {
+      const registries = typeof manager?.registries === 'function' ? await manager.registries() : null
+      chosen = registryList(registries)[0]
+    } catch {
+      chosen = 'https://registry.npmjs.org'
+    }
+  }
+  const fetched = await fetchTargetManifest(fetchImpl, chosen, name, version, timeoutMs)
+  if (!fetched.ok) return { ok: false, code: 'CHECK_FAILED', message: `target manifest unavailable: ${fetched.error}` }
+  const issue = evaluateTargetManifest(fetched.manifest, runtimeVersion)
+  if (issue !== '') return { ok: false, code: 'incompatible-version', message: issue }
+  const added = await runPnpmAdd(profileDir, `${name}@${version}`, { registry: chosen })
+  if (!added.ok) return { ok: false, code: added.code || 'UPDATE_FAILED', message: added.output.trim() }
+  let installed
+  try {
+    installed = JSON.parse(fs.readFileSync(path.join(profileDir, 'node_modules', ...name.split('/'), 'package.json'), 'utf8'))
+  } catch (error) {
+    return { ok: false, code: 'UPDATE_FAILED', message: `cannot read installed manifest: ${String(error?.message ?? error)}` }
+  }
+  if (installed.version !== version) {
+    return { ok: false, code: 'RESOLVED_VERSION_MISMATCH', message: `expected ${version}, got ${String(installed.version)}` }
+  }
+  const after = evaluateTargetManifest(installed, runtimeVersion)
+  if (after !== '') return { ok: false, code: 'incompatible-version', message: after }
+  return { ok: true }
+}
+
 /**
  * Create the HTTP handler for the Host updater route. GET ?action=check runs the
  * direct npm/GitHub check; GET ?action=operation&id= polls an update; POST
@@ -445,8 +661,34 @@ export function createMarketHandler({ getManager, fetchImpl = (...args) => fetch
   const operations = new Map()
   let sequence = 0
 
-  async function runUpdate(op, manager, { name, version, updateType, registry, spec }) {
+  async function runUpdate(op, manager, { name, version, updateType, registry, spec, runtimeVersion }) {
     try {
+      let current
+      try {
+        const bundles = await manager.listBundles()
+        current = bundles.find((bundle) => bundle.name === name)
+      } catch { current = undefined }
+      // updateBundle reads the listing for the installed copy; an incompatible
+      // copy has no source there, so it can never be replaced through it.
+      // Install the checked target straight into the profile with pnpm instead.
+      if (updateType === 'registry' && current?.error?.code === 'incompatible-version') {
+        const direct = await directProfileUpdate({ manager, fetchImpl, timeoutMs, name, version, registry, runtimeVersion })
+        if (direct.ok) {
+          Object.assign(op, {
+            state: 'succeeded',
+            installedVersion: version,
+            outcome: {
+              refreshRequired: false,
+              restartRequired: true,
+              rollback: { available: false, state: 'unavailable', detail: null },
+            },
+          })
+        } else {
+          Object.assign(op, failureRecord(direct.code, direct.message))
+          op.packageName = name
+        }
+        return
+      }
       const options = {}
       if (updateType === 'git') {
         if (typeof spec !== 'string' || spec === '') throw Object.assign(new Error('missing git spec'), { code: 'invalid-spec' })
@@ -490,7 +732,7 @@ export function createMarketHandler({ getManager, fetchImpl = (...args) => fetch
     try {
       if (request.method === 'GET' && action === 'check') {
         const manager = getManager?.()
-        const result = await checkDirect(manager, fetchImpl, timeoutMs, url.searchParams.get('lang') ?? 'en')
+        const result = await checkDirect(manager, fetchImpl, timeoutMs, url.searchParams.get('lang') ?? 'en', url.searchParams.get('runtime') ?? '')
         return sendJson(response, 200, result)
       }
       if (request.method === 'GET' && action === 'operation') {
@@ -525,6 +767,7 @@ export function createMarketHandler({ getManager, fetchImpl = (...args) => fetch
           name, version, updateType,
           registry: typeof body.registry === 'string' ? body.registry : undefined,
           spec: typeof body.spec === 'string' ? body.spec : undefined,
+          runtimeVersion: typeof body.runtime === 'string' && parseSemver(body.runtime) !== null ? body.runtime : '',
         })
         return sendJson(response, 202, { operationId })
       }

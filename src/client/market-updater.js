@@ -179,6 +179,9 @@ function renderMeta(t, item) {
   if (typeof item.prereleaseVersion === 'string' && item.updateAvailable !== true && item.state !== 'done') {
     parts.push(h('span', { key: 'pre' }, ` · ${format(t('marketStatusPrerelease'), { version: item.prereleaseVersion })}`))
   }
+  if (item.alignedRuntime === true && item.updateAvailable === true && item.state !== 'done') {
+    parts.push(h('span', { key: 'aligned' }, ` · ${t('marketAlignedHint')}`))
+  }
   if (item.status === 'check-failed') parts.push(h('span', { key: 'checkfail' }, ` · ${t('marketStatusCheckFailed')}`))
   if (item.status === 'managed') parts.push(h('span', { key: 'managed' }, ` · ${t('marketStatusManaged')}`))
   if (item.status === 'not-updatable' && item.reason) parts.push(h('span', { key: 'why' }, ` · ${reasonText(t, item.reason)}`))
@@ -384,7 +387,10 @@ export function MarketUpdater({ t }) {
         updateStore.setItem(name, { state: 'failed', errorCode: result.code ?? 'UPDATE_FAILED', errorMessage: result.message ?? '' })
       }
     }
-    if (ok > 0) invalidateMarketCheckCache()
+    if (ok > 0) {
+      invalidateMarketCheckCache()
+      void loadCompat(compatTarget)
+    }
     if (ok > 0 && !restartNeeded && !refreshNeeded) refreshNeeded = true
     runningRef.current = false
     updateStore.patch({ running: false, current: null, notice: { ok, failed, restartNeeded, refreshNeeded } })

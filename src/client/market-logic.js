@@ -14,6 +14,14 @@ let checkCache = null
 let checkCacheAt = 0
 let checkInflight = null
 
+function bootVersion() {
+  try {
+    return globalThis.__DSH_BOOT__?.release?.version ?? ''
+  } catch {
+    return ''
+  }
+}
+
 /** Drop the cached update check after an update changed installed versions. */
 export function invalidateMarketCheckCache() {
   checkCache = null
@@ -266,8 +274,9 @@ export async function loadHostCheck() {
   let lang = 'en'
   try { if (typeof navigator !== 'undefined' && typeof navigator.language === 'string') lang = navigator.language } catch (error) { /* keep en */ }
   let response
+  const runtime = bootVersion()
   try {
-    response = await timedFetch(`${HOST_MARKET_ROUTE}?action=check&lang=${encodeURIComponent(lang)}`, { headers: { accept: 'application/json' }, cache: 'no-store' }, 180000)
+    response = await timedFetch(`${HOST_MARKET_ROUTE}?action=check&lang=${encodeURIComponent(lang)}${runtime === '' ? '' : `&runtime=${encodeURIComponent(runtime)}`}`, { headers: { accept: 'application/json' }, cache: 'no-store' }, 180000)
   } catch (error) {
     return { useDirect: false, reason: 'host-unreachable' }
   }
@@ -304,6 +313,7 @@ export async function updateOneHost(target, onProgress) {
         updateType: target.updateType,
         ...(target.registry === undefined ? {} : { registry: target.registry }),
         ...(target.spec === undefined ? {} : { spec: target.spec }),
+        ...(bootVersion() === '' ? {} : { runtime: bootVersion() }),
       }),
     })
   } catch (error) {
