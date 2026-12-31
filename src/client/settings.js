@@ -76,6 +76,14 @@ export function createSettings({ features, states, version }) {
         position: 'absolute', top: 2, left: 0, width: 14, height: 14, borderRadius: 7,
         background: '#fff', transition: 'transform 0.18s', display: 'block',
       },
+      thresholdRow: { display: 'flex', alignItems: 'center', gap: '8px', marginTop: '8px', flexWrap: 'wrap' },
+      thresholdLabel: { fontSize: '11.5px', color: 'var(--dsw-alias-label-secondary)', whiteSpace: 'nowrap' },
+      thresholdInput: {
+        width: 96, boxSizing: 'border-box', padding: '4px 8px', font: 'inherit', fontSize: '12px',
+        border: '1px solid rgba(128,128,128,0.35)', borderRadius: '7px',
+        background: 'var(--dsw-alias-bg-layer-2)', color: 'var(--dsw-alias-label-primary)', outline: 'none',
+      },
+      thresholdHint: { fontSize: '11px', color: 'var(--dsw-alias-label-secondary)' },
       // Same switch geometry and colors as dsh-lazy-mount.
       switch: {
         width: 38,
@@ -136,7 +144,7 @@ export function createSettings({ features, states, version }) {
       ])
     }
 
-    function FeatureRow({ t, feature, enabled, onToggle, subSwitches }) {
+    function FeatureRow({ t, feature, enabled, onToggle, subSwitches, extra }) {
       const titleKey = enabled
         ? (feature.toggleTitleKeys?.[0] ?? 'toggleOnTitle')
         : (feature.toggleTitleKeys?.[1] ?? 'toggleOffTitle')
@@ -144,6 +152,7 @@ export function createSettings({ features, states, version }) {
         h('div', { key: 'main', style: S.rowMain }, [
           h('span', { key: 'name', style: S.rowName }, t(feature.titleKey)),
           h('span', { key: 'note', style: S.rowNote }, t(feature.noteKey)),
+          extra ?? null,
           subSwitches?.length
             ? h('div', { key: 'subs', style: S.subList }, subSwitches.map((sub) => h('div', {
                 key: sub.id, style: S.subRow,
@@ -191,6 +200,9 @@ export function createSettings({ features, states, version }) {
       const [githubOverview, setGithubOverview] = React.useState(() => states.githubOverview.enabled())
       const [githubLeft, setGithubLeft] = React.useState(() => states.githubLeft.enabled())
       const [githubRight, setGithubRight] = React.useState(() => states.githubRight.enabled())
+      const [pasteFold, setPasteFold] = React.useState(() => states.pasteFold.enabled())
+      const [pasteThreshold, setPasteThreshold] = React.useState(() => states.pasteFold.threshold())
+      const [thresholdDraft, setThresholdDraft] = React.useState(() => String(states.pasteFold.threshold()))
       const [tab, setTab] = React.useState('features')
       React.useEffect(() => {
         const sync = () => {
@@ -201,6 +213,9 @@ export function createSettings({ features, states, version }) {
           setGithubOverview(states.githubOverview.enabled())
           setGithubLeft(states.githubLeft.enabled())
           setGithubRight(states.githubRight.enabled())
+          setPasteFold(states.pasteFold.enabled())
+          setPasteThreshold(states.pasteFold.threshold())
+          setThresholdDraft(String(states.pasteFold.threshold()))
         }
         const subscriptions = new Set([
           states.keepalive.subscribe,
@@ -208,6 +223,7 @@ export function createSettings({ features, states, version }) {
           states.addToChat.subscribe,
           states.betterSidebar.subscribe,
           states.githubOverview.subscribe,
+          states.pasteFold.subscribe,
         ])
         const unsubscribes = [...subscriptions].map((subscribe) => subscribe(sync))
         return () => { for (const off of unsubscribes) off() }
@@ -217,6 +233,7 @@ export function createSettings({ features, states, version }) {
         if (feature.id === 'add-to-chat') return [addToChat, states.addToChat.setEnabled]
         if (feature.id === 'better-sidebar-add-to-chat') return [betterAdd, states.betterSidebar.setEnabled]
         if (feature.id === 'github-overview') return [githubOverview, states.githubOverview.setEnabled]
+        if (feature.id === 'paste-fold') return [pasteFold, states.pasteFold.setEnabled]
         return [keepalive, states.keepalive.setEnabled]
       }
       const isEnabled = (feature) => Boolean(switchOf(feature)[0])
@@ -228,6 +245,26 @@ export function createSettings({ features, states, version }) {
         { id: 'left', labelKey: 'githubOverviewLeftShort', enabled: githubLeft, onToggle: () => states.githubLeft.setEnabled(!githubLeft) },
         { id: 'right', labelKey: 'githubOverviewRightShort', enabled: githubRight, onToggle: () => states.githubRight.setEnabled(!githubRight) },
       ]
+      const commitThreshold = (raw) => {
+        if (typeof raw === 'string' && raw.trim() === '') { setThresholdDraft(String(pasteThreshold)); return }
+        const parsed = Number(raw)
+        if (!Number.isFinite(parsed)) { setThresholdDraft(String(pasteThreshold)); return }
+        states.pasteFold.setThreshold(parsed)
+        setPasteThreshold(states.pasteFold.threshold())
+        setThresholdDraft(String(states.pasteFold.threshold()))
+      }
+      const pasteFoldExtra = h('div', { key: 'threshold', style: S.thresholdRow }, [
+        h('label', { key: 'label', style: S.thresholdLabel, htmlFor: 'dsu-paste-fold-threshold' }, t('pasteFoldThresholdLabel')),
+        h('input', {
+          key: 'input', id: 'dsu-paste-fold-threshold', type: 'number', min: 100, max: 1000000, step: 100,
+          value: thresholdDraft, disabled: !pasteFold,
+          style: { ...S.thresholdInput, opacity: pasteFold ? 1 : 0.5 },
+          onChange: (event) => setThresholdDraft(event.target.value),
+          onBlur: (event) => commitThreshold(event.target.value),
+          onKeyDown: (event) => { if (event.key === 'Enter') commitThreshold(event.target.value) },
+        }),
+        h('span', { key: 'unit', style: S.thresholdHint }, t('pasteFoldThresholdUnit')),
+      ])
       return h('div', { style: S.root }, [
         h('div', { key: 'head', style: S.head }, [
           h('h2', { key: 'title', style: S.title }, t('pluginName')),
@@ -270,6 +307,7 @@ export function createSettings({ features, states, version }) {
                     enabled: isEnabled(feature),
                     onToggle: () => toggle(feature),
                     subSwitches: feature.id === 'github-overview' ? githubSubSwitches : undefined,
+                    extra: feature.id === 'paste-fold' ? pasteFoldExtra : undefined,
                   }))),
             ])
           : null,

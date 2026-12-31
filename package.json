@@ -1,9 +1,9 @@
 {
   "name": "dsh-sundry",
-  "version": "1.6.10",
+  "version": "1.6.13",
   "icon": "./icon.svg",
   "type": "module",
-  "description": "Small everyday DeepSeek Harness tweaks in one bundle. Ships an experimental terminal keepalive, desktop titlebar Reload/Restart quick actions, and a cross-repository GitHub overview.",
+  "description": "Small everyday DeepSeek Harness tweaks in one bundle. Ships an experimental terminal keepalive, desktop titlebar Reload/Restart quick actions, a cross-repository GitHub overview, and long-paste folding in the composer.",
   "keywords": [
     "dsh",
     "deepseek-harness",
@@ -18,7 +18,9 @@
     "performance",
     "github",
     "issues",
-    "pull-requests"
+    "pull-requests",
+    "paste",
+    "composer"
   ],
   "license": "MIT",
   "author": "Slammingbang",

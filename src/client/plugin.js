@@ -5,6 +5,7 @@ import { createAddToChatRuntime } from './add-to-chat-menu.js'
 import { registerBetterSidebarAction } from './better-sidebar-action.js'
 import { createGithubOverviewRuntime } from './github-overview.js'
 import { createSettings } from './settings.js'
+import { createPasteFoldRuntime, FOLD_BYTES, normalizeFoldBytes } from './paste-fold.js'
 
     const KEEPALIVE_STORAGE_KEY = 'dsh-sundry:terminal-keepalive'
     const QUICK_ACTIONS_STORAGE_KEY = 'dsh-sundry:desktop-quick-actions'
@@ -13,6 +14,8 @@ import { createSettings } from './settings.js'
     const GITHUB_OVERVIEW_STORAGE_KEY = 'dsh-sundry:github-overview'
     const GITHUB_OVERVIEW_LEFT_STORAGE_KEY = 'dsh-sundry:github-overview:left'
     const GITHUB_OVERVIEW_RIGHT_STORAGE_KEY = 'dsh-sundry:github-overview:right'
+    const PASTE_FOLD_STORAGE_KEY = 'dsh-sundry:paste-fold'
+    const PASTE_FOLD_THRESHOLD_STORAGE_KEY = 'dsh-sundry:paste-fold-threshold'
 
     /** Read the stored switch state; defaults to off. */
     function readKeepaliveEnabled() {
@@ -248,6 +251,60 @@ import { createSettings } from './settings.js'
       }
     }
 
+    /** Long-paste folding defaults on: a huge paste becomes one editable capsule. */
+    function readPasteFoldEnabled() {
+      try {
+        const stored = globalThis.localStorage?.getItem(PASTE_FOLD_STORAGE_KEY)
+        if (stored === '1') return true
+        if (stored === '0') return false
+      } catch (error) {
+        // Storage unavailable: fall through to the default.
+      }
+      return true
+    }
+
+    function readPasteFoldThreshold() {
+      try {
+        const stored = globalThis.localStorage?.getItem(PASTE_FOLD_THRESHOLD_STORAGE_KEY)
+        if (stored !== null && stored !== undefined && stored !== '') return normalizeFoldBytes(stored)
+      } catch (error) {
+        // Storage unavailable: fall through to the default.
+      }
+      return FOLD_BYTES
+    }
+
+    let pasteFoldEnabled = readPasteFoldEnabled()
+    let pasteFoldThreshold = readPasteFoldThreshold()
+    const pasteFoldListeners = new Set()
+    let pasteFoldRuntime = null
+
+    function subscribePasteFold(listener) {
+      pasteFoldListeners.add(listener)
+      return () => pasteFoldListeners.delete(listener)
+    }
+
+    function setPasteFoldEnabled(next) {
+      pasteFoldEnabled = next === true
+      try {
+        globalThis.localStorage?.setItem(PASTE_FOLD_STORAGE_KEY, pasteFoldEnabled ? '1' : '0')
+      } catch (error) {
+        // Keep the in-memory choice even when storage is unavailable.
+      }
+      pasteFoldRuntime?.apply()
+      for (const listener of pasteFoldListeners) listener()
+    }
+
+    function setPasteFoldThreshold(next) {
+      const normalized = normalizeFoldBytes(next)
+      pasteFoldThreshold = normalized
+      try {
+        globalThis.localStorage?.setItem(PASTE_FOLD_THRESHOLD_STORAGE_KEY, String(normalized))
+      } catch (error) {
+        // Keep the in-memory choice even when storage is unavailable.
+      }
+      for (const listener of pasteFoldListeners) listener()
+    }
+
     /**
      * Put `keepMounted` on the built-in terminal tab.
      *
@@ -420,6 +477,26 @@ import { createSettings } from './settings.js'
       },
     }
 
+    /** Huge pasted text folds into one native reference capsule; click opens a viewer/editor. */
+    const pasteFold = {
+      id: 'paste-fold',
+      titleKey: 'pasteFoldName',
+      noteKey: 'pasteFoldNote',
+      toggleTitleKeys: ['pasteFoldToggleOn', 'pasteFoldToggleOff'],
+      enabled: () => pasteFoldEnabled,
+      subscribe: subscribePasteFold,
+      setEnabled: setPasteFoldEnabled,
+      install(ctx, translate) {
+        const runtime = createPasteFoldRuntime(ctx, translate, () => pasteFoldEnabled, () => pasteFoldThreshold)
+        pasteFoldRuntime = runtime
+        runtime.apply()
+        return () => {
+          runtime.dispose()
+          if (pasteFoldRuntime === runtime) pasteFoldRuntime = null
+        }
+      },
+    }
+
 
     const desktopQuickActions = {
       id: 'desktop-quick-actions',
@@ -450,7 +527,7 @@ import { createSettings } from './settings.js'
 
     /** Everything this plugin adds. New features go here, nowhere else. */
 
-    const features = [terminalKeepalive, desktopQuickActions, addToChatMenu, betterSidebarAddToChat, githubOverview]
+    const features = [terminalKeepalive, desktopQuickActions, addToChatMenu, betterSidebarAddToChat, githubOverview, pasteFold]
 
 const settingsStates = {
   keepalive: { enabled: () => keepaliveEnabled, subscribe: subscribeKeepalive, setEnabled: setKeepaliveEnabled },
@@ -460,6 +537,7 @@ const settingsStates = {
   githubOverview: { enabled: () => githubOverviewEnabled, subscribe: subscribeGithubOverview, setEnabled: setGithubOverviewEnabled },
   githubLeft: { enabled: () => githubOverviewLeftEnabled, subscribe: subscribeGithubOverview, setEnabled: setGithubOverviewLeftEnabled },
   githubRight: { enabled: () => githubOverviewRightEnabled, subscribe: subscribeGithubOverview, setEnabled: setGithubOverviewRightEnabled },
+  pasteFold: { enabled: () => pasteFoldEnabled, subscribe: subscribePasteFold, setEnabled: setPasteFoldEnabled, threshold: () => pasteFoldThreshold, setThreshold: setPasteFoldThreshold },
 }
 const SundrySection = createSettings({ features, states: settingsStates, version: VERSION })
 
@@ -467,6 +545,7 @@ const FEATURE_DEPENDENCIES = {
   'terminal-keepalive': ['sidebarRightTabs'],
   'add-to-chat': ['contextMenus', 'conversation', 'sessions'],
   'github-overview': ['sidebarRightTabs', 'sidebarRight', 'conversation', 'sessions', 'layout', 'uiWorkspace', 'workspaces'],
+  'paste-fold': ['conversation', 'inputTriggers'],
 }
 
 function releaseFeatureHandle(handle) {

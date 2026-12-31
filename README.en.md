@@ -2,7 +2,7 @@
 
 English ｜ [简体中文](README.md)
 
-> Small everyday DSH tweaks in one bundle: an experimental built-in terminal keepalive, a Tools menu in the Windows desktop title bar, "Add to chat (@ reference)" file/folder context actions (native file tabs + dsh-better-sidebar), a cross-repository GitHub overview, and plugin updates in Settings (npm / GitHub first, dshmarket fallback).
+> Small everyday DSH tweaks in one bundle: an experimental built-in terminal keepalive, a Tools menu in the Windows desktop title bar, "Add to chat (@ reference)" file/folder context actions (native file tabs + dsh-better-sidebar), a cross-repository GitHub overview, long-paste folding in the composer, and plugin updates in Settings (npm / GitHub first, dshmarket fallback).
 
 ## Screenshots
 
@@ -59,6 +59,18 @@ Adds a GitHub entry with an unread badge to the left sidebar and a GitHub overvi
 
 Requires a locally installed and logged-in `gh` (scopes `repo`, `read:org`, `notifications` recommended); networking through `gh` depends on the GitHub accelerator. The Host route `GET /api/dsh-sundry/github-overview` is read-only and supports `action=list|detail|status`; it never returns tokens or raw `gh` output to the browser.
 
+### Long-paste folding
+
+Pasting a large block (by default **≥3000 bytes**, adjustable in Settings) into the composer folds it into one reference capsule so the draft stays responsive:
+
+- **Capsule**: shows the text prefix and size, e.g. `Pasted「meeting notes: Wednesday…」· 1.2k chars`; one capsule per paste, several can coexist, and each expands in place on send.
+- **Click the capsule**: opens a viewer/editor popup where you can edit the text and "Save changes", "Expand into composer" (writes the text back in place and removes the capsule), or "Delete" the whole block; click outside or press Esc to close.
+- **Expand on send**: sending expands each capsule in place into its full (possibly edited) text.
+- **Restore after reload**: folded text lives in local browser storage (up to 20 entries / about 2M chars, oldest evicted first); if a reload leaves only the label text in the draft, the real text is written back into the composer instead of sending the label.
+- **Theme-friendly**: capsules reuse DSH's native reference chip and the `conversation.input.reference.icon` slot; the popup only uses `--dsw-alias-*` theme variables and overrides no host class names, so it coexists with skin plugins such as dsh-claude-style.
+- **Adjustable threshold**: change the fold threshold under Settings → Sundry plugins → Long-paste folding (100–1000000 bytes, 3000 by default); it is saved in localStorage and applies to new pastes immediately.
+- **On by default**: turn off under Settings → Sundry plugins → Long-paste folding; disabling writes any still-folded text back into the composer so nothing is lost.
+
 ### Plugin updates
 
 In Settings → Sundry plugins → **Updates** tab:
@@ -102,7 +114,7 @@ D:\项目\dsh工具\dsh-sundry
 
 Open Settings → Sundry plugins: the header shows the name, version and GitHub / Feedback links; below it are two tabs:
 
-- **`Features (5)`**: Built-in terminal keepalive, Desktop quick actions, Add to chat on native tabs, better-sidebar Add to chat (@ reference), and GitHub overview (the parent switch with left-sidebar and right-sidebar child switches); each has its own switch (state in localStorage).
+- **`Features (6)`**: Built-in terminal keepalive, Desktop quick actions, Add to chat on native tabs, better-sidebar Add to chat (@ reference), GitHub overview (the parent switch with left-sidebar and right-sidebar child switches), and Long-paste folding; each has its own switch (state in localStorage).
 - **`Updates`**: the plugin update list and controls described above, plus the DSH compatibility check at the top.
 
 ## How it works
@@ -111,6 +123,7 @@ Open Settings → Sundry plugins: the header shows the name, version and GitHub 
 - **Desktop quick actions**: watches the open shadow root of `[data-windows-menu]` and appends a Tools button at the end of its menubar; the official buttons and native menus stay untouched.
 - **Add to chat**: native tabs use the public `contextMenus.register({ target: 'tab' })` and insert through `ctx.conversation.input.for(binding.ctx).addReferences()`; better-sidebar uses its public `ctx.betterSidebar.registerFileAction()` and the same `addReferences`.
 - **GitHub overview**: the Host half adds the read-only `GET /api/dsh-sundry/github-overview` route (`action=list|detail|status`, same-origin and authenticated). The list prefers one `gh api graphql` request containing six search groups (the author and involves issue/PR pairs are each one group); if it fails, it falls back to six `gh api` search queries plus `/notifications`, settles them with `Promise.allSettled` and dedupes by `<owner>/<repo>#<number>`; the queries cover assigned items, review requests, issues/PRs created by me, involves, new repository issues, and completed items via `is:closed involves:@me`. Details load the issue/PR and latest comments on demand, with the three requests issued in parallel; detail results are cached for two minutes and body/comment text is length-capped. The left-sidebar entry uses `sidebar.panellist`; the right-sidebar tab uses `ctx.sidebarRightTabs.register()` plus `sidebar.right.pane.tab`. The page itself still registers in the `main` key `dsh-sundry-github`; handoff uses `ctx.conversation.input.for(binding.ctx).setDraft()` and `ctx.uiWorkspace.startSession({ prompt })`, never sending automatically.
+- **Long-paste folding**: capture-phase `paste` / `beforeinput` listeners record the text of each paste, and every session composer's draft store (`ctx.conversation.input.shell(sessionId)`) is watched for revision changes. When the pasted text reaches the threshold (3000 bytes by default, adjustable in Settings), the plugin registers the `dsh-sundry-paste` reference source through `inputTriggers.registerSource` and replaces just that run with a native reference chip in place; the text is held by ref in memory and localStorage. On submit the source's `codec.serialize(ref)` expands the current (possibly edited) text; clicking a chip calls `openReference` to open the popup. While the composer is busy (`submitting` / `adjudicating`) it refuses the chip, so folding retries every 200ms until it succeeds or times out after 5 minutes.
 - **Plugin updates**: the Host half adds `GET /api/dsh-sundry/market-updates?action=check&lang=…` (read-only check), `POST ?action=update` (start one update, returns an operation id immediately) and `GET ?action=operation&id=…` (poll). All are same-origin authenticated Host routes. The check reads `PluginManager.listBundles()` for installed plugins, asks the configured npm registry (and fallbacks) for the compact `/-/package/<name>/dist-tags` endpoint first (falling back to the abbreviated packument), and reads the latest commit plus `package.json` for GitHub packages. Updates call `PluginManager.updateBundle()`; results are `applied` (page refresh needed) or `restart-required` (DSH restart needed). The client falls back to the dshmarket API v1 only when this direct path is unavailable.
 
 ## File layout
@@ -135,6 +148,7 @@ dsh-sundry/
     file-reference.js        @-reference helpers
     add-to-chat-menu.js      Native file tab menu "Add to chat"
     better-sidebar-action.js better-sidebar file menu "Add to chat (@ reference)"
+    paste-fold.js            Long-paste folding: paste listeners, chip insertion, viewer/editor popup, send expansion
   scripts/build-client.mjs   esbuild bundle script
   cordis.patch.yml           Bundle patch
   locale/zh.json

@@ -2,7 +2,7 @@
 
 [English](README.en.md) ｜ 简体中文
 
-> 日常 DSH 小改动的合集：实验性内置终端保活、Windows 桌面端顶部「工具」菜单、文件/文件夹右键「添加到对话（@引用）」（原生标签页 + dsh-better-sidebar）、跨仓库 GitHub 总览，以及设置页里的插件更新（npm / GitHub 优先，dshmarket 回退）。
+> 日常 DSH 小改动的合集：实验性内置终端保活、Windows 桌面端顶部「工具」菜单、文件/文件夹右键「添加到对话（@引用）」（原生标签页 + dsh-better-sidebar）、跨仓库 GitHub 总览、输入框长文本粘贴折叠胶囊，以及设置页里的插件更新（npm / GitHub 优先，dshmarket 回退）。
 
 ## 界面预览
 
@@ -59,6 +59,18 @@
 
 依赖本机已安装并登录 `gh`（建议 scopes：`repo`、`read:org`、`notifications`）；`gh` 联网依赖 GitHub 加速器。Host 路由 `GET /api/dsh-sundry/github-overview` 只读，支持 `action=list|detail|status`，不向浏览器返回 token 或原始 `gh` 输出。
 
+### 长文本粘贴折叠
+
+在输入框粘贴大段文本（默认 **≥3000 字节**，阈值可在设置里改）时，自动折叠成一枚引用胶囊，草稿不再被长文本拖慢：
+
+- **胶囊**：显示正文前缀与字数，例如 `粘贴「会议纪要：本周三…」· 1.2k 字`；每次粘贴一枚，多枚可共存，发送时按胶囊所在位置展开。
+- **点击胶囊**：打开查看/编辑弹窗，可直接改正文并「保存修改」；也可以「展开到输入框」（把正文写回原位、胶囊移除）或「删除」整段；点外部或 Esc 关闭。
+- **发送展开**：发送时按胶囊位置展开为（编辑后的）完整文本，编辑后的内容随消息发出。
+- **刷新恢复**：折叠内容保存在本机浏览器存储（最多 20 条 / 约 200 万字符，超出淘汰最旧）；刷新页面后若草稿里只剩标签文字，会自动把正文还原回输入框，不会把标签当正文发出去。
+- **兼容当前主题**：胶囊复用 DSH 原生引用 chip 和 `conversation.input.reference.icon` 图标插槽，弹窗只用 `--dsw-alias-*` 主题变量，不覆盖宿主类名；与 dsh-claude-style 等换肤插件共存。
+- **阈值可调**：在「设置 → 小插件合集 → 长文本粘贴折叠」下方可修改折叠阈值（100–1000000 字节，默认 3000），保存到 localStorage，改完立即对新粘贴生效。
+- **默认开启**：可在「设置 → 小插件合集 → 长文本粘贴折叠」关闭；关闭时会把仍折叠的正文写回输入框，避免丢失。
+
 ### 插件更新
 
 在「设置 → 小插件合集 → 插件更新」标签页：
@@ -111,7 +123,7 @@ D:\项目\dsh工具\dsh-sundry
 
 打开「设置 → 小插件合集」，标题行显示名称、版本与 GitHub / 问题反馈入口；下方是两个标签页：
 
-- **`功能 (5)`**：内置终端保活、桌面快捷操作、右键添加到对话、better-sidebar 添加到对话（@引用）、GitHub 总览（父开关下带左侧栏 / 右侧栏两个子开关），每个功能一行开关，状态存 localStorage。
+- **`功能 (6)`**：内置终端保活、桌面快捷操作、右键添加到对话、better-sidebar 添加到对话（@引用）、GitHub 总览（父开关下带左侧栏 / 右侧栏两个子开关）、长文本粘贴折叠，每个功能一行开关，状态存 localStorage。
 - **`插件更新`**：插件更新列表与操作，以及顶部的 DSH 兼容性检查（见上）。
 
 ## 原理
@@ -120,6 +132,7 @@ D:\项目\dsh工具\dsh-sundry
 - **桌面快捷操作**：不依赖官方扩展点，监听 `[data-windows-menu]` 的 open shadow root 并向其 menubar 末尾追加「工具」按钮，官方两个按钮及其原生菜单保持不变。
 - **右键添加到对话**：原生标签页用公开的 `contextMenus.register({ target: 'tab' })` 加菜单项，并通过 `ctx.conversation.input.for(binding.ctx).addReferences()` 插入引用；better-sidebar 用其公开的 `ctx.betterSidebar.registerFileAction()`，同样走 `addReferences`。
 - **GitHub 总览**：Host 半新增只读路由 `GET /api/dsh-sundry/github-overview`（`action=list|detail|status`，同源、需登录）。列表优先用一条 `gh api graphql` 查询包含六组 search（author/involves 的 issue 与 PR 各合并为一组），失败时回退到六条 `gh api` search 查询加 `/notifications`，`Promise.allSettled` 汇总、按 `<owner>/<repo>#<number>` 去重；查询覆盖指派、待评审、我发出的 issue/PR、involves、仓库新 issue，以及 `is:closed involves:@me` 的已完成项。详情按需拉 issue/PR 与最近评论，三个请求并行发出；详情缓存 2 分钟，正文与评论各限制长度。左侧栏入口走 `sidebar.panellist`，右侧栏 tab 走 `ctx.sidebarRightTabs.register()` + `sidebar.right.pane.tab`，页面仍注册在 `main` 键 `dsh-sundry-github`；交接走 `ctx.conversation.input.for(binding.ctx).setDraft()` 与 `ctx.uiWorkspace.startSession({ prompt })`，均不自动发送。
+- **长文本粘贴折叠**：在文档捕获阶段监听 `paste` / `beforeinput` 记录本次粘贴的文本，同时监听每个会话输入框草稿（`ctx.conversation.input.shell(sessionId)`）的 revision 变化；粘贴内容达到阈值（默认 ≥3000 字节，可在设置里改）时，通过 `inputTriggers.registerSource` 注册 `dsh-sundry-paste` 引用来源，把刚插入的那段文本原位替换为原生引用 chip，正文按 ref 保存在内存与 localStorage。提交时由该来源的 `codec.serialize(ref)` 展开为当前（可被弹窗编辑过的）正文；点击 chip 走 `openReference` 打开弹窗。输入框忙（`submitting` / `adjudicating`）拒绝插入时，会按 200ms 轮询重试直到成功或 5 分钟超时。
 - **插件更新**：Host 半新增 `GET /api/dsh-sundry/market-updates?action=check&lang=…`（只读检查）、`POST ?action=update`（启动一次更新，立即返回 operationId）、`GET ?action=operation&id=…`（轮询结果），均为同源、需登录的 Host 路由。检查时读取 `PluginManager.listBundles()` 得到已安装插件，npm 来源优先请求 registry（及其 fallback）的精简 `/-/package/<name>/dist-tags`，不支持时回退到缩写 packument，GitHub 来源读取最新 commit 与 `package.json`；更新调用 `PluginManager.updateBundle()`，返回 `applied`（需刷新页面）或 `restart-required`（需重启）。客户端仅在这条直连路径不可用时回退到 dshmarket API v1。
 
 ## 文件结构
@@ -144,6 +157,7 @@ dsh-sundry/
     file-reference.js        @引用工具函数
     add-to-chat-menu.js      原生文件标签页右键「添加到对话」
     better-sidebar-action.js better-sidebar 文件/文件夹右键「添加到对话（@引用）」
+    paste-fold.js            长文本粘贴折叠：粘贴监听、胶囊插入、查看/编辑弹窗、发送展开
   scripts/build-client.mjs   esbuild 打包脚本
   cordis.patch.yml           bundle patch
   locale/zh.json
