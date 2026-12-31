@@ -1,6 +1,6 @@
 {
   "name": "dsh-sundry",
-  "version": "1.6.13",
+  "version": "1.6.14",
   "icon": "./icon.svg",
   "type": "module",
   "description": "Small everyday DeepSeek Harness tweaks in one bundle. Ships an experimental terminal keepalive, desktop titlebar Reload/Restart quick actions, a cross-repository GitHub overview, and long-paste folding in the composer.",

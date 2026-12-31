@@ -22,6 +22,9 @@ const STYLE_ID = 'dsh-sundry-paste-fold-style'
 const STORE_KEY = 'dsh-sundry:paste-fold-store'
 const STORE_MAX_ENTRIES = 20
 const STORE_MAX_CHARS = 2000000
+/** How long the text of an expanded/deleted capsule stays available for undo (Alt+Z). */
+const RETIRED_TTL_MS = 15 * 60 * 1000
+const RETIRED_MAX = 10
 const PASTE_INPUT_TYPES = { insertFromPaste: true, insertFromPasteAsQuotation: true }
 const ARMED_POLL_MS = 200
 const ARMED_MAX_TRIES = 150
@@ -429,7 +432,64 @@ export function createPasteFoldRuntime(ctx, translate, getEnabled, getThreshold)
     } catch (error) { /* storage may be full or unavailable */ }
   }
 
+  /** Drop retired records past their retention window or over the retired cap. */
+  const pruneRetired = () => {
+    let changed = false
+    const now = Date.now()
+    for (const [ref, record] of [...storedRecords]) {
+      if (record.retiredAt === undefined) continue
+      if (now - record.retiredAt > RETIRED_TTL_MS) {
+        storedRecords.delete(ref)
+        foldTextByRef.delete(ref)
+        changed = true
+      }
+    }
+    const retired = [...storedRecords.entries()].filter(([, record]) => record.retiredAt !== undefined)
+    if (retired.length > RETIRED_MAX) {
+      retired.sort((a, b) => a[1].retiredAt - b[1].retiredAt)
+      for (const [ref] of retired.slice(0, retired.length - RETIRED_MAX)) {
+        storedRecords.delete(ref)
+        foldTextByRef.delete(ref)
+        changed = true
+      }
+    }
+    return changed
+  }
+
+  /**
+   * Keep an expanded/deleted capsule's text for a while. Alt+Z in the composer can
+   * restore the chip node, and it must still be openable and serializable.
+   */
+  const retireRecord = (ref) => {
+    const record = storedRecords.get(ref)
+    const held = foldTextByRef.get(ref)
+    if (record !== undefined) {
+      storedRecords.set(ref, { ...record, retiredAt: Date.now() })
+    } else if (typeof held === 'string') {
+      storedRecords.set(ref, { label: '', text: held, bytes: utf8Bytes(held), retiredAt: Date.now() })
+    }
+    pruneRetired()
+    persistStore()
+  }
+
+  /** A retired ref that is back in the editor (undo) becomes active again. */
+  const reactivateLive = (shell) => {
+    if (storedRecords.size === 0) return false
+    const refs = liveFoldRefs(shell)
+    if (refs === null) return false
+    let changed = false
+    for (const [ref, record] of [...storedRecords]) {
+      if (record.retiredAt === undefined || !refs.has(ref)) continue
+      const { retiredAt, ...active } = record
+      storedRecords.set(ref, active)
+      changed = true
+    }
+    if (changed) persistStore()
+    return changed
+  }
+
   const rememberRecord = (ref, label, text) => {
+    pruneRetired()
     storedRecords.set(ref, { label, text, bytes: utf8Bytes(text) })
     if (storedRecords.size > STORE_MAX_ENTRIES) {
       const oldest = storedRecords.keys().next()
@@ -457,7 +517,7 @@ export function createPasteFoldRuntime(ctx, translate, getEnabled, getThreshold)
       for (const record of parsed) {
         if (record === null || typeof record !== 'object') continue
         if (typeof record.ref !== 'string' || typeof record.label !== 'string' || typeof record.text !== 'string') continue
-        storedRecords.set(record.ref, { label: record.label, text: record.text, bytes: utf8Bytes(record.text) })
+        storedRecords.set(record.ref, { label: record.label, text: record.text, bytes: utf8Bytes(record.text), ...(typeof record.retiredAt === 'number' ? { retiredAt: record.retiredAt } : {}) })
         foldTextByRef.set(record.ref, record.text)
       }
     } catch (error) { /* ignore corrupt store */ }
@@ -486,6 +546,8 @@ export function createPasteFoldRuntime(ctx, translate, getEnabled, getThreshold)
       if (typeof detect !== 'string' || typeof rev !== 'number') break
       let did = false
       for (const [ref, record] of [...storedRecords]) {
+        // Expanded or deleted capsules keep their text only for undo; never write them back.
+        if (record.retiredAt !== undefined) continue
         const at = detect.indexOf(record.label)
         if (at < 0) continue
         const guard = beginWriteGuard(shell)
@@ -544,8 +606,7 @@ export function createPasteFoldRuntime(ctx, translate, getEnabled, getThreshold)
       if (alive) { kept.push(entry); continue }
       const restored = restoreHeldTextOverLabel(shell, entry, cursor)
       if (restored !== false) cursor = restored.end
-      foldTextByRef.delete(entry.ref)
-      storedRecords.delete(entry.ref)
+      retireRecord(entry.ref)
     }
     if (kept.length !== entries.length) {
       setEntries(sessionId, kept)
@@ -702,6 +763,11 @@ export function createPasteFoldRuntime(ctx, translate, getEnabled, getThreshold)
       // Restored after a reload: the chip came back from the persisted draft while
       // the in-memory fold list did not. Rebuild its entry from the held text.
       const stored = storedRecords.get(ref)
+      if (stored !== undefined && stored.retiredAt !== undefined) {
+        const { retiredAt, ...active } = stored
+        storedRecords.set(ref, active)
+        persistStore()
+      }
       entry = {
         ref,
         label: stored !== undefined ? stored.label : '',
@@ -778,19 +844,15 @@ export function createPasteFoldRuntime(ctx, translate, getEnabled, getThreshold)
       foldTextByRef.set(ref, next)
       const shell = shellOf(sessionId)
       if (!writeInternal(shell, ref, next, true)) { fail(); return }
-      foldTextByRef.delete(ref)
-      storedRecords.delete(ref)
-      persistStore()
       removeEntry(sessionId, ref)
+      retireRecord(ref)
       close()
     })
     deleteBtn.addEventListener('click', () => {
       const shell = shellOf(sessionId)
       if (!writeInternal(shell, ref, '', 'always')) { fail(); return }
-      foldTextByRef.delete(ref)
-      storedRecords.delete(ref)
-      persistStore()
       removeEntry(sessionId, ref)
+      retireRecord(ref)
       close()
     })
     closeBtn.addEventListener('click', close)
@@ -828,10 +890,7 @@ export function createPasteFoldRuntime(ctx, translate, getEnabled, getThreshold)
       }
       const entries = entriesOf(sessionId)
       if (current === '' && entries.length > 0) {
-        for (const entry of entries) {
-          foldTextByRef.delete(entry.ref)
-          storedRecords.delete(entry.ref)
-        }
+        for (const entry of entries) retireRecord(entry.ref)
         setEntries(sessionId, [])
         persistStore()
         stopArmed(sessionId)
@@ -845,8 +904,11 @@ export function createPasteFoldRuntime(ctx, translate, getEnabled, getThreshold)
       const run = insertedRun(before, current)
       const recorded = inbox.take(sessionId)
       pruneFolds(sessionId, shell)
+      const reactivated = reactivateLive(shell)
       const candidate = recorded !== null && recorded !== undefined ? recorded.text : run
       previous = current
+      // Undo brought a retired capsule back: it is already a live chip, never fold again.
+      if (reactivated) return
       if (typeof candidate !== 'string' || candidate === '') return
       if (utf8Bytes(candidate) < foldThreshold()) return
       foldCandidate(sessionId, shell, candidate, recorded === null || recorded === undefined ? undefined : recorded.pasteId)
@@ -910,7 +972,8 @@ export function createPasteFoldRuntime(ctx, translate, getEnabled, getThreshold)
           const found = entries.find((entry) => entry.ref === ref)
           if (found !== undefined) return found.label
         }
-        return ''
+        const stored = storedRecords.get(ref)
+        return stored !== undefined ? stored.label : ''
       },
       serialize(ref) {
         const held = foldTextByRef.get(ref)
@@ -1060,6 +1123,8 @@ export function createPasteFoldRuntime(ctx, translate, getEnabled, getThreshold)
       source,
       foldTextByRef,
       foldsBySession,
+      storedRecords,
+      retireRecord,
       ensureWatcher,
       openFoldEditor,
       insertFoldChip,

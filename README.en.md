@@ -66,6 +66,7 @@ Pasting a large block (by default **≥3000 bytes**, adjustable in Settings) int
 - **Capsule**: shows the text prefix and size, e.g. `Pasted「meeting notes: Wednesday…」· 1.2k chars`; one capsule per paste, several can coexist, and each expands in place on send.
 - **Click the capsule**: opens a viewer/editor popup where you can edit the text and "Save changes", "Expand into composer" (writes the text back in place and removes the capsule), or "Delete" the whole block; click outside or press Esc to close.
 - **Expand on send**: sending expands each capsule in place into its full (possibly edited) text.
+- **Undo**: after "Expand into composer" or "Delete", pressing Alt+Z restores the capsule and it stays clickable, editable and expandable on send; the text of expanded/deleted capsules is kept for 15 minutes (up to 10 entries) for undo.
 - **Restore after reload**: folded text lives in local browser storage (up to 20 entries / about 2M chars, oldest evicted first); if a reload leaves only the label text in the draft, the real text is written back into the composer instead of sending the label.
 - **Theme-friendly**: capsules reuse DSH's native reference chip and the `conversation.input.reference.icon` slot; the popup only uses `--dsw-alias-*` theme variables and overrides no host class names, so it coexists with skin plugins such as dsh-claude-style.
 - **Adjustable threshold**: change the fold threshold under Settings → Sundry plugins → Long-paste folding (100–1000000 bytes, 3000 by default); it is saved in localStorage and applies to new pastes immediately.
